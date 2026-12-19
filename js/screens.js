@@ -24,7 +24,6 @@ const Screens=(()=>{
   function menu(){
     const tiles=[
       {id:'friend',b:'Sfida un amico',s:'Un link con il punteggio da battere'},
-      {id:'stats',b:'Tutti i giocatori',s:'Le statistiche degli altri profili'},
       {id:'darts',b:'Le tue freccette',s:`${DARTS.filter(d=>Prof.isUnlocked(d.id)).length} di ${DARTS.length} sbloccate`},
       {id:'settings',b:'Impostazioni',s:'Ambientazione, suoni, tutorial'},
       {id:'xfer',b:'Trasferisci dati',s:'Statistiche da un\'app all\'altra'}
@@ -39,7 +38,7 @@ const Screens=(()=>{
   const onTile=e=>{
     const t=e.target.closest('.tile')?.dataset.t;if(!t) return;
     close('menu');close('gioca');
-    ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,stats:profiles,
+    ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,
       darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
       settings,install:App.install,xfer:()=>Transfer.open()})[t]();
   };
@@ -184,17 +183,6 @@ const Screens=(()=>{
   $('sumShare').addEventListener('click',()=>Social.shareResult(S,lastRec));
 
   /* ---------- statistiche ---------- */
-  function profiles(){
-    /* il tuo profilo ha il suo tasto in alto: qui solo gli altri giocatori */
-    const me=SET.me.toLowerCase(),L=Prof.list().filter(P=>P.name.toLowerCase()!==me);
-    $('profList').innerHTML=L.length?L.map(P=>{
-      const g=P.g,a=g.darts?(g.pts/g.darts*3).toFixed(1):'–',D=dById(P.dart)||DARTS[0];
-      return `<button type="button" class="li" data-n="${esc(P.name)}"><i style="width:14px;height:14px;border-radius:50%;flex:none;background:${swatch(D)}"></i><span class="gr"><b>${esc(P.name)}</b><span>${g.games} partite · ${g.wins} vinte · ${g.t180} da 180</span></span><em>${a}</em></button>`;
-    }).join(''):'<p class="note">Ancora nessun altro giocatore. Quando giochi con un amico sullo stesso telefono, qui trovi il suo profilo. Le tue statistiche sono nel tuo profilo, con l\'icona in alto.</p>';
-    open('prof');
-  }
-  $('profList').addEventListener('click',e=>{const b=e.target.closest('.li');if(b) detail(b.dataset.n)});
-  let detName='';
   /* forma recente: media e doppi delle ultime 5 partite a 501/301, confrontati con la carriera */
   function last5(P,g){
     const L=P.hist.slice(-5);if(!L.length) return '';
@@ -229,13 +217,6 @@ const Screens=(()=>{
   function mountStats(P,pre){
     const hc=$(pre+'Heat');if(hc) hc.replaceWith(Object.assign(mapCanvas(Math.round(hc.clientWidth||300),{heat:P.heat}),{className:'heat',id:pre+'Heat'}));
     const svg=$(pre+'Chart');if(svg) chart(svg,P.hist.slice(-30),$(pre+'Tip'));
-  }
-  function detail(name){
-    const P=Prof.get(name);detName=P.name;
-    if(P.name.toLowerCase()===SET.me.toLowerCase()){close('prof');return myProfile()}
-    $('pdName').textContent=P.name;$('pdBody').innerHTML=statsHTML(P,'pd');
-    $('pdDel').textContent='Elimina profilo';$('pdDel').dataset.armed='';
-    close('prof');open('pdet');mountStats(P,'pd');
   }
   function chart(svg,hist,tip){
     const draw=()=>{
@@ -287,12 +268,6 @@ const Screens=(()=>{
     if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}
     myProfile();
   }));
-  $('pdBack').addEventListener('click',()=>{close('pdet');profiles()});
-  $('pdDel').addEventListener('click',e=>{
-    const b=e.currentTarget;
-    if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tocca di nuovo per eliminare';return}
-    Prof.remove(detName);close('pdet');profiles();
-  });
 
   /* ---------- allenamento ---------- */
   function train(){
@@ -345,6 +320,6 @@ const Screens=(()=>{
   $('tutBtn').addEventListener('click',()=>{close('settings');Tutorial.start()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,profiles,train,career,startCareer,startTraining,settings,myDart};
+  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart};
 })();
 const closeAll=()=>Screens.closeAll();
