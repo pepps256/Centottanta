@@ -3,9 +3,12 @@
    (vicini compresi, singolo al posto del triplo, fuori), poi con la programmazione dinamica si sceglie
    il tiro che dà più probabilità di chiudere, tenendo conto anche di cosa resta per il turno dopo
    e del rischio di sballare. Le chiusure "a regola d'arte" vengono fuori da sole: per esempio
-   da 35 si consiglia 3 e D16, perché se prendi l'1 o il 17 vicino resti comunque su un doppio. */
+   da 35 si consiglia 3 e D16, perché se prendi l'1 o il 17 vicino resti comunque su un doppio.
+   Stile professionisti: come prima scelta si mostra la chiusura della tabella classica (quella delle grafiche in TV)
+   quando il calcolo la giudica buona quasi quanto la migliore; il calcolo resta per le alternative e per le preparazioni. */
 const CO=(()=>{
-  const SIG=17;     // dispersione di un buon giocatore da bar, in mm
+  const SIG=12;     // dispersione di un giocatore preciso, in mm (con 17, da bar, le scelte si allontanano da quelle dei professionisti)
+  const PRO_TOL=.9; // la chiusura dei professionisti va per prima se vale almeno il 90% della migliore calcolata
   const LAMBDA=.55; // quanto vale chiudere al turno dopo rispetto a chiudere adesso
   const MAX=230;    // il calcolo arriva oltre 170, per preparare la chiusura del turno dopo
   const FIN=170;    // oltre non si chiude in un turno
@@ -92,6 +95,17 @@ const CO=(()=>{
     rec(r,k,[]);
     return out;
   }
+  /* la tabella classica delle chiusure, quella dei professionisti e delle grafiche in TV (con le varianti più comuni) */
+  const PRO=new Map('170 T20 T20 Bull;167 T20 T19 Bull;164 T20 T18 Bull;161 T20 T17 Bull;160 T20 T20 D20;158 T20 T20 D19;157 T20 T19 D20;156 T20 T20 D18;155 T20 T19 D19;154 T20 T18 D20;153 T20 T19 D18;152 T20 T20 D16;151 T20 T17 D20;150 T20 T18 D18;149 T20 T19 D16;148 T20 T16 D20;147 T20 T17 D18;146 T20 T18 D16;145 T20 T15 D20;144 T20 T20 D12;143 T20 T17 D16;142 T20 T14 D20;141 T20 T19 D12;140 T20 T20 D10;139 T20 T13 D20|T19 T14 D20;138 T20 T18 D12;137 T20 T19 D10|T19 T16 D16;136 T20 T20 D8;135 T20 T17 D12|Bull T15 D20;134 T20 T14 D16;133 T20 T19 D8;132 T20 T16 D12|Bull Bull D16;131 T20 T13 D16;130 T20 T20 D5|T20 20 Bull;129 T19 T16 D12;128 T18 T14 D16;127 T20 T17 D8;126 T19 T19 D6|T19 19 Bull;125 25 T20 D20|T20 T19 D4;124 T20 T16 D8;123 T19 T16 D9;122 T18 T20 D4|T18 18 Bull;121 T20 T11 D14|T17 T10 D20|T20 T15 D8;120 T20 20 D20;119 T19 T12 D13|T19 T10 D16;118 T20 18 D20;117 T20 17 D20;116 T20 16 D20;115 T20 15 D20;114 T20 14 D20;113 T20 13 D20;112 T20 12 D20;111 T20 19 D16;110 T20 Bull;109 T20 9 D20|T19 12 D20;108 T20 16 D16;107 T19 Bull;106 T20 10 D18|T20 6 D20;105 T20 13 D16;104 T18 Bull;103 T19 10 D18|T20 3 D20;102 T20 10 D16;101 T17 Bull|T20 9 D16;100 T20 D20;99 T19 10 D16;98 T20 D19;97 T19 D20;96 T20 D18;95 T19 D19|Bull 3 D20;94 T18 D20;93 T19 D18;92 T20 D16;91 T17 D20;90 T20 D15|T18 D18;89 T19 D16;88 T16 D20|T20 D14;87 T17 D18;86 T18 D16;85 T15 D20;84 T20 D12|T16 D18;83 T17 D16;82 Bull D16|T14 D20;81 T19 D12|T15 D18;80 T20 D10|T16 D16;79 T19 D11|T13 D20;78 T18 D12;77 T19 D10|T15 D16;76 T20 D8;75 T17 D12|T15 D15;74 T14 D16;73 T19 D8;72 T16 D12|T20 D6;71 T13 D16;70 T18 D8|T10 D20;69 T19 D6|T15 D12;68 T20 D4|T16 D10;67 T17 D8;66 T10 D18|T14 D12;65 T19 D4|25 D20;64 T16 D8;63 T13 D12;62 T10 D16;61 T15 D8|25 D18;60 20 D20;59 19 D20;58 18 D20;57 17 D20;56 16 D20;55 15 D20;54 14 D20;53 13 D20;52 12 D20|20 D16;51 11 D20|19 D16;50 Bull|10 D20|18 D16;49 9 D20|17 D16;48 16 D16|8 D20;47 15 D16|7 D20;46 6 D20|14 D16;45 13 D16|5 D20;44 12 D16|4 D20;43 3 D20|11 D16;42 10 D16|2 D20;41 9 D16|1 D20;39 7 D16|19 D10;37 5 D16;35 3 D16;33 1 D16;31 15 D8;29 13 D8;27 11 D8|19 D4;25 9 D8|17 D4;23 7 D8;21 5 D8;19 3 D8;17 1 D8;15 7 D4;13 5 D4;11 3 D4;9 1 D4;7 3 D2;5 1 D2;3 1 D1;2 D1;4 D2;6 D3;8 D4;10 D5;12 D6;14 D7;16 D8;18 D9;20 D10;22 D11;24 D12;26 D13;28 D14;30 D15;32 D16;34 D17;36 D18;38 D19;40 D20'.split(';').map(l=>{const i=l.indexOf(' ');return [+l.slice(0,i),l.slice(i+1).split('|').map(x=>x.split(' '))]}));
+  /* valore di un percorso scritto a etichette (un singolo si può mirare dentro o fuori dal triplo: si prende il meglio) */
+  function labVal(r,k,labs){
+    let best=-1;
+    const rec=(i,pre)=>{
+      if(i===labs.length){best=Math.max(best,pathVal(r,k,pre));return}
+      for(const t of T) if(t.l===labs[i]) rec(i+1,[...pre,t]);
+    };
+    rec(0,[]);return best;
+  }
   const cache=new Map();
   /* fino a n chiusure: la prima è la consigliata (a parità quasi piena, quella con meno freccette),
      le altre sono alternative buone */
@@ -109,8 +123,14 @@ const CO=(()=>{
       const good=all.filter(x=>x.v>=top*.8);
       // la consigliata: tra quelle quasi migliori (90%), la più corta
       const near=good.filter(x=>x.v>=top*.9).sort((a,b)=>a.path.length-b.path.length||b.v-a.v);
-      const first=near[0];
-      cache.set(key,first?[first,...good.filter(x=>x!==first)]:[]);
+      let first=near[0];
+      // stile professionisti: se la loro chiusura è buona quasi quanto la migliore, va per prima
+      for(const labs of PRO.get(r)||[]){
+        if(labs.length>k) continue;
+        const v=labVal(r,k,labs);
+        if(v>=top*PRO_TOL){const lab=labs.join(' ');first=all.find(x=>x.path.join(' ')===lab)||{path:labs,v};break}
+      }
+      cache.set(key,first?[first,...good.filter(x=>x.path.join(' ')!==first.path.join(' '))]:[]);
     }
     return cache.get(key).slice(0,n).map(x=>x.path);
   }
