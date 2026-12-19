@@ -1,0 +1,88 @@
+/* Centottanta: costanti, utilità e dati condivisi */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const bus=new EventTarget();
+const emit=(n,d)=>bus.dispatchEvent(new CustomEvent(n,{detail:d}));
+const on=(n,f)=>bus.addEventListener(n,e=>f(e.detail));
+
+/* salvataggio locale: può mancare o fallire, il gioco funziona lo stesso */
+const store={
+  get(k,def){try{const v=localStorage.getItem('fr-'+k);return v==null?def:JSON.parse(v)}catch(_){return def}},
+  set(k,v){try{localStorage.setItem('fr-'+k,JSON.stringify(v))}catch(_){}}
+};
+
+/* bersaglio: misure in mm */
+const SEG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const BR=225;
+function hit(x,y){
+  const r=Math.hypot(x,y);
+  if(r<=6.35) return {v:50,m:2,n:25,l:'Bull'};
+  if(r<=15.9) return {v:25,m:1,n:25,l:'25'};
+  if(r>170) return {v:0,m:0,n:0,l:'Fuori'};
+  const a=((Math.atan2(x,-y)*180/Math.PI)+9+360)%360;
+  const n=SEG[Math.floor(a/18)];
+  const m=r>=162?2:(r>=99&&r<=107)?3:1;
+  return {v:n*m,m,n,l:(m===3?'T':m===2?'D':'')+n,inner:m===1&&r<99};
+}
+/* punto da mirare per un'etichetta (T20, D16, 19, 25, Bull) */
+function spot(l){
+  if(l==='Bull') return {x:0,y:0};
+  if(l==='25') return {x:0,y:-11};
+  const m=l[0]==='T'?3:l[0]==='D'?2:1,n=+(m>1?l.slice(1):l),a=SEG.indexOf(n)*18*Math.PI/180,r=m===3?103:m===2?166:135;
+  return {x:r*Math.sin(a),y:-r*Math.cos(a)};
+}
+const labelValue=l=>l==='Bull'?50:l==='25'?25:l==='Fuori'?0:l[0]==='T'?3*+l.slice(1):l[0]==='D'?2*+l.slice(1):+l;
+
+/* chiusure */
+const PREF=[20,16,18,12,10,8,14,6,4,2,19,17,15,13,11,9,7,5,3,1];
+function fin(r){
+  if(r===50) return {l:'Bull',rank:20};
+  if(r%2===0&&r>=2&&r<=40) return {l:'D'+r/2,rank:PREF.indexOf(r/2)};
+  return null;
+}
+/* caso */
+const gs=()=>{let u=0;for(let i=0;i<4;i++)u+=Math.random();return (u-2)*1.73};
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+/* date locali */
+const pad=n=>String(n).padStart(2,'0');
+function dayKey(d=new Date()){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())}
+/* la sfida del giorno cambia alle 20: prima delle 20 vale ancora quella iniziata la sera prima */
+const RESET_H=20;
+function chalKey(d=new Date()){const x=new Date(d);if(x.getHours()<RESET_H) x.setDate(x.getDate()-1);return dayKey(x)}
+function nextReset(d=new Date()){const x=new Date(d);x.setHours(RESET_H,0,0,0);if(d>=x) x.setDate(x.getDate()+1);return x}
+function dayLabel(k){const d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8));return d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
+
+/* mano */
+const DIFF=[{wob:2,sig:2},{wob:5,sig:4},{wob:9,sig:6}];
+
+/* set di freccette: peso e presa cambiano il lancio */
+const DARTS=[
+ {id:'tricolore',n:'Tricolore',g:22,grip:.6,bar:'#c9ced4',ring:'#138a4c',sh:'#f4efe4',fl:['#138a4c','#e2332f'],d:'Le tuttofare: nessun punto debole.'},
+ {id:'laguna',n:'Laguna',g:20,grip:.5,bar:'#c9ced4',ring:'#1b8fa8',sh:'#e6e9ec',fl:['#1fb5c9','#1d5fd1'],d:'Leggere e veloci, perdonano un lancio piano.'},
+ {id:'scirocco',n:'Scirocco',g:18,grip:.3,bar:'#d8b04a',ring:'#8a6420',sh:'#5a3d12',fl:['#f2c230','#e07a1f'],d:'Leggerissime: si spingono con poco, ma tremano di più.'},
+ {id:'vesuvio',n:'Vesuvio',g:24,grip:.8,bar:'#2b2b2e',ring:'#e2332f',sh:'#151515',fl:['#e2332f','#ff8a2a'],d:'Barile nero a grip fitto: tiene la linea anche sotto pressione.',req:'Vinci una partita contro la CPU'},
+ {id:'limoncello',n:'Limoncello',g:19,grip:.4,bar:'#e8d36a',ring:'#6aa53a',sh:'#f4efe4',fl:['#fff04a','#8fd14f'],d:'Leggere e allegre, per chi tira di polso.',req:'Vinci una partita a 301'},
+ {id:'murano',n:'Murano',g:21,grip:.6,bar:'#4a6fb5',ring:'#a8c4ff',sh:'#20335c',fl:['#a052d6','#ff6fb0'],d:'Barile in titanio blu, equilibrio da vetro soffiato.',req:'Fai 100 o più in un turno'},
+ {id:'mezzanotte',n:'Mezzanotte',g:25,grip:.9,bar:'#1c1d22',ring:'#3a68ff',sh:'#0a0a0a',fl:['#2a2d38','#3a68ff'],d:'Grip aggressivo: la presa più precisa del set.',req:'Batti Tonino Dita d\'Oro in carriera'},
+ {id:'dolomiti',n:'Dolomiti',g:26,grip:.7,bar:'#8b9096',ring:'#45494e',sh:'#2a2a2a',fl:['#f4f1ea','#9aa1a8'],d:'Le più pesanti: ferme in mano, vogliono un lancio deciso.',req:'Fai 180'}
+];
+const dById=id=>DARTS.find(d=>d.id===id);
+function feel(D){return {wm:1.3-(D.g-18)*.06,sm:1.2-D.grip*.4,lo:.75+(D.g-18)*.06,hi:3+(D.g-18)*.08}}
+const swatch=D=>`linear-gradient(135deg,${D.fl[0]} 50%,${D.fl[1]} 50%)`;
+function dartSVG(D){
+  const y=28,bx=42,bw=50+(D.g-18)*3,bh=12+(D.g-18)*.8,sx=bx+bw,fx=sx+40,nr=Math.round(4+D.grip*8),gap=(bw-24)/nr;
+  let rings='';for(let k=0;k<nr;k++){const x=bx+12+k*gap;rings+=`<rect x="${x.toFixed(1)}" y="${y-bh/2}" width="${(gap*.45).toFixed(1)}" height="${bh}" fill="${D.ring}" opacity=".8"/>`}
+  return `<svg viewBox="0 0 250 56" aria-hidden="true"><polygon points="4,${y} ${bx},${y-2.5} ${bx},${y+2.5}" fill="#cfd3d8"/><rect x="${bx}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="${bh/2}" fill="${D.bar}"/>${rings}<rect x="${bx+5}" y="${y-bh/2+2}" width="${bw-10}" height="2" rx="1" fill="rgba(255,255,255,.4)"/><rect x="${sx}" y="${y-3.5}" width="40" height="7" rx="2" fill="${D.sh}" stroke="rgba(255,255,255,.25)"/><path d="M${fx-4} ${y}L${fx+14} ${y-25}L${fx+62} ${y-26}L${fx+58} ${y}Z" fill="${D.fl[0]}" stroke="rgba(255,255,255,.3)"/><path d="M${fx-4} ${y}L${fx+14} ${y+25}L${fx+62} ${y+26}L${fx+58} ${y}Z" fill="${D.fl[1]}" stroke="rgba(255,255,255,.3)"/></svg>`;
+}
+
+/* impostazioni */
+const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
+const saveSet=()=>store.set('set',SET);
+
+/* indirizzo da cui condividere i link: l'app ospitata, o la pagina claude.ai quando gira lì dentro */
+const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
+const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
+const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';
+const APP_URL=inSandbox?ARTIFACT_URL:location.origin+location.pathname;

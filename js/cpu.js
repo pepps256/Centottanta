@@ -1,0 +1,56 @@
+/* Avversari CPU: livelli veloci e personaggi della carriera */
+const LVL=[
+  {n:'Principiante',sig:30,dbl:1,pref:20,speed:1},
+  {n:'Medio',sig:16,dbl:1,pref:20,speed:1},
+  {n:'Esperto',sig:8,dbl:1,pref:20,speed:1}
+];
+/* personaggi inventati: abilità (sig in mm), nervi sui doppi (dbl), numero preferito, velocità.
+   sig è tarato con partite simulate perché la media a 3 freccette sia circa avg */
+const OPP=[
+  {id:'gino',n:'Nonno Gino',sig:16.1,dbl:1,pref:20,speed:1.5,dart:'scirocco',legs:2,avg:45,col:'#8a6420',
+   bio:'Gioca al bar dal 1971. Lento, ma non molla mai.',win:'Ai miei tempi il bersaglio era più piccolo!',lose:'Bravo ragazzo, il caffè lo offro io.'},
+  {id:'sara',f:1,n:'Sara la Barista',sig:14.2,dbl:1,pref:20,speed:.65,dart:'limoncello',legs:2,avg:54,col:'#d4a017',
+   bio:'Tira tra un caffè e l\'altro: veloce e senza pensarci.',win:'Scusa, ho clienti che aspettano.',lose:'Ok, questo giro lo paghi tu però.'},
+  {id:'geometra',n:'Il Geometra',sig:12.9,dbl:1,pref:19,speed:1.2,dart:'tricolore',legs:3,avg:62,col:'#2f6f9f',
+   bio:'Ha calcolato che il 19 conviene: mira sempre al triplo 19.',win:'Come da progetto.',lose:'Devo aver sbagliato i calcoli.'},
+  {id:'tonino',n:'Tonino Dita d\'Oro',sig:12.5,dbl:0.6,pref:20,speed:1,dart:'murano',legs:3,avg:70,col:'#b8860b',
+   bio:'Medio in apertura, letale sui doppi.',win:'Il doppio è casa mia.',lose:'Mi hai chiuso prima tu. Rispetto.'},
+  {id:'bomber',n:'Bomber',sig:9.3,dbl:1.5,pref:20,speed:.8,dart:'vesuvio',legs:3,avg:80,col:'#c0392b',
+   bio:'Spinge forte sul 20, ma sui doppi gli trema la mano.',win:'Potenza pura!',lose:'Quel doppio… ancora quel doppio.'},
+  {id:'prof',f:1,n:'La Professoressa',sig:8.2,dbl:0.85,pref:20,speed:1.25,dart:'laguna',legs:4,avg:88,col:'#6c5b7b',
+   bio:'Metodica e paziente. Non regala niente.',win:'Studia di più, ci rivediamo.',lose:'Promossa la tua mira. Con merito.'},
+  {id:'barone',n:'Il Barone',sig:8.5,dbl:0.8,pref:20,speed:1,dart:'mezzanotte',legs:4,avg:96,col:'#1f2a44',
+   bio:'Elegante, freddo, precisissimo.',win:'Una questione di classe.',lose:'Notevole. Davvero notevole.'},
+  {id:'leggenda',f:1,n:'La Leggenda del Bar Sport',sig:6.4,dbl:0.75,pref:20,speed:.9,dart:'dolomiti',legs:5,avg:106,col:'#111',
+   bio:'Nessuno l\'ha mai battuta. Per ora.',win:'Torna quando sarai pronto.',lose:'Il bar ha una nuova leggenda.'}
+];
+let cpuT=0,cpuAim=null;
+function stopCpu(){clearTimeout(cpuT);cpuT=0;cpuAim=null;fly=null}
+function cpuPlan(p){
+  const M=modeOf(S);
+  if(!M.x01) return 'T20';
+  const s=p.score,left=3-S.turn.length,pref='T'+(p.ai?.pref||20);
+  if(S.cfg.dout){
+    if(s>170) return pref;
+    const c=checkout(s,left),a=c?c[0]:CO.aim(s,left); // chiude se può, altrimenti prepara il doppio migliore
+    return a==='T20'&&s>100?pref:a;
+  }
+  if(s===50) return 'Bull';
+  for(let n=20;n>=1;n--){if(3*n===s) return 'T'+n;if(2*n===s) return 'D'+n;if(n===s) return ''+n}
+  return s>60?pref:''+Math.min(20,s);
+}
+function cpuTick(){
+  if(cpuT||cpuAim||fly||!S||S.done||S.pause||!S.P[S.cur].cpu) return;
+  const ai=S.P[S.cur].ai||LVL[1],sp=reduce?.3:ai.speed;
+  cpuT=setTimeout(()=>{
+    cpuT=0;if(fly||S.pause||S.done||!S.P[S.cur].cpu) return;
+    const p=S.P[S.cur],lab=cpuPlan(p),a=spot(lab);
+    const onFinish=modeOf(S).x01&&fin(p.score)&&(lab[0]==='D'||lab==='Bull');
+    cpuAim={x0:a.x*.4,y0:60,x:a.x,y:a.y,t0:performance.now(),sp};
+    cpuT=setTimeout(()=>{
+      cpuT=0;cpuAim=null;
+      const sig=ai.sig*feel(dartOf(S.cur)).sm*(onFinish?ai.dbl:1);
+      fly={x0:W/2,y0:H+40,tx:a.x+gs()*sig,ty:a.y+gs()*sig,t0:performance.now(),d:reduce?0:240};
+    },700*sp);
+  },(S.turn.length?450:750)*sp);
+}

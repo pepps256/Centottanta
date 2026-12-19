@@ -1,0 +1,183 @@
+/* Stato della partita, turni, leg, set e fine partita */
+let S=null,timer=0;
+function dartOf(i){return dById(S.P[i].dart)||DARTS[i%DARTS.length]}
+
+function newGame(cfg){
+  cfg=Object.assign({mode:'501',kind:'quick',dout:true,diff:SET.diff??1,legs:1,sets:1,names:[SET.me],cpu:[],darts:[],ai:[]},cfg);
+  if(cfg.kind==='quick'){ // in partita veloce la CPU pesca ogni volta un set di freccette a caso (diverso dagli altri, se si può)
+    const taken=new Set(cfg.names.map((_,i)=>!cfg.cpu[i]&&cfg.darts[i]).filter(Boolean));
+    cfg.darts=cfg.names.map((_,i)=>{
+      if(!cfg.cpu[i]) return cfg.darts[i];
+      const free=DARTS.filter(D=>!taken.has(D.id)),pool=free.length?free:DARTS,id=pool[Math.floor(Math.random()*pool.length)].id;
+      taken.add(id);return id;
+    });
+  }
+  S={cfg,cur:0,turn:[],start:0,pause:false,done:false,winner:null,round:1,leg:1,legStarter:0,log:[],id:Date.now(),
+    P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
+      st:{darts:0,td:0,pts:0,turns:[],best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0,heat:[],hits:0}}))};
+  const M=modeOf(S);
+  S.P.forEach(p=>M.initLeg(p,S));
+  if(cfg.mode!=='train'||cfg.sub!=='ladder') S.start=S.P[0].score;
+  clearTimeout(timer);stopCpu();
+  closeAll();render();save();
+  if(S.P.length>1) toast('Inizia '+S.P[0].name,true);
+  emit('newgame',S);
+}
+function save(){store.set('game',S)}
+
+function land(x,y){
+  if(!S||S.done) return;
+  const M=modeOf(S),h=hit(x,y),p=S.P[S.cur],d={x:+x.toFixed(1),y:+y.toFixed(1),l:h.l,v:h.v,c:S.cur};
+  p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
+  const r=M.dart(p,h,d,S);
+  if(r.v!=null) d.v=r.v;
+  if(r.ok) d.ok=true;
+  if(r.bust) d.bust=true;
+  S.turn.push(d);
+  Sound.fx.hit(h);
+  emit('land',{h,d,r});
+  if(r.bust){toast('Sballato!');Sound.fx.bust();return endTurn(true)}
+  if(r.legWon) return legWon();
+  if(r.done) return trainDone();
+  if(r.next){toast('Chiuso! Ora da '+p.score);return endTurn()}
+  if(S.turn.length===3) return endTurn();
+  render();save();
+}
+/* chiude il turno: aggiorna le statistiche del giocatore */
+function closeTurn(bust){
+  const p=S.P[S.cur],M=modeOf(S),tot=bust?0:S.turn.reduce((a,d)=>a+(d.bust?0:d.v),0);
+  p.st.td+=S.turn.length;
+  if(M.x01){
+    p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
+    if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
+    if(tot>=100&&!p.cpu&&!easy()) Prof.onBigTurn(p.name,tot);
+    if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) setTimeout(()=>toast('Centottantaaa!',true),250)}
+  }
+  S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
+  return tot;
+}
+function endTurn(bust){
+  closeTurn(bust);
+  S.pause=true;clearTimeout(timer);
+  render();save();
+  timer=setTimeout(nextTurn,S.P[S.cur].cpu?1000:1200);
+}
+function nextTurn(){
+  if(!S||S.done) return;
+  S.turn=[];S.pause=false;
+  S.cur=(S.cur+1)%S.P.length;
+  if(S.cur===S.legStarter) S.round++;
+  S.start=S.P[S.cur].score;
+  render();save();
+  if(S.P.length>1) toast('Tocca a '+S.P[S.cur].name,true);
+}
+function legWon(){
+  const p=S.P[S.cur],M=modeOf(S);
+  closeTurn(false);
+  let wow='';
+  if(M.x01){
+    p.st.hiCo=Math.max(p.st.hiCo,S.start);p.st.bestLeg=p.st.bestLeg?Math.min(p.st.bestLeg,p.legDarts):p.legDarts;
+    // Big Fish: chiusura da 170 (T20 T20 Bull). 9 darter: leg da 501 chiusa in doppio con 9 freccette
+    if(S.start===170&&S.cfg.dout!==false){p.st.fish=(p.st.fish||0)+1;wow='Big Fish! '}
+    if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter! '}
+  }
+  p.legs++;p.legsTotal=(p.legsTotal||0)+1;
+  let msg='Leg a '+p.name;
+  if(p.legs>=S.cfg.legs){
+    p.sets++;
+    if(p.sets>=S.cfg.sets){if(wow) toast(wow+'Partita a '+p.name,true);return matchWon()}
+    msg='Set a '+p.name;S.P.forEach(q=>q.legs=0);
+  }
+  Sound.fx.leg();
+  S.pause=true;render();save();
+  toast(wow+msg+'!',true);
+  clearTimeout(timer);timer=setTimeout(newLeg,wow?2600:1900);
+}
+function newLeg(){
+  const M=modeOf(S);
+  S.leg++;S.legStarter=(S.legStarter+1)%S.P.length;
+  S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0});
+  S.cur=S.legStarter;S.turn=[];S.round=1;S.start=S.P[S.cur].score;S.pause=false;
+  render();save();
+  toast('Leg '+S.leg+' · inizia '+S.P[S.cur].name,true);
+}
+/* mano ferma: partita per divertirsi, non conta per statistiche e freccette da sbloccare */
+const easy=()=>S&&S.cfg.diff===0;
+function matchWon(){
+  S.done=true;S.winner=S.cur;S.pause=false;
+  stopCpu();render();save();
+  Sound.fx.win();
+  const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
+  emit('matchend',S);
+  if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700);
+}
+function trainDone(){
+  closeTurn(false);
+  S.done=true;S.winner=0;S.pause=false;
+  render();save();
+  const res=TRAINING[S.cfg.sub].result(S.P[0]);
+  const rec=Prof.recordTraining(S,res);
+  rec.isRecord?Sound.fx.win():Sound.fx.leg();
+  setTimeout(()=>Screens.summary(S,rec),600);
+}
+
+/* interfaccia di gioco */
+function avg(p){return p.st.td?(p.st.pts/p.st.td*3).toFixed(1):'–'}
+/* freccette minime per chiudere r con il doppio in uscita: serve a capire se un 9 darter è ancora possibile */
+const MIND=(()=>{
+  const V=new Set([25,50]);for(let n=1;n<=20;n++){V.add(n);V.add(2*n);V.add(3*n)}
+  const m=new Array(502).fill(99);
+  for(let r=2;r<=501;r++){if(fin(r)){m[r]=1;continue}for(const v of V) if(v<r&&m[r-v]+1<m[r]) m[r]=m[r-v]+1}
+  return m;
+})();
+/* in corsa per il 9 darter: leg da 501 con doppio in uscita, almeno un turno tirato e il punteggio ancora chiudibile entro la nona freccetta */
+const nineOn=p=>S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts>=3&&p.score>1&&MIND[p.score]<=9-p.legDarts;
+function render(){
+  const M=modeOf(S),c=S.cfg,many=c.legs>1||c.sets>1;
+  $('mode').innerHTML='<span>'+esc(modeLabel(S))+'</span><span>'+(many?'leg '+S.leg+' · ':'')+'turno '+S.round+'</span>';
+  $('players').innerHTML=S.P.map((p,i)=>{
+    const D=dartOf(i);
+    let small=M.small?M.small(p,S):'media '+avg(p);
+    if(p.cpu&&p.ai) small+=' · '+p.ai.n;
+    const legs=c.legs>1?`<span class="legs" aria-label="${p.legs} leg">${Array.from({length:c.legs},(_,k)=>`<u class="${k<p.legs?'w':''}"></u>`).join('')}</span>`:'';
+    const nine=nineOn(p)?`<span class="nine${S.P.length>2?' sm':''}" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
+    const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}: cambia freccette"><b><i style="background:${swatch(D)}"></i><span class="nx">${esc(p.name)}</span>${S.P.length<3&&!many?`<span class="dn">${D.n}</span>`:sets}</b>${nine&&S.P.length>2?nine:''}<strong>${M.big(p,S)}${legs}${nine&&S.P.length<3?nine:''}</strong><small>${small}</small></button>`;
+  }).join('');
+  const t=S.turn,cells=[0,1,2].map(i=>{
+    const d=t[i];
+    if(!d) return `<div class="sl${i===t.length&&!S.pause&&!S.done?' next':''}"><small>${i+1}ª</small></div>`;
+    const cls=d.bust?' bust':d.ok?' ok':'';
+    const sub=M.slot?M.slot(d):d.bust?'sballato':d.ok?'centro':(d.v||0)+' pt';
+    return `<div class="sl${cls}"><em>${d.l}</em><small>${sub}</small></div>`;
+  });
+  const tot=M.total?M.total(t):t.reduce((a,d)=>a+(d.bust?0:(d.v||0)),0);
+  cells.push(`<div class="sl tot"><em>${tot}</em><small>${c.sub==='dbl'||c.sub==='ld'?'centri':'turno'}</small></div>`);
+  $('slots').innerHTML=cells.join('');
+  const p=S.P[S.cur];let h='';
+  if(S.done) h=c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`;
+  else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
+  else if(p.st.darts===0&&S.turn.length===0) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia. Tocca il tuo nome per cambiare freccette.';
+  else h=M.hint(p,S)||'Tieni premuto per mirare, <b>scorri in alto</b> e lascia';
+  $('hint').innerHTML=h;
+  $('quitBtn').hidden=!canQuit();
+  cpuTick();
+}
+let tt=0;
+function toast(msg,big){
+  const e=$('toast');e.textContent=msg;e.className='show'+(big?' big':'');
+  clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',big?1300:1400);
+}
+
+/* abbandona: solo in partita veloce contro la CPU; la partita non entra nelle statistiche */
+const canQuit=()=>!!S&&!S.done&&S.cfg.kind==='quick'&&S.P.some(p=>p.cpu);
+let quitArm=0;
+function disarmQuit(){clearTimeout(quitArm);quitArm=0;const b=$('quitBtn');b.textContent='Abbandona';b.classList.remove('arm')}
+$('quitBtn').addEventListener('click',()=>{
+  if(!canQuit()) return disarmQuit();
+  const b=$('quitBtn');
+  if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast('Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
+  disarmQuit();stopCpu();
+  App.defaultGame();
+  setTimeout(()=>toast('Partita abbandonata: non conta nelle statistiche'),300);
+});

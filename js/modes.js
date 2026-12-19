@@ -1,0 +1,178 @@
+/* Regole dei giochi. Ogni modo dice cosa succede a ogni freccetta. */
+const LADDER=[41,51,61,71,81,91,101,111,121,131,141,151,161,170];
+const TRAIN=[
+  {id:'t20',n:'Tripli 20',d:'30 freccette al 20: contano solo i colpi sul 20. Il triplo vale 60.',better:'hi',unit:'punti'},
+  {id:'dbl',n:'Giro dei doppi',d:'Colpisci in ordine i doppi dall\'1 al 20, poi il Bull. Conta le freccette.',better:'lo',unit:'freccette'},
+  {id:'ladder',n:'Scala delle chiusure',d:'Chiudi in doppio da 41 con 6 freccette, poi da 51, 61… fino a 170. Al primo errore finisce.',better:'hi',unit:''},
+  {id:'bull',n:'Bull',d:'15 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
+  {id:'sprint',n:'501 a cronometro',d:'Un 501 da solo con chiusura in doppio: meno freccette usi, meglio è.',better:'lo',unit:'freccette'}
+];
+/* sfide del giorno "lampo": sempre 12 freccette (4 turni), con un bersaglio del giorno uguale per tutti */
+const LAMPO=[
+  {id:'lt',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al ${p.n}: contano solo i colpi sul ${p.n}. Il triplo vale ${3*p.n}.`,better:'hi',unit:'punti'},
+  {id:'lb',n:'Bull lampo',desc:()=>'12 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
+  {id:'ld',n:'Doppi in fila',name:p=>'Doppi in fila dal D'+p.s,desc:p=>`Parti dal D${p.s} e prosegui in senso orario (${ringFrom(p.s).slice(0,4).map(n=>'D'+n).join(', ')}…). Conta quanti doppi chiudi in 12 freccette.`,better:'hi',unit:'doppi'},
+  {id:'lc',rec:false,n:'Quattro chiusure',name:p=>'Chiusure '+p.c.join(' · '),desc:p=>`Un turno per chiudere in doppio ognuno di questi punteggi: ${p.c.join(', ')}. Conta la somma di quelli che chiudi.`,better:'hi',unit:'punti'},
+  {id:'lp',n:'Quattro turni da 501',desc:()=>'Quattro turni da 501 con chiusura in doppio: conta quanti punti fai. Se chiudi prima, 501 più 30 punti per ogni freccetta avanzata.',better:'hi',unit:'punti'}
+];
+const ringFrom=s=>{const i=SEG.indexOf(s);return SEG.map((_,k)=>SEG[(i+k)%20])};
+/* il bersaglio del giorno: deriva solo dalla data, così è uguale su ogni telefono */
+function lampoPar(id,dk){
+  const r=rng(+dk*7+id.charCodeAt(1)),int=(a,b)=>a+Math.floor(r()*(b-a+1));
+  if(id==='lt') return {n:int(1,20)};
+  if(id==='ld') return {s:int(1,20)};
+  if(id==='lc') return {c:[int(41,60),int(61,80),int(81,100),int(101,130)]};
+  return {};
+}
+const ALLT=[...TRAIN,...LAMPO];
+const tById=id=>ALLT.find(t=>t.id===id);
+const tName=(id,par)=>{const t=tById(id);return t.name&&par?t.name(par):t.n};
+const tDesc=(id,par)=>{const t=tById(id);return t.desc?t.desc(par||{}):t.d};
+const fmtScore=(t,v)=>v==null?'–':t.id==='ladder'?(v?'chiuso '+v:'nessuna'):v+(t.unit?' '+t.unit:'');
+const better=(t,a,b)=>b==null||(a!=null&&(t.better==='hi'?a>b:a<b));
+
+/* 501 e 301 (e il 501 a cronometro dell'allenamento) */
+const X01={
+  x01:true,
+  start:S=>S.cfg.mode==='train'?501:+S.cfg.mode,
+  initLeg(p,S){p.score=this.start(S)},
+  dart(p,h,d,S){
+    const dout=S.cfg.dout!==false,onDouble=dout?!!fin(p.score):p.score<=60;
+    if(onDouble) p.st.dAtt++;
+    const ns=p.score-h.v;
+    if(ns<0||(dout&&ns===1)||(ns===0&&dout&&h.m!==2)){p.score=S.start;return {bust:true}}
+    p.score=ns;
+    if(ns===0){if(onDouble)p.st.dHit++;return {legWon:true}}
+    return {};
+  },
+  big:p=>p.score,
+  hint(p,S){
+    if(S.cfg.dout!==false&&p.score<=170){
+      return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste';
+    }
+    return '';
+  },
+  glow:()=>null,
+  slot:d=>d.bust?'sballato':d.v+' pt',
+  total:t=>t.reduce((a,d)=>a+(d.bust?0:d.v),0)
+};
+
+/* allenamenti: un giocatore, finiscono con un punteggio */
+const TRAINING={
+  t20:{
+    initLeg(p){p.score=0},
+    dart(p,h){const v=h.n===20?h.v:0;p.score+=v;return p.st.darts>=30?{done:true,v}:{v}},
+    big:p=>p.score,small:p=>(30-p.st.darts)+' freccette rimaste',
+    hint:()=>'Mira al <b>T20</b>: contano solo i colpi sul 20',
+    glow:()=>({n:20}),result:p=>p.score
+  },
+  bull:{
+    initLeg(p){p.score=0},
+    dart(p,h){const v=h.n===25?h.v:0;p.score+=v;return p.st.darts>=15?{done:true,v}:{v}},
+    big:p=>p.score,small:p=>(15-p.st.darts)+' freccette rimaste',
+    hint:()=>'Mira al <b>centro</b>: 25 o 50 punti',
+    glow:()=>({bull:true}),result:p=>p.score
+  },
+  dbl:{
+    initLeg(p){p.target=1;p.fail=false},
+    dart(p,h){
+      const ok=p.target<=20?(h.m===2&&h.n===p.target):h.l==='Bull';
+      if(ok) p.target++;
+      if(p.target>21) return {ok,done:true};
+      if(p.st.darts>=99){p.fail=true;return {ok,done:true}}
+      return {ok};
+    },
+    big:p=>p.target>21?'✓':p.target===21?'Bull':'D'+p.target,small:p=>p.st.darts+' freccette',
+    hint:p=>'Colpisci il <b>'+(p.target===21?'Bull':'doppio '+p.target)+'</b>',
+    glow:p=>p.target<=20?{n:p.target,ring:'d'}:{bull:true},result:p=>p.fail?null:p.st.darts
+  },
+  ladder:{
+    initLeg(p,S){p.lv=0;p.best=0;p.att=0;p.score=LADDER[0];S.start=p.score},
+    dart(p,h,d,S){
+      p.att++;
+      const ns=p.score-h.v,last=p.att>=6;
+      if(ns<0||ns===1||(ns===0&&h.m!==2)){p.score=S.start;return last?{bust:true,done:true}:{bust:true}}
+      p.score=ns;
+      if(ns===0){
+        p.best=LADDER[p.lv];p.lv++;
+        if(p.lv>=LADDER.length) return {done:true,ok:true};
+        p.score=LADDER[p.lv];p.att=0;S.start=p.score;return {ok:true,next:true};
+      }
+      return last?{done:true}:{};
+    },
+    big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+(6-p.att)+' freccette',
+    hint(p,S){return coHint(p.score,Math.min(3-S.turn.length,6-p.att))||'Nessuna chiusura possibile: prepara il doppio'},
+    glow:()=>null,result:p=>p.best
+  },
+  /* ---- sfide lampo ---- */
+  lt:{
+    initLeg(p){p.score=0},
+    dart(p,h,d,S){const N=S.cfg.par.n,v=h.n===N?h.v:0;p.score+=v;return p.st.darts>=12?{done:true,v}:{v}},
+    big:p=>p.score,small:p=>(12-p.st.darts)+' freccette rimaste',
+    hint:(p,S)=>'Mira al <b>T'+S.cfg.par.n+'</b>: contano solo i colpi sul '+S.cfg.par.n,
+    glow:(p,S)=>({n:S.cfg.par.n}),result:p=>p.score
+  },
+  lb:{
+    initLeg(p){p.score=0},
+    dart(p,h){const v=h.n===25?h.v:0;p.score+=v;return p.st.darts>=12?{done:true,v}:{v}},
+    big:p=>p.score,small:p=>(12-p.st.darts)+' freccette rimaste',
+    hint:()=>'Mira al <b>centro</b>: 25 o 50 punti',
+    glow:()=>({bull:true}),result:p=>p.score
+  },
+  ld:{
+    initLeg(p){p.k=0;p.hits=0},
+    dart(p,h,d,S){
+      const t=ringFrom(S.cfg.par.s)[p.k%20],ok=h.m===2&&h.n===t;
+      if(ok){p.hits++;p.k++}
+      return p.st.darts>=12?{ok,done:true}:{ok};
+    },
+    big:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20],small:p=>p.hits+' doppi · '+(12-p.st.darts)+' freccette',
+    hint:(p,S)=>'Colpisci il <b>doppio '+ringFrom(S.cfg.par.s)[p.k%20]+'</b>, poi il successivo in senso orario',
+    glow:(p,S)=>({n:ringFrom(S.cfg.par.s)[p.k%20],ring:'d'}),result:p=>p.hits
+  },
+  lc:{
+    initLeg(p,S){p.ci=0;p.tot=0;p.score=S.cfg.par.c[0];S.start=p.score},
+    dart(p,h,d,S){
+      const c=S.cfg.par.c,ns=p.score-h.v,last=S.turn.length===2;
+      const adv=()=>{p.ci++;if(p.ci>=c.length) return true;p.score=c[p.ci];return false};
+      if(ns<0||ns===1||(ns===0&&h.m!==2)) return adv()?{done:true}:{bust:true}; // sballato: si passa alla chiusura dopo
+      p.score=ns;
+      if(ns===0){p.tot+=c[p.ci];return adv()?{ok:true,done:true}:{ok:true,next:true}}
+      if(last) return adv()?{done:true}:{};
+      return {};
+    },
+    big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,4)+' di 4 · fatti '+p.tot,
+    hint(p,S){return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
+    glow:()=>null,result:p=>p.tot
+  },
+  lp:{
+    initLeg(p){p.score=501},
+    dart(p,h,d,S){
+      const r=X01.dart(p,h,d,S),lastTurn=S.log.length>=3;
+      if(r.legWon) return {done:true};
+      if(lastTurn&&(r.bust||S.turn.length===2)) return {done:true}; // il quarto turno chiude la sfida
+      return r;
+    },
+    big:p=>p.score,small:(p,S)=>'turno '+Math.min((S?S.log.length:0)+1,4)+' di 4',
+    hint:(p,S)=>X01.hint(p,S),glow:()=>null,
+    result:p=>p.score===0?501+30*(12-p.st.darts):501-p.score
+  },
+  sprint:{
+    initLeg(p){p.score=501},
+    dart(p,h,d,S){const r=X01.dart(p,h,d,S);if(r.legWon) return {done:true};if(p.st.darts>=99){p.fail=true;return {...r,done:true}}return r},
+    big:p=>p.score,small:p=>p.st.darts+' freccette',
+    hint:(p,S)=>X01.hint(p,S),glow:()=>null,result:p=>p.fail?null:p.st.darts
+  }
+};
+
+function modeOf(S){
+  if(S.cfg.mode==='train') return TRAINING[S.cfg.sub];
+  return X01;
+}
+function modeLabel(S){
+  const c=S.cfg;
+  if(c.kind==='tutorial') return 'Tutorial';
+  if(c.mode==='train') return (c.kind==='daily'?'Sfida del giorno · ':c.kind==='challenge'?'Sfida · ':'')+tName(c.sub,c.par);
+  const base=c.mode+(c.dout?' · doppio':'');
+  return (c.kind==='career'?OPP[c.opp].n+' · ':'')+base;
+}

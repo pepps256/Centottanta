@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Centottanta</title>
+<meta name="claude:search" content="Gioco di freccette per telefono: tieni premuto sul bersaglio per mirare, scorri verso l'alto e lascia per lanciare. Partite a 501 e 301 con leg e set, contro amici o una carriera di avversari CPU con personalità, allenamenti, sfida del giorno, sfide tra amici via link e statistiche con grafico dei progressi e mappa dei colpi. Set di freccette da sbloccare, suono realistico della freccetta nel bersaglio, ambientazioni pub, garage e torneo.">
+<meta name="theme-color" content="#1c120c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Centottanta">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-env="pub">
+<div id="app">
+  <header>
+    <h1 class="sr">Centottanta</h1>
+    <span id="mode"></span>
+    <button class="btn main" id="playBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg>Gioca</button>
+    <button class="btn ico" id="meBtn" type="button" aria-label="Il tuo profilo" title="Il tuo profilo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2z" fill="currentColor"/></svg></button>
+    <button class="btn ico" id="menuBtn" type="button" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button>
+  </header>
+  <div id="players"></div>
+  <div id="play">
+    <div id="bw">
+      <canvas id="cv" aria-label="Bersaglio: tieni premuto per mirare, scorri verso l'alto e lascia per lanciare"></canvas>
+      <div id="toast" role="status"></div>
+      <div id="hand"></div>
+      <div id="coach" aria-live="polite"><div class="bub"><p id="coachT"></p><small id="coachS"></small><div class="row" id="coachB"></div></div></div>
+    </div>
+    <div id="turn">
+      <div id="slots"></div>
+      <div id="hintrow"><div id="hint"></div><button class="btn" id="quitBtn" type="button" hidden>Abbandona</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="gioca" role="dialog" aria-modal="true" aria-labelledby="giocaT">
+  <div class="sheet">
+    <h2 id="giocaT">Gioca</h2>
+    <div class="tiles" id="playTiles"></div>
+    <div class="row"><button class="btn" type="button" data-close>Torna al gioco</button></div>
+  </div>
+</div>
+<div class="modal" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="menuT">Menu</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="row"><button class="btn" type="button" data-close>Torna al gioco</button></div>
+  </div>
+</div>
+
+<div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupT">
+  <form class="sheet" id="sf">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="setupT">Partita veloce</h2>
+    <fieldset><legend>Gioco</legend>
+      <div class="seg">
+        <label><input type="radio" name="mode" id="m501" value="501" checked>501</label>
+        <label><input type="radio" name="mode" id="m301" value="301">301</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Giocatori</legend>
+      <div class="seg" id="npl">
+        <label><input type="radio" name="np" id="np1" value="1">1</label>
+        <label><input type="radio" name="np" id="np2" value="2" checked>2</label>
+        <label><input type="radio" name="np" id="np3" value="3">3</label>
+        <label><input type="radio" name="np" id="np4" value="4">4</label>
+      </div>
+      <div id="names" style="margin-top:10px"></div>
+    </fieldset>
+    <fieldset id="lvlF"><legend>Livello CPU</legend>
+      <div class="seg">
+        <label><input type="radio" name="lvl" id="l0" value="0">Principiante</label>
+        <label><input type="radio" name="lvl" id="l1" value="1" checked>Medio</label>
+        <label><input type="radio" name="lvl" id="l2" value="2">Esperto</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Leg per vincere il set</legend>
+      <div class="seg">
+        <label><input type="radio" name="legs" id="lg1" value="1" checked>1</label>
+        <label><input type="radio" name="legs" id="lg2" value="2">2</label>
+        <label><input type="radio" name="legs" id="lg3" value="3">3</label>
+        <label><input type="radio" name="legs" id="lg4" value="4">4</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Set per vincere la partita</legend>
+      <div class="seg">
+        <label><input type="radio" name="sets" id="st1" value="1" checked>1</label>
+        <label><input type="radio" name="sets" id="st2" value="2">2</label>
+        <label><input type="radio" name="sets" id="st3" value="3">3</label>
+      </div>
+      <p class="note" id="fmtNote"></p>
+    </fieldset>
+    <fieldset id="doutF"><label class="chk"><input type="checkbox" id="dout" checked>Chiusura in doppio</label></fieldset>
+    <fieldset><legend>Mano</legend>
+      <div class="seg">
+        <label><input type="radio" name="diff" id="d0" value="0">Ferma</label>
+        <label><input type="radio" name="diff" id="d1" value="1" checked>Normale</label>
+        <label><input type="radio" name="diff" id="d2" value="2">Tremante</label>
+      </div>
+      <p class="note" id="diffNote" hidden>Con la mano ferma la partita non conta nelle statistiche e non sblocca freccette.</p>
+    </fieldset>
+    <div class="row"><button class="btn" type="button" data-close>Annulla</button><button class="btn main" type="submit">Inizia</button></div>
+  </form>
+</div>
+
+<div class="modal top" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickT">
+  <div class="sheet wide">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="pickT">Scegli le freccette</h2>
+    <p class="sub"><span id="pickFor"></span> Le leggere partono con poco ma tremano di più; le pesanti stanno ferme in mano ma vogliono un lancio deciso.</p>
+    <div id="plist"></div>
+    <div class="row"><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="sum" role="dialog" aria-modal="true" aria-labelledby="sumT">
+  <div class="sheet wide">
+    <button class="x" type="button" id="sumX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="sumT"></h2>
+    <p class="sub" id="sumSub"></p>
+    <div id="sumBody"></div>
+    <div class="row"><button class="btn" type="button" id="sumMenu">Esci</button><button class="btn" type="button" id="sumShare">Condividi</button><button class="btn main" type="button" id="sumAgain">Rivincita</button></div>
+  </div>
+</div>
+
+<div class="modal" id="me" role="dialog" aria-modal="true" aria-labelledby="meTitle">
+  <div class="sheet wide">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <div class="mehead"><span class="av" id="meAv" aria-hidden="true"></span><div><h2 id="meTitle"></h2><p class="note" id="meSince"></p></div></div>
+    <fieldset><legend>Nome</legend>
+      <div class="nr"><input class="tin" id="meName" maxlength="14" autocomplete="nickname" aria-label="Il tuo nome"><button class="btn main" type="button" id="meSave">Salva</button></div>
+      <p class="note" id="meMsg" role="status"></p>
+    </fieldset>
+    <fieldset><legend>Le tue freccette</legend>
+      <div class="nr"><div id="meDart" style="display:flex;gap:12px;align-items:center;flex:1"></div><button class="btn" type="button" id="meDartBtn">Cambia</button></div>
+    </fieldset>
+    <div id="meStats"></div>
+    <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="prof" role="dialog" aria-modal="true" aria-labelledby="profT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="profT">Tutti i giocatori</h2>
+    <p class="sub">Ogni nome che gioca ha il suo profilo. Le partite contro persone e CPU contano tutte.</p>
+    <div class="lst" id="profList"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pdet" role="dialog" aria-modal="true" aria-labelledby="pdName">
+  <div class="sheet wide">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="pdName"></h2>
+    <div id="pdBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="pdDel">Elimina profilo</button><button class="btn main" type="button" id="pdBack">Indietro</button></div>
+  </div>
+</div>
+
+<div class="modal" id="train" role="dialog" aria-modal="true" aria-labelledby="trainT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="trainT">Allenamento</h2>
+    <p class="sub" id="trainSub"></p>
+    <div class="lst" id="trainList"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="career" role="dialog" aria-modal="true" aria-labelledby="careerT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="careerT">Carriera</h2>
+    <p class="sub">Batti gli avversari del bar uno dopo l'altro. Tutte le partite sono a 501 con chiusura in doppio.</p>
+    <div class="lst" id="oppList"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="carReset">Ricomincia la carriera</button><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="daily" role="dialog" aria-modal="true" aria-labelledby="dailyT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="dailyT">Sfida del giorno</h2>
+    <div id="dailyBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button><button class="btn main" type="button" id="dailyPlay">Gioca</button></div>
+  </div>
+</div>
+
+<div class="modal" id="friend" role="dialog" aria-modal="true" aria-labelledby="friendT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="friendT">Sfida un amico</h2>
+    <p class="sub">Fai la tua prova, poi manda il link: il tuo amico gioca la stessa sfida e vede il punteggio da battere.</p>
+    <div class="lst" id="friendList"></div>
+    <h3>Hai ricevuto un codice?</h3>
+    <div class="nr"><input class="tin" id="codeIn" placeholder="Incolla qui il link o il codice" autocomplete="off" aria-label="Codice sfida"><button class="btn main" type="button" id="codeGo">Apri</button></div>
+    <h3>Classifica amici</h3>
+    <div id="board"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
+<div class="modal" id="chal" role="dialog" aria-modal="true" aria-labelledby="chT">
+  <div class="sheet">
+    <h2 id="chT"></h2>
+    <div id="chBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Più tardi</button><button class="btn main" type="button" id="chGo">Accetta la sfida</button></div>
+  </div>
+</div>
+
+<div class="modal top" id="share" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="sheet">
+    <h2 id="shT">Condividi</h2>
+    <img id="shareImg" alt="Immagine del risultato">
+    <p class="note" id="shNote">Tieni premuto sull'immagine per salvarla o inviarla.</p>
+    <div id="shLinkBox" style="margin-top:12px"><p class="note" style="margin:0 0 6px">Link della sfida:</p><div class="code" id="shLink"></div></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn main" type="button" id="shNative">Invia…</button>
+      <button class="btn" type="button" id="shCopy">Copia testo e link</button>
+      <button class="btn" type="button" id="shDl">Salva immagine</button>
+      <button class="btn" type="button" data-close>Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="sheet">
+    <h2 id="setT">Impostazioni</h2>
+    <fieldset><legend>Ambientazione</legend>
+      <div class="seg envs">
+        <label><input type="radio" name="env" id="envpub" value="pub">Pub</label>
+        <label><input type="radio" name="env" id="envgarage" value="garage">Garage</label>
+        <label><input type="radio" name="env" id="envtorneo" value="torneo">Torneo</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <label class="chk"><input type="checkbox" id="oSnd">Suoni</label>
+      <label class="chk"><input type="checkbox" id="oVib">Vibrazione</label>
+      <label class="chk"><input type="checkbox" id="oWake">Schermo sempre acceso durante la partita</label>
+    </fieldset>
+    <div class="row"><button class="btn" type="button" id="tutBtn">Rivedi il tutorial</button><button class="btn main" type="button" data-close>Fatto</button></div>
+  </div>
+</div>
+
+<div class="modal" id="install" role="dialog" aria-modal="true" aria-labelledby="insT">
+  <div class="sheet">
+    <h2 id="insT">Installa l'app</h2>
+    <div id="insBody"></div>
+    <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-close>Ho capito</button></div>
+  </div>
+</div>
+
+<div id="rotate">Gira il telefono in verticale per giocare</div>
+
+<script src="js/core.js"></script>
+<script src="js/checkout.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/profiles.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/board.js"></script>
+<script src="js/game.js"></script>
+<script src="js/cpu.js"></script>
+<script src="js/input.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/social.js"></script>
+<script src="js/tutorial.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

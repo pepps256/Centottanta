@@ -1,0 +1,101 @@
+/* Profili, statistiche nel tempo, record e freccette da sbloccare */
+const Prof=(()=>{
+  const key=n=>String(n).trim().toLowerCase();
+  let all=store.get('prof',{});
+  let unl=store.get('unl',['tricolore','laguna','scirocco']);
+  const persist=()=>{store.set('prof',all);store.set('unl',unl)};
+  /* versione della carriera: quando gli avversari cambiano, la carriera riparte da zero (le freccette sbloccate restano) */
+  const CV=2;let careerReset=false;
+  for(const P of Object.values(all)) if((P.cv||1)<CV){if(P.career)careerReset=true;P.career=0;P.cv=CV}
+  for(const P of Object.values(all)){const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
+  persist();
+  if(careerReset) setTimeout(()=>toast('Carriera azzerata: gli avversari ora sono più forti',true),1800);
+  function get(name,create=true){
+    const k=key(name);
+    if(!all[k]&&create) all[k]={name:String(name).trim(),created:Date.now(),dart:null,
+      g:{games:0,wins:0,legs:0,legsWon:0,darts:0,pts:0,best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0},
+      train:{},daily:{},career:0,cv:CV,heat:{},hist:[]};
+    return all[k];
+  }
+  function list(){return Object.values(all).sort((a,b)=>(b.hist.at(-1)?.d||b.created)-(a.hist.at(-1)?.d||a.created))}
+  function remove(name){delete all[key(name)];persist()}
+  /* cambia nome portandosi dietro statistiche, record e carriera */
+  function rename(oldName,newName){
+    const ko=key(oldName),kn=key(newName);
+    if(kn!==ko&&all[kn]) return 'exists';
+    const P=all[ko]||get(oldName);delete all[ko];
+    P.name=String(newName).trim();all[kn]=P;persist();
+    return 'ok';
+  }
+  const isUnlocked=id=>unl.includes(id);
+  function unlock(id){
+    if(isUnlocked(id)) return false;
+    unl.push(id);persist();
+    const D=dById(id);
+    setTimeout(()=>{Sound.fx.unlock();toast('Nuove freccette: '+D.n+'!',true)},900);
+    return true;
+  }
+  function onBigTurn(name,tot){
+    if(tot>=100) unlock('murano');
+    if(tot===180) unlock('dolomiti');
+  }
+  function addHeat(P,labels){for(const l of labels) P.heat[l]=(P.heat[l]||0)+1}
+  function rememberDart(P,dart){if(dart) P.dart=dart}
+
+  /* fine di una partita a 501/301 */
+  /* come si chiama l'avversario nello storico: per la CPU anche il livello */
+  const LV=['principiante','media','esperta'];
+  function vsName(q,c){
+    if(!q.cpu) return q.name;
+    if(c.kind==='career') return q.name+' (carriera)';
+    const lv='CPU '+(LV[c.lvl??1]||'media');
+    return q.name==='CPU'?lv:q.name+' ('+lv+')';
+  }
+  function recordMatch(S){
+    const out={unlocked:[]},c=S.cfg;
+    S.P.forEach((p,i)=>{
+      if(p.cpu) return;
+      const P=get(p.name),won=S.winner===i,st=p.st;
+      rememberDart(P,p.dart);
+      const labels=S.log.filter(l=>l.p===i).flatMap(l=>l.ds);
+      addHeat(P,labels);
+      {
+        const g=P.g;
+        g.games++;if(won)g.wins++;
+        g.legs+=S.leg;g.legsWon+=S.P[i].legsTotal||0;
+        g.darts+=st.td;g.pts+=st.pts;g.best=Math.max(g.best,st.best);
+        g.t180+=st.t180;g.t140+=st.t140;g.t100+=st.t100;g.dAtt+=st.dAtt;g.dHit+=st.dHit;
+        g.hiCo=Math.max(g.hiCo,st.hiCo);g.fish=(g.fish||0)+(st.fish||0);g.nine=(g.nine||0)+(st.nine||0);
+        if(st.bestLeg&&c.mode==='501') g.bestLeg=g.bestLeg?Math.min(g.bestLeg,st.bestLeg):st.bestLeg;
+        P.hist.push({d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')});
+        if(P.hist.length>200) P.hist.shift();
+      }
+      if(won&&c.mode==='301') out.unlocked.push(unlock('limoncello')&&'limoncello');
+      if(won&&S.P.some(q=>q.cpu)) out.unlocked.push(unlock('vesuvio')&&'vesuvio');
+      if(c.kind==='career'&&won){
+        if(c.opp+1>P.career){P.career=c.opp+1;out.careerUp=true}
+        if(c.opp>=3) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
+      }
+    });
+    out.unlocked=out.unlocked.filter(Boolean);
+    persist();
+    return out;
+  }
+  /* fine di un allenamento, di una sfida del giorno o di una sfida tra amici */
+  function recordTraining(S,res){
+    const p=S.P[0],P=get(p.name),t=tById(S.cfg.sub),out={res,type:t};
+    rememberDart(P,p.dart);
+    addHeat(P,S.log.flatMap(l=>l.ds));
+    out.prev=P.train[t.id]??null;
+    if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null||res!=null} // niente record dove il bersaglio cambia ogni giorno
+    out.best=t.rec===false?null:P.train[t.id]??null;
+    if(S.cfg.kind==='daily'){
+      const k=S.cfg.day,prev=P.daily[k];
+      out.dailyPrev=prev?.v??null;
+      if(!prev||prev.v==null) P.daily[k]={t:t.id,v:res}; // un solo tentativo: vale il primo risultato
+    }
+    persist();
+    return out;
+  }
+  return {get,list,remove,rename,isUnlocked,unlock,onBigTurn,recordMatch,recordTraining,save:persist};
+})();
