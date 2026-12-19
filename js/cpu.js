@@ -32,7 +32,7 @@ function cpuPlan(p){
   const s=p.score,left=3-S.turn.length,pref='T'+(p.ai?.pref||20);
   if(S.cfg.dout){
     if(s>170) return pref;
-    const c=checkout(s,left),a=c?c[0]:CO.aim(s,left); // chiude se può, altrimenti prepara il doppio migliore
+    const c=checkout(s,left),a=c?c[0]:CO.setup(s,left).aim; // chiude se può, altrimenti prepara il turno dopo (come il suggerimento)
     return a==='T20'&&s>100?pref:a;
   }
   if(s===50) return 'Bull';

@@ -7,7 +7,8 @@
 const CO=(()=>{
   const SIG=17;     // dispersione di un buon giocatore da bar, in mm
   const LAMBDA=.55; // quanto vale chiudere al turno dopo rispetto a chiudere adesso
-  const MAX=170;
+  const MAX=230;    // il calcolo arriva oltre 170, per preparare la chiusura del turno dopo
+  const FIN=170;    // oltre non si chiude in un turno
   let T=null,W=null;
 
   function targets(){
@@ -95,7 +96,7 @@ const CO=(()=>{
   /* fino a n chiusure: la prima è la consigliata (a parità quasi piena, quella con meno freccette),
      le altre sono alternative buone */
   function list(r,k,n=3){
-    if(r>MAX||r<2||k<1) return [];
+    if(r>FIN||r<2||k<1) return [];
     const key=r*4+k;
     if(!cache.has(key)){
       ready();
@@ -115,7 +116,16 @@ const CO=(()=>{
   }
   /* dove mirare adesso (anche quando non si chiude: prepara il doppio migliore) */
   const aim=(r,k)=>r>MAX||r<2?null:ranked(r,k)[0].t.l;
-  return {list,aim,ready};
+  /* quando non si chiude: il tiro migliore e cosa lascia se va dove miri.
+     Con l'ultima freccetta del turno deve lasciare una chiusura per il turno dopo,
+     con più freccette deve almeno riportare sotto 170 entro fine turno. */
+  function setup(r,k){
+    if(r>MAX||r<2||k<1) return null;
+    const R=ranked(r,k),fits=l=>l>=2&&(k===1?list(l,3,1).length>0:l<=FIN+60*(k-1));
+    const t=(R.find(x=>fits(r-x.t.hv.v))||R[0]).t;
+    return {aim:t.l,left:r-t.hv.v};
+  }
+  return {list,aim,setup,ready};
 })();
 function checkout(r,k){return CO.list(r,k,1)[0]||null}
 /* suggerimento da mostrare in partita: la chiusura consigliata e fino a due alternative */
@@ -123,6 +133,14 @@ function coHint(r,k){
   const l=CO.list(r,k,3);if(!l.length) return '';
   const f=p=>p.join(' · ');
   return 'Chiusura: <b>'+f(l[0])+'</b>'+(l.length>1?'<span class="alt">oppure '+l.slice(1).map(f).join(' &nbsp;/&nbsp; ')+'</span>':'');
+}
+/* quando con le freccette rimaste non si chiude: dove tirare per preparare il turno dopo */
+function setupHint(r,k){
+  if(r<2||k<1||r>230||(r>170&&k>2)) return '';
+  const s=CO.setup(r,k);if(!s) return '';
+  const c=k===1&&checkout(s.left,3);
+  return 'Non chiudi in questo turno: tira <b>'+s.aim+'</b>'+
+    (k===1?'<span class="alt">lasci '+s.left+(c?', al prossimo turno '+c.join(' · '):'')+'</span>':'<span class="alt">lasci '+s.left+'</span>');
 }
 /* il calcolo si prepara quando il telefono è libero, così il primo suggerimento è immediato */
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>CO.ready());

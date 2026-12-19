@@ -47,10 +47,9 @@ const X01={
   },
   big:p=>p.score,
   hint(p,S){
-    if(S.cfg.dout!==false&&p.score<=170){
-      return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste';
-    }
-    return '';
+    if(S.cfg.dout===false) return '';
+    const k=3-S.turn.length;
+    return (p.score<=170&&coHint(p.score,k))||setupHint(p.score,k)||(p.score<=170?'Nessuna chiusura con le freccette rimaste':'');
   },
   glow:()=>null,
   slot:d=>d.bust?'sballato':d.v+' pt',
@@ -101,7 +100,7 @@ const TRAINING={
       return last?{done:true}:{};
     },
     big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+(6-p.att)+' freccette',
-    hint(p,S){return coHint(p.score,Math.min(3-S.turn.length,6-p.att))||'Nessuna chiusura possibile: prepara il doppio'},
+    hint(p,S){const k=3-S.turn.length,n=6-p.att;return coHint(p.score,Math.min(k,n))||(n>k&&setupHint(p.score,k))||'Nessuna chiusura possibile: prepara il doppio'},
     glow:()=>null,result:p=>p.best
   },
   /* ---- sfide lampo ---- */
