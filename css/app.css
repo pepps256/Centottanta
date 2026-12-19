@@ -195,3 +195,5 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .seg.envs label:has(#envgarage){background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(220,235,255,.22),transparent 75%),linear-gradient(180deg,#4b5054,#25282b)}
 .seg.envs label:has(#envtorneo){background:radial-gradient(ellipse 70% 60% at 50% 40%,rgba(255,255,255,.22),transparent 75%),linear-gradient(180deg,#0f4a31,#03140c)}
 .seg.envs label:has(input:checked){color:#fff;border-color:var(--cream);box-shadow:0 0 0 2px var(--cream)}
+
+.tin.xcode{height:auto;min-height:78px;padding:10px 12px;font:13px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;resize:vertical;margin-top:4px}

@@ -9,7 +9,7 @@ const App=(()=>{
   async function install(){
     if(deferred){deferred.prompt();try{await deferred.userChoice}catch(_){}deferred=null;return}
     $('insBody').innerHTML=inSandbox
-      ?`<p>Da qui l'app non si può installare: la pagina gira dentro claude.ai, che non lo permette.</p><p class="note">Per installarla serve pubblicarla su un sito tuo (per esempio GitHub Pages, gratis). I file sono già pronti per funzionare anche offline.</p>`
+      ?`<p>Da qui l'app non si può installare: la pagina gira dentro claude.ai, che non lo permette.</p><p>Apri <b>${PAGES_URL.replace('https://','')}</b> con il browser del telefono (Safari su iPhone) e installala da lì.</p><p class="note">Per portarti dietro le statistiche: qui apri Menu → Trasferisci dati → Copia il codice, poi nell'app installata Menu → Trasferisci dati → incolla e Importa.</p>`
       :isIOS?`<p>Su iPhone e iPad, in Safari:</p><ol><li>Tocca il pulsante <b>Condividi</b> in basso (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Tocca <b>Aggiungi</b>.</li></ol><p class="note">L'app si apre a schermo intero e funziona anche senza internet.</p>`
       :`<p>Apri il menu del browser (i tre puntini) e scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.</p><p class="note">L'app si apre a schermo intero e funziona anche senza internet.</p>`;
     Screens.open('install');

@@ -26,7 +26,8 @@ const Screens=(()=>{
       {id:'friend',b:'Sfida un amico',s:'Un link con il punteggio da battere'},
       {id:'stats',b:'Tutti i giocatori',s:'Le statistiche degli altri profili'},
       {id:'darts',b:'Le tue freccette',s:`${DARTS.filter(d=>Prof.isUnlocked(d.id)).length} di ${DARTS.length} sbloccate`},
-      {id:'settings',b:'Impostazioni',s:'Ambientazione, suoni, tutorial'}
+      {id:'settings',b:'Impostazioni',s:'Ambientazione, suoni, tutorial'},
+      {id:'xfer',b:'Trasferisci dati',s:'Statistiche da un\'app all\'altra'}
     ];
     if(App.canInstall()) tiles.push({id:'install',b:'Installa l\'app',s:'Icona sulla schermata Home'});
     $('tiles').innerHTML=tileHTML(tiles);
@@ -40,7 +41,7 @@ const Screens=(()=>{
     close('menu');close('gioca');
     ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,stats:profiles,
       darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
-      settings,install:App.install})[t]();
+      settings,install:App.install,xfer:()=>Transfer.open()})[t]();
   };
   $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
 

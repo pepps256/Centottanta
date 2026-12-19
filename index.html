@@ -250,6 +250,29 @@
   </div>
 </div>
 
+<div class="modal" id="xfer" role="dialog" aria-modal="true" aria-labelledby="xferT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="xferT">Trasferisci dati</h2>
+    <p class="sub">Porta profili, statistiche, carriera e freccette sbloccate in un'altra app: per esempio dalla versione su claude.ai all'app installata sul telefono.</p>
+    <p class="note" id="xHere"></p>
+    <fieldset><legend>1 · Dall'app con i tuoi dati</legend>
+      <div class="row" style="margin-top:0"><button class="btn main" type="button" id="xMake">Copia il codice</button></div>
+      <div id="xOutBox" hidden>
+        <textarea class="tin xcode" id="xOut" readonly rows="3" aria-label="Codice dei tuoi dati"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" type="button" id="xShare" hidden>Condividi il codice</button></div>
+      </div>
+      <p class="note" id="xMsg" role="status"></p>
+    </fieldset>
+    <fieldset><legend>2 · Nell'app dove vuoi i dati</legend>
+      <textarea class="tin xcode" id="xPaste" rows="3" placeholder="Incolla qui il codice (inizia con C180)" aria-label="Incolla il codice"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn main" type="button" id="xIn">Importa</button></div>
+      <p class="note" id="xInMsg" role="status"></p>
+    </fieldset>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
+  </div>
+</div>
+
 <div class="modal" id="install" role="dialog" aria-modal="true" aria-labelledby="insT">
   <div class="sheet">
     <h2 id="insT">Installa l'app</h2>
@@ -272,6 +295,7 @@
 <script src="js/screens.js"></script>
 <script src="js/social.js"></script>
 <script src="js/tutorial.js"></script>
+<script src="js/transfer.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
