@@ -332,6 +332,7 @@ const Screens=(()=>{
   function settings(){
     $('env'+SET.env).checked=true;
     $('oSnd').checked=SET.snd;$('oVib').checked=SET.vib;$('oWake').checked=SET.wake;
+    $('appVer').textContent='Versione '+APP_VER;
     open('settings');
   }
   $('settings').addEventListener('change',e=>{

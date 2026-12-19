@@ -83,6 +83,7 @@ const saveSet=()=>store.set('set',SET);
 
 /* indirizzo da cui condividere i link: l'app ospitata, o la pagina claude.ai quando gira lì dentro */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
+const APP_VER=35; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';
