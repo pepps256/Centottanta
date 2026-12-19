@@ -14,7 +14,7 @@ const Screens=(()=>{
   function playMenu(){
     const today=Social.daily(),played=me().daily[today.day];
     $('playTiles').innerHTML=tileHTML([
-      {id:'quick',b:'Partita veloce',s:'501 o 301, con amici o CPU'},
+      {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
       {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
       {id:'daily',b:'Sfida del giorno',s:played?(played.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===today.day?'In corso':'Tentativo usato'):'Fatta: '+fmtScore(tById(played.t)||today.t,played.v))+' · nuova alle '+RESET_H+':00':tName(today.t.id,today.par)+' · 12 freccette, un tentativo',hot:!played}
@@ -45,56 +45,24 @@ const Screens=(()=>{
   $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
 
   /* ---------- partita veloce ---------- */
-  function drawNames(){
-    const n=+document.querySelector('input[name=np]:checked').value;
-    const old=[...$('names').querySelectorAll('.nm')].map(i=>i.value),oc=[...$('names').querySelectorAll('.cb')].map(i=>i.checked),od=[...$('names').querySelectorAll('.dbtn')].map(b=>b.dataset.d);
-    const base=S&&S.cfg.kind==='quick'?S:null,cur=base?base.cfg.names:[SET.me,'CPU'],cc=base?base.cfg.cpu:[false,true],cd=base?base.P.map(p=>p.dart):[myDart(),'laguna'];
-    $('names').innerHTML=Array.from({length:n},(_,i)=>{
-      const D=dById(od[i]??cd[i])||DARTS[i%3];
-      return `<div class="nr"><input class="nm" id="name${i}" maxlength="14" aria-label="Nome giocatore ${i+1}" value="${esc(old[i]??cur[i]??'Giocatore '+(i+1))}"><button type="button" class="dbtn" id="dart${i}" data-d="${D.id}" style="background:${swatch(D)}" title="Freccette: ${D.n}" aria-label="Freccette del giocatore ${i+1}: ${D.n}"></button><label class="chk"><input type="checkbox" class="cb" id="cpu${i}"${(oc[i]??cc[i])?' checked':''}>CPU</label></div>`;
-    }).join('');
-    for(let i=0;i<n;i++) rndDart(i);
-    sync();
-  }
-  /* la CPU in partita veloce pesca le freccette a caso: il suo pulsante mostra un punto di domanda */
-  function rndDart(i){
-    const b=$('dart'+i),on=$('cpu'+i).checked,D=dById(b.dataset.d);
-    b.classList.toggle('rnd',on);b.disabled=on;b.textContent=on?'?':'';
-    b.style.background=on?'':swatch(D);
-    b.title=on?'Freccette a caso a ogni partita':'Freccette: '+D.n;
-    b.setAttribute('aria-label',on?'Freccette della CPU: a caso a ogni partita':'Freccette del giocatore '+(i+1)+': '+D.n);
-  }
   function sync(){
     $('diffNote').hidden=!$('d0').checked;
-    $('lvlF').style.display=$('names').querySelector('.cb:checked')?'':'none';
     const lg=+document.querySelector('input[name=legs]:checked').value,st=+document.querySelector('input[name=sets]:checked').value;
     $('fmtNote').textContent=st>1?`Ogni set va a chi vince prima ${lg} leg; la partita a chi vince prima ${st} set.`:lg>1?`Vince chi arriva prima a ${lg} leg (al meglio di ${2*lg-1}).`:'Una sola leg: chi chiude per primo vince.';
   }
   function setup(){
     const c=S&&S.cfg.kind==='quick'?S.cfg:{mode:'501',names:[SET.me,'CPU'],dout:true,diff:1,lvl:1,legs:1,sets:1};
     $(c.mode==='301'?'m301':'m501').checked=true;
-    $('np'+c.names.length).checked=true;$('dout').checked=c.dout!==false;$('d'+(c.diff??1)).checked=true;$('l'+(c.lvl??1)).checked=true;
+    $('dout').checked=c.dout!==false;$('d'+(c.diff??1)).checked=true;$('l'+(c.lvl??1)).checked=true;
     $('lg'+(c.legs||1)).checked=true;$('st'+(c.sets||1)).checked=true;
-    $('names').innerHTML='';drawNames();
+    sync();
     open('setup');
   }
-  $('npl').addEventListener('change',drawNames);
   $('sf').addEventListener('change',sync);
-  $('names').addEventListener('change',e=>{
-    const c=e.target;if(!c.classList.contains('cb')) return;
-    const i=+c.id.slice(3),nm=$('name'+i);rndDart(i);
-    if(c.checked&&/^Giocatore \d$/.test(nm.value)) nm.value='CPU';
-    else if(!c.checked&&nm.value==='CPU') nm.value='Giocatore '+(i+1);
-  });
-  $('names').addEventListener('click',e=>{
-    const b=e.target.closest('.dbtn');if(!b) return;
-    const i=+b.id.slice(4);
-    pick(b.dataset.d,$('name'+i).value.trim()||'Giocatore '+(i+1),id=>{const D=dById(id);b.dataset.d=id;b.style.background=swatch(D);b.title='Freccette: '+D.n;b.setAttribute('aria-label','Freccette del giocatore '+(i+1)+': '+D.n)},{cpu:$('cpu'+i).checked});
-  });
   $('sf').addEventListener('submit',e=>{
     e.preventDefault();
-    const q=s=>[...$('names').querySelectorAll(s)];
-    const names=q('.nm').map((i,k)=>i.value.trim()||'Giocatore '+(k+1)),cpu=q('.cb').map(c=>c.checked),darts=q('.dbtn').map(b=>b.dataset.d);
+    // partita veloce: sempre tu contro la CPU (le sue freccette le sceglie newGame a caso)
+    const names=[SET.me,'CPU'],cpu=[false,true],darts=[myDart(),null];
     const val=n=>+document.querySelector(`input[name=${n}]:checked`).value,lvl=val('lvl');
     newGame({mode:document.querySelector('input[name=mode]:checked').value,kind:'quick',names,cpu,darts,ai:cpu.map(c=>c?LVL[lvl]:null),lvl,
       legs:val('legs'),sets:val('sets'),dout:$('dout').checked,diff:val('diff')});
