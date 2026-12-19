@@ -81,10 +81,10 @@ function dartSVG(D){
 const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
 const saveSet=()=>store.set('set',SET);
 
-/* indirizzo da cui condividere i link: l'app ospitata, o la pagina claude.ai quando gira lì dentro */
+/* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=36; // stesso numero della cache in sw.js
+const APP_VER=37; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';
-const APP_URL=inSandbox?ARTIFACT_URL:location.origin+location.pathname;
+const APP_URL=inSandbox?PAGES_URL:location.origin+location.pathname; // da claude.ai i link portano al sito pubblico: l'artifact è privato
