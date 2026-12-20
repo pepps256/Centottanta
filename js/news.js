@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    81:['Le Perla nera (quelle del 9 darter) diventano le freccette più forti del gioco: 26 g e il grip più fitto di tutti'],
     80:['Statistiche più pulite: tolte le chiusure per fascia e il miglior turno, i Colpi da leggenda ora stanno prima delle Ultime 5 partite','Obiettivi: tolti Ton, Media 60, Media 80, Su per la scala, Una settimana di sfide, Tuttofare e A metà strada','Le freccette Maestrale (quelle del Big Fish) diventano da campioni: 23 g e il grip più fitto di tutto il gioco'],
     79:['Testa a testa con ogni amico: nel suo profilo vedi quante partite live avete vinto tu e lui, le vostre medie e le ultime 5 partite. Conta da adesso (le partite di prima vengono riconosciute dal nome)','Tolti i link di sfida: si sfidano gli amici da Gioca → Amici e online, e con chi non è amico si gioca con un codice','Tolto «Copia i dati a mano» dalle impostazioni: per passare a un altro telefono basta il codice di recupero'],
     78:['Messaggi rapidi nella partita live: tocca il fumetto accanto ad «Abbandona» e scegli una frase (THEY\'RE BOTH ON NINES, CENTOTTANTAA, MA CHE ROBA È, LA PLAYSTATION?, CHE CIPOLLA CHE HA TIRATO…). Al tuo amico compare sul tabellone. Funziona se avete tutti e due la versione 78'],
