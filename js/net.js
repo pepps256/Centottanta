@@ -150,6 +150,7 @@ const Net=(()=>{
       case 'again':
         if(ses.role==='host'&&(!S||S.done||!online())){toast(oppName()+' vuole la rivincita',true);setTimeout(startGame,900)}
         break;
+      case 'chat':if(online()&&m.g===ses.gid&&Number.isInteger(m.i)&&CHAT[m.i]) bubble(oppName(),m.i,false);break;
       case 'bye':gone();break;
       case 'old':{const s=ses;stop();ses=null;keep();Cloud.room.del(s.code).catch(()=>{});setMsg('Uno dei due ha una versione vecchia dell\'app: aggiornatela tutti e due e riprovate.');break}
     }
@@ -194,6 +195,29 @@ const Net=(()=>{
     if(ses.role==='host'){if(ses.opp) startGame()}
     else{send({t:'again'});toast('Rivincita chiesta a '+oppName())}
   }
+
+  /* ---------- messaggi rapidi: solo frasi di questa lista (si manda il numero, non il testo). In fondo le nuove, mai cambiare l'ordine ---------- */
+  const CHAT=['THEY\'RE BOTH ON NINES','CENTOTTANTAA','MA CHE ROBA È, LA PLAYSTATION?','CHE CIPOLLA CHE HA TIRATO','Bel tiro!','Buona partita!'];
+  let chatAt=0;
+  function chat(i){
+    if(!live()||!CHAT[i]) return;
+    if(Date.now()-chatAt<2500) return toast('Un attimo, poi puoi mandarne un altro');
+    chatAt=Date.now();send({t:'chat',g:ses.gid,i});bubble('Tu',i,true);
+  }
+  function bubble(name,i,me){
+    const el=$('chatMsg');el.innerHTML=`<small>${esc(name)}</small>${esc(CHAT[i])}`;
+    el.className='show'+(me?' me':'');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),me?2200:4000);
+    if(!me) Sound.fx.chat();
+  }
+  function pick(open){
+    const p=$('chatPick'),b=$('chatBtn');
+    p.hidden=!open;b.setAttribute('aria-expanded',open);
+    if(open) p.innerHTML=CHAT.map((t,i)=>`<button type="button" class="btn" data-ch="${i}">${esc(t)}</button>`).join('');
+  }
+  function chatUI(){const on=live();$('chatBtn').hidden=!on;if(!on&&!$('chatPick').hidden) pick(false)}
+  $('chatBtn').addEventListener('click',()=>pick($('chatPick').hidden));
+  document.addEventListener('pointerdown',e=>{if(!$('chatPick').hidden&&!e.target.closest('#chatPick,#chatBtn')) pick(false)},true); // un tocco altrove la chiude
+  $('chatPick').addEventListener('click',e=>{const b=e.target.closest('[data-ch]');if(b){chat(+b.dataset.ch);pick(false)}});
 
   /* ---------- testi per la partita ---------- */
   const hint=p=>linkOk()?'<b>'+esc(p.name)+'</b> sta tirando…':'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';
@@ -261,5 +285,5 @@ const Net=(()=>{
   const legsName=v=>(LEGS.find(l=>l.v===v)||LEGS[0]).n;
   /* link ricevuto: #online-K7Q2 */
   function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code)}
-  return {open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
+  return {chatUI,open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
 })();

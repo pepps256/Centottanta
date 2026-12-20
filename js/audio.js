@@ -60,6 +60,7 @@ const Sound=(()=>{
     cheer(level){vib(level===3?[60,50,60,50,140]:[30,40,30])}, // 100+, 140+, 180: solo vibrazione, la scritta la mostra il gioco
     leg(){vib([40,60,40]);if(!ok()) return;[523,784].forEach((f,i)=>tone(f,.25,.16,'triangle',i*.12))},
     win(){vib([40,60,40,60,160]);if(!ok()) return;[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i>3?.45:.2,.16,'triangle',i*.13))},
+    chat(){vib(30);if(!ok()) return;tone(880,.16,.1,'sine');tone(1175,.2,.08,'sine',.09)},
     unlock(){vib([20,30,20]);if(!ok()) return;[1047,1319,1568,2093].forEach((f,i)=>tone(f,.3,.1,'sine',i*.07))}
   };
   document.addEventListener('visibilitychange',()=>{if(!ac) return;document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});

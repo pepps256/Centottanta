@@ -31,12 +31,14 @@
     <div id="bw">
       <canvas id="cv" aria-label="Bersaglio: tieni premuto per mirare, scorri verso l'alto e lascia per lanciare"></canvas>
       <div id="toast" role="status"></div>
+      <div id="chatMsg" aria-live="polite"></div>
       <div id="hand"></div>
       <div id="coach" aria-live="polite"><div class="bub"><p id="coachT"></p><small id="coachS"></small><div class="row" id="coachB"></div></div></div>
     </div>
     <div id="turn">
       <div id="slots"></div>
-      <div id="hintrow"><div id="hint"></div><button class="btn" id="quitBtn" type="button" hidden>Abbandona</button></div>
+      <div id="chatPick" hidden></div>
+      <div id="hintrow"><div id="hint"></div><button class="btn ico" id="chatBtn" type="button" hidden aria-label="Messaggi rapidi" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/></svg></button><button class="btn" id="quitBtn" type="button" hidden>Abbandona</button></div>
     </div>
   </div>
 </div>

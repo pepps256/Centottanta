@@ -186,6 +186,7 @@ function render(){
   else h=M.hint(p,S)||(newbie()?'Tieni premuto per mirare, <b>scorri in alto</b> e lascia.':''); // la spiegazione del tiro solo nelle prime partite
   $('hint').innerHTML=h;
   $('quitBtn').hidden=!canQuit();
+  if(typeof Net!=='undefined') Net.chatUI();
   cpuTick();
 }
 let tt=0;
