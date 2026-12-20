@@ -1,11 +1,43 @@
-/* Torneo a eliminazione diretta: 8 giocatori (tu e 7 personaggi del bar), quarti, semifinale e finale.
+/* Torneo a eliminazione diretta: 8 giocatori (tu e 7 personaggi), quarti, semifinale e finale.
    Le tue partite si giocano davvero; le altre si decidono con un calcolo sulla bravura dei due. */
 const Tour=(()=>{
   const LEVELS=[
     {id:'bar',n:'Torneo del bar',d:'Avversari più morbidi del solito',k:1.25},
-    {id:'reg',n:'Torneo regionale',d:'Gli avversari al loro livello della carriera',k:1},
-    {id:'mondo',n:'Mondiale',d:'Tutti al massimo: serve una media alta',k:.82}
+    {id:'reg',n:'Torneo regionale',d:'I migliori del circuito regionale',k:1},
+    {id:'mondo',n:'Mondiale',d:'I campioni di tutto il mondo: serve una media alta',k:.82}
   ];
+  /* personaggi inventati per i due tornei maggiori (il torneo del bar usa quelli della carriera).
+     sig come in cpu.js (più è basso, più è preciso), tarato con partite simulate perché la media a 3 freccette sia circa avg */
+  const ROSTER={
+    reg:[
+      {id:'r_mirko',n:'Mirko «Trattore» Bonetti',from:'Emilia',sig:12.5,dbl:1.1,pref:20,speed:1.1,dart:'vesuvio',avg:68,bio:'Lavora nei campi all\'alba e la sera spinge sul 20 come sull\'acceleratore.'},
+      {id:'r_lucia',f:1,n:'Lucia la Sarta',from:'Toscana',sig:10.7,dbl:.8,pref:20,speed:1.2,dart:'laguna',avg:74,bio:'Mano ferma da ago e filo: sui doppi non trema.'},
+      {id:'r_comm',n:'Il Commendatore',from:'Lombardia',sig:11.2,dbl:1,pref:20,speed:1.3,dart:'mezzanotte',avg:78,bio:'Arriva in giacca e cravatta e tira come se firmasse un contratto.'},
+      {id:'r_peppe',n:'Peppe «Scugnizzo» Esposito',from:'Campania',sig:9.9,dbl:1.2,pref:20,speed:.7,dart:'vesuvio',avg:80,bio:'Velocissimo e sfrontato: a volte esagera.'},
+      {id:'r_franca',f:1,n:'Franca dei Navigli',from:'Milano',sig:8.3,dbl:.9,pref:19,speed:1,dart:'limoncello',avg:82,bio:'Preferisce il 19 e non cambia idea per nessuno.'},
+      {id:'r_gigi',n:'Gigi «Polenta» Bortolin',from:'Veneto',sig:9.2,dbl:1,pref:20,speed:1.4,dart:'dolomiti',avg:84,bio:'Lento come la polenta sul fuoco, ma alla fine è sempre pronto.'},
+      {id:'r_sardo',n:'Il Sardo Silenzioso',from:'Sardegna',sig:8.7,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:86,bio:'Non ha mai detto una parola in pedana. Parlano le freccette.'},
+      {id:'r_rocco',n:'Rocco «Trullo» Lattanzio',from:'Puglia',sig:7.5,dbl:1,pref:20,speed:.9,dart:'scirocco',avg:87,bio:'Solido come i muri di casa sua.'},
+      {id:'r_nico',f:1,n:'Nicoletta la Ciclista',from:'Liguria',sig:7.2,dbl:.95,pref:20,speed:.8,dart:'scirocco',avg:89,bio:'Arriva in bici, scalda il braccio in salita e non si ferma più.'},
+      {id:'r_salvo',n:'Zio Salvo da Palermo',from:'Sicilia',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione regionale in carica. Ne ha viste di tutti i colori.'}
+    ],
+    mondo:[
+      {id:'w_faro',n:'Callum «Faro» McBride',from:'Scozia',sig:6.6,dbl:.9,pref:20,speed:1,dart:'laguna',avg:99,bio:'Alto e immobile come un faro: i doppi li illumina.'},
+      {id:'w_mulino',n:'Jan «Mulino» Visser',from:'Paesi Bassi',sig:6.1,dbl:1,pref:20,speed:.7,dart:'limoncello',avg:100,bio:'Braccio che gira senza sosta: tre freccette in un attimo.'},
+      {id:'w_origami',n:'Kenji «Origami» Tanaka',from:'Giappone',sig:7.6,dbl:.8,pref:20,speed:1.2,dart:'mezzanotte',avg:102,bio:'Precisione maniacale, piega ogni leg a modo suo.'},
+      {id:'w_tango',n:'Matías «Tango» Ferreyra',from:'Argentina',sig:6.6,dbl:1.1,pref:20,speed:.9,dart:'vesuvio',avg:103,bio:'Ritmo, passione e qualche doppio di troppo sbagliato.'},
+      {id:'w_fiordo',n:'Lars «Fiordo» Halvorsen',from:'Norvegia',sig:6.1,dbl:.85,pref:19,speed:1.1,dart:'dolomiti',avg:104,bio:'Freddo come l\'acqua del nord. Ama il triplo 19.'},
+      {id:'w_canguro',n:'Brett «Canguro» Whitlock',from:'Australia',sig:5.4,dbl:1,pref:20,speed:.8,dart:'scirocco',avg:105,bio:'Salta da un triplo all\'altro con naturalezza.'},
+      {id:'w_ambra',f:1,n:'Ewa «Ambra» Zielińska',from:'Polonia',sig:6.2,dbl:.8,pref:20,speed:1,dart:'murano',avg:106,bio:'Calma dorata: non ha mai fretta e non sbaglia quasi mai.'},
+      {id:'w_metronomo',n:'Ruben «Metronomo» Claes',from:'Belgio',sig:5.9,dbl:.9,pref:20,speed:1,dart:'tricolore',avg:108,bio:'Sempre lo stesso gesto, sempre lo stesso ritmo.'},
+      {id:'w_postino',n:'Owen «Postino» Hartley',from:'Inghilterra',sig:5.6,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:109,bio:'Ex postino: consegna il 180 a domicilio.'},
+      {id:'w_orologiaio',n:'Gustav «Orologiaio» Brandt',from:'Germania',sig:6.3,dbl:.8,pref:20,speed:1.3,dart:'mezzanotte',avg:111,bio:'Ogni freccetta al millimetro, come gli ingranaggi che ripara.'},
+      {id:'w_trifoglio',n:'Seán «Trifoglio» Doyle',from:'Irlanda',sig:6.0,dbl:.75,pref:20,speed:1,dart:'dolomiti',avg:112,bio:'Dicono che abbia fortuna. In realtà si allena dieci ore al giorno.'},
+      {id:'w_onda',f:1,n:'Leilani «Onda» Kahale',from:'Hawaii',sig:5.0,dbl:.75,pref:20,speed:.85,dart:'limoncello',avg:114,bio:'La campionessa del mondo in carica: arriva come un\'onda e ti travolge.'}
+    ]
+  };
+  const ALL=[...OPP,...ROSTER.reg,...ROSTER.mondo];
+  const own=new Set([...ROSTER.reg,...ROSTER.mondo].map(o=>o.id));
   const ROUNDS=[
     {n:'Quarti di finale',sh:'quarti',legs:2,sets:1,f:'al meglio di 3 leg'},
     {n:'Semifinale',sh:'semifinale',legs:3,sets:1,f:'al meglio di 5 leg'},
@@ -15,9 +47,10 @@ const Tour=(()=>{
   const P=()=>Prof.get(SET.me);
   const T=()=>P().tour||null;
   const lvl=t=>LEVELS.find(l=>l.id===t.lvl)||LEVELS[1];
-  const opp=id=>OPP.find(o=>o.id===id);
+  const opp=id=>ALL.find(o=>o.id===id);
   const nameOf=id=>id===ME?SET.me:opp(id).n;
-  const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*lvl(t).k).toFixed(2)}};
+  // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
+  const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
   const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0}};
 
   /* chi gioca in ogni turno: la prima colonna è il sorteggio, le altre i vincitori */
@@ -39,7 +72,7 @@ const Tour=(()=>{
     return {w:aw?a:b,s:aw?[need,lose]:[lose,need]};
   }
   function create(level){
-    const pool=OPP.map(o=>o.id).sort(()=>Math.random()-.5).slice(0,7);
+    const pool=(ROSTER[level]||OPP).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,7);
     const draw=[ME,...pool].sort(()=>Math.random()-.5);
     P().tour={lvl:level,draw,round:0,res:[[],[],[]],out:false,done:false,start:Date.now()};
     stats().played++;Prof.save();
@@ -82,7 +115,9 @@ const Tour=(()=>{
       $('tourPlay').hidden=true;$('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=ROUNDS[m.r];
-      $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro <b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+bracket(t);
+      const o=opp(m.o);
+      $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro <b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
+        `<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`+bracket(t);
       $('tourPlay').hidden=false;$('tourPlay').textContent='Gioca la '+(m.r===2?'finale':m.r===1?'semifinale':'partita dei quarti');
       $('tourQuit').hidden=false;
     }

@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    44:['Torneo regionale: 10 nuovi giocatori del circuito, da tutta Italia','Mondiale: 12 campioni internazionali con il loro soprannome, tutti inventati','Prima di ogni partita del torneo vedi da dove viene l\'avversario, la sua media e una breve descrizione'],
     43:['Quando non puoi chiudere, il consiglio compare già a inizio turno con tutte e tre le freccette (per esempio da 200: T20 · T20 · T20, lasci 20)','Consigli di preparazione più sensati: si punta a lasciare un doppio secco, senza tiri strani'],
     42:['Chiusure: il percorso suggerito resta lo stesso dopo ogni freccetta (per esempio da 121: T20, T15, D8)'],
     41:['A ogni aggiornamento compare questo avviso con le novità'],
