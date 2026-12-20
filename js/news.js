@@ -1,0 +1,36 @@
+/* Novità: a ogni nuova versione, al primo avvio compare un avviso con le modifiche in breve */
+const News=(()=>{
+  /* versione → cosa cambia (le più recenti in alto) */
+  const LOG={
+    41:['A ogni aggiornamento compare questo avviso con le novità'],
+    40:['Torneo: 8 giocatori a eliminazione diretta, su tre livelli','Nuovo allenamento Chiusure a caso: 10 chiusure da 2 a 170','Nel profilo la percentuale su ogni doppio, dal D1 al Bull','Obiettivi: 24 medaglie da sbloccare, le trovi nel profilo'],
+    39:['A fine partita la mappa mostra solo le tue freccette'],
+    38:['Partita veloce: si gioca sempre contro la CPU'],
+    37:['Sfida un amico: il link porta sempre all\'app sul sito']
+  };
+  const MAX=6;
+  function items(from){
+    const out=[];
+    for(const v of Object.keys(LOG).map(Number).sort((a,b)=>b-a)) if(v>from&&v<=APP_VER) out.push(...LOG[v]);
+    return out.slice(0,MAX);
+  }
+  function show(list,title){
+    if(!list.length) return;
+    $('news')?.remove();
+    const el=document.createElement('div');
+    el.id='news';el.className='news';el.setAttribute('role','status');
+    el.innerHTML=`<b>${title}</b><ul>${list.map(t=>'<li>'+esc(t)+'</li>').join('')}</ul><button class="btn main" type="button">Ok</button>`;
+    el.querySelector('button').addEventListener('click',()=>{el.classList.remove('show');setTimeout(()=>el.remove(),300)});
+    document.body.appendChild(el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  }
+  /* all'avvio: chi installa ora non vede nulla, chi aggiorna vede le novità dalla sua ultima versione */
+  function check(){
+    const seen=SET.seenVer??(SET.tut?39:APP_VER); // prima che esistesse l'avviso: si raccontano anche le novità della 40
+    if(seen!==SET.seenVer||seen<APP_VER){SET.seenVer=APP_VER;saveSet()}
+    if(seen<APP_VER&&SET.tut) setTimeout(()=>show(items(seen),'App aggiornata alla versione '+APP_VER),900);
+  }
+  /* da Impostazioni: le novità di questa versione */
+  const latest=()=>show(LOG[APP_VER]||[],'Novità della versione '+APP_VER);
+  return {check,latest,LOG};
+})();

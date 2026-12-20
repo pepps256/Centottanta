@@ -59,6 +59,7 @@ const App=(()=>{
     const hasChallenge=/sfida-/.test(location.hash);
     readHash();
     if(!SET.tut&&!hasChallenge) setTimeout(()=>Tutorial.start(),400);
+    News.check();
   }
   addEventListener('hashchange',readHash);
   if('serviceWorker' in navigator&&!inSandbox){navigator.serviceWorker.register('sw.js').catch(()=>{})}

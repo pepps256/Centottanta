@@ -1,7 +1,7 @@
 /* Centottanta offline: tiene in cache tutti i file dell'app */
-const CACHE='freccette-v40';
+const CACHE='freccette-v41';
 const FILES=['./','index.html','manifest.webmanifest','css/app.css',
-  'js/core.js','js/checkout.js','js/audio.js','js/profiles.js','js/modes.js','js/board.js','js/game.js','js/cpu.js','js/input.js','js/screens.js','js/social.js','js/tutorial.js','js/transfer.js','js/tour.js','js/ach.js','js/main.js',
+  'js/core.js','js/checkout.js','js/audio.js','js/profiles.js','js/modes.js','js/board.js','js/game.js','js/cpu.js','js/input.js','js/screens.js','js/social.js','js/tutorial.js','js/transfer.js','js/tour.js','js/ach.js','js/news.js','js/main.js',
   'fonts/alfa-slab-one.woff2','fonts/barlow-500.woff2','fonts/barlow-600.woff2','fonts/barlow-700.woff2',
   'icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
