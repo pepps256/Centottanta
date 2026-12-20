@@ -285,7 +285,6 @@ const Cloud=(()=>{
     h+=`<div class="row" style="margin-top:16px"><button class="btn" type="button" data-drop>Togli dagli amici</button></div>`;
     $('fpBody').innerHTML=h;
     if(!refresh) Screens.open('fprof');
-    Screens.mountStats(P,'fr');
   }
   /* ---------- partita live con un amico ---------- */
   let liveOut=null; // il mio invito in attesa: {id,uid,name}

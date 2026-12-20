@@ -210,24 +210,21 @@ const Screens=(()=>{
   function statsHTML(P,pre){
     const g=P.g;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
-    const heatTot=Object.values(P.heat).reduce((s,n)=>s+n,0);
-    const top=Object.entries(P.heat).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([l,n])=>`${l} (${Math.round(n/heatTot*100)}%)`).join(', ');
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
     h+=last5(P,g);
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
     h+=Ach.html(P,pre==='fr');
-    h+=`<h3>Dove colpisci</h3>`+(heatTot?`<canvas class="heat" id="${pre}Heat" width="10" height="10"></canvas><p class="note">Più è acceso, più spesso colpisci lì. I settori più colpiti: ${esc(top)}.</p>`:'<p class="note">Nessun tiro registrato.</p>');
-    h+=`<h3>Allenamenti</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
+    // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi
+    const tried=TRAIN.filter(t=>P.train[t.id]!=null).length;
+    h+=`<details class="achd"><summary>Allenamento <em>${tried} / ${TRAIN.length} provati</em></summary>`;
+    h+=`<h3>Record</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
     h+=dblGrid(P.dbl,pre==='fr');
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
+    h+='</details>';
     if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${esc(r.m)}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
     return h;
   }
   $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
-  /* la mappa va disegnata quando la finestra è aperta e ha una larghezza */
-  function mountStats(P,pre){
-    const hc=$(pre+'Heat');if(hc) hc.replaceWith(Object.assign(mapCanvas(Math.round(hc.clientWidth||300),{heat:P.heat}),{className:'heat',id:pre+'Heat'}));
-  }
   /* ---------- il tuo profilo ---------- */
   function myProfile(){
     const P=me(),D=dById(myDart())||DARTS[0];
@@ -237,7 +234,7 @@ const Screens=(()=>{
     $('meName').value=P.name;$('meFlag').value=myFlag();$('meMsg').textContent='';
     $('meDart').innerHTML=`<span style="width:150px;flex:none">${dartSVG(D)}</span><span><b style="font:400 18px var(--slab);color:var(--cream)">${D.n}</b><br><span class="note" style="margin:0">${D.g} g · ${esc(D.d)}</span></span>`;
     $('meStats').innerHTML='<h3>Le tue statistiche</h3>'+statsHTML(P,'me');
-    open('me');mountStats(P,'me');
+    open('me');
   }
   function rename(){
     const v=$('meName').value.trim(),old=SET.me,msg=$('meMsg');
@@ -316,6 +313,6 @@ const Screens=(()=>{
   $('wcBtn').addEventListener('click',()=>Tour.custom());
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML,mountStats};
+  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

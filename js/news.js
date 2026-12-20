@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    62:['Statistiche più ordinate: record degli allenamenti, doppi uno per uno e chiusure a caso ora stanno nella sezione «Allenamento», che si apre con un tocco come gli obiettivi','Tolta la mappa di dove colpisci'],
     61:['Gli avversari di carriera e tornei giocano con le freccette più adatte al loro stile: più pesanti per chi tira con calma, più leggere per chi ha un ritmo veloce, con più presa per chi ha nervi saldi sui doppi. La loro forza non cambia'],
     60:['Sfida del giorno azzerata: tolti i risultati dei formati vecchi (come la scala delle chiusure). Serie e record ripartono dalla sfida in corso, che puoi giocare anche se l\'avevi già fatta','Dal menu è sparito «Sfida un amico»: per giocare con gli amici passa da Gioca'],
     59:['In carriera e nei tornei, sotto il nome dell\'avversario c\'è solo la media, come per te: niente più il nome del personaggio originale'],
