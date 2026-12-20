@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    66:['Nel riepilogo di fine partita, subito sotto il titolo, trovi i 180 di entrambi i giocatori uno accanto all\'altro'],
     65:['Quando inviti un amico a una partita live non vedi più il codice: solo «Invito mandato» e il tasto Annulla. Il link resta come riserva, se l\'invito non gli arriva'],
     64:['In Amici ogni amico ha il tasto «Gioca»: scegli 501 o 301 e la lunghezza e lo inviti a una partita live (ricorda le tue ultime scelte)','Gli inviti degli amici arrivano più in fretta, in pochi secondi se hai l\'app aperta'],
     63:['Sfida del giorno più pulita: tolto il riquadro con il numero di freccette e la durata'],

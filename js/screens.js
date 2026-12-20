@@ -115,6 +115,10 @@ const Screens=(()=>{
       if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
       else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
       else if(c.legs>1||c.sets>1) sub=G.P.map(p=>esc(p.name)+' '+(c.sets>1?p.sets+' set':p.legsTotal||0)).join(' · ')+(c.sets>1?'':' leg');
+      if(G.P.length>1){ // i 180 dei due giocatori, uno accanto all'altro, subito in vista
+        const top=Math.max(...G.P.map(p=>p.st.t180));
+        body+=`<div class="v180">${G.P.map((p,i)=>`${i?'<em>180</em>':''}<div class="${top&&p.st.t180===top?'top':''}"><b>${p.st.t180}</b><span>${esc(p.name)}</span></div>`).join('')}</div>`;
+      }
       for(const [i,p] of G.P.entries()){
         const st=p.st,D=dById(p.dart);
         body+=`<div class="pblock"><h3><i style="background:${swatch(D)}"></i>${esc(p.name)}</h3><div class="figs">`;

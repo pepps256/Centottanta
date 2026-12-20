@@ -273,3 +273,7 @@ select.tin{width:100%;appearance:auto}
 details.achd h3{font-size:16px;margin-top:14px}
 #dailyBody .figs>.fig:nth-child(2):last-child{grid-column:1/-1}
 .li.fr{cursor:default}.frb{flex:1;min-width:0;display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.frb b,.frb small{display:block}
+.v180{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.v180>div{flex:1;min-width:0;text-align:center}.v180 b{display:block;font:400 40px/1 var(--slab);color:var(--dim)}.v180 .top b{color:var(--cream)}
+.v180 span{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.v180 em{font:400 15px/1 var(--slab);font-style:normal;color:#24170f;background:var(--cream);padding:6px 8px;border-radius:8px;flex:none}
