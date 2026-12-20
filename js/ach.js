@@ -43,14 +43,14 @@ const Ach=(()=>{
   function html(P){
     check(P);
     const n=LIST.filter(a=>a.id in P.ach).length;
-    let h=`<h3>Obiettivi</h3><p class="note">${n} su ${LIST.length} raggiunti</p><div class="ach">`;
+    let h=`<details class="achd"><summary>Obiettivi <em>${n} / ${LIST.length}</em></summary><div class="ach">`;
     for(const a of LIST){
       const ok=a.id in P.ach,[c,t]=a.p(P),dt=P.ach[a.id];
       const prog=!ok&&t>1?`<span class="bar"><i style="width:${Math.min(100,Math.round(c/t*100))}%"></i></span><small>${Math.min(c,t)} su ${t}</small>`:'';
       const when=ok?`<small>${dt?'il '+new Date(dt).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'già raggiunto'}</small>`:'';
       h+=`<div class="ac${ok?' ok':''}"><span class="md" aria-hidden="true">${ok?'★':''}</span><div><b>${a.n}</b><span>${a.d}</span>${when}${prog}</div></div>`;
     }
-    return h+'</div>';
+    return h+'</div></details>';
   }
   return {LIST,check,html};
 })();

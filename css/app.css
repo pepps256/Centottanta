@@ -206,14 +206,14 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 
 /* doppi uno per uno */
 .dgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 6px}
-.dc{position:relative;overflow:hidden;padding:6px 4px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:center}
-.dc span{display:block;font-size:12px;color:var(--dim)}
-.dc b{display:block;font:400 clamp(14px,4.4vw,19px)/1.15 var(--slab);color:var(--cream);white-space:nowrap}
-.dc small{display:block;font-size:11px;color:var(--dim);min-height:13px}
-.dc i{position:absolute;left:0;bottom:0;height:3px;background:var(--cream);opacity:.55}
-.dc.none{opacity:.45}
-.dc.best{border-color:var(--win);box-shadow:inset 0 0 0 1px var(--win)}.dc.best i{background:var(--win);opacity:1}
-.dc.worst{border-color:var(--loss);box-shadow:inset 0 0 0 1px var(--loss)}.dc.worst i{background:var(--loss);opacity:1}
+.dbc{position:relative;overflow:hidden;padding:6px 4px 8px;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:center}
+.dbc span{display:block;font-size:12px;color:var(--dim)}
+.dbc b{display:block;font:400 clamp(14px,4.4vw,19px)/1.15 var(--slab);color:var(--cream);white-space:nowrap}
+.dbc small{display:block;font-size:11px;color:var(--dim);min-height:13px}
+.dbc i{position:absolute;left:0;bottom:0;height:3px;background:var(--cream);opacity:.55}
+.dbc.none{opacity:.45}
+.dbc.best{border-color:var(--win);box-shadow:inset 0 0 0 1px var(--win)}.dbc.best i{background:var(--win);opacity:1}
+.dbc.worst{border-color:var(--loss);box-shadow:inset 0 0 0 1px var(--loss)}.dbc.worst i{background:var(--loss);opacity:1}
 
 /* obiettivi */
 .ach{display:grid;gap:6px;margin:0 0 6px}
@@ -235,3 +235,11 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .news ul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.4;color:var(--cream)}
 .news li{margin:3px 0}
 .news .btn{width:100%}
+
+details.achd{margin:18px 0 6px}
+details.achd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;font:400 20px/1.05 var(--slab);color:var(--cream);padding:6px 0}
+details.achd summary::-webkit-details-marker{display:none}
+details.achd summary em{font:600 15px Barlow,sans-serif;font-style:normal;color:var(--dim);margin-left:auto}
+details.achd summary::after{content:'';width:9px;height:9px;border-right:2.5px solid var(--dim);border-bottom:2.5px solid var(--dim);transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
+details.achd[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+details.achd .ach{margin-top:8px}
