@@ -55,7 +55,6 @@ function closeTurn(bust){
   p.st.td+=S.turn.length;
   if(M.x01){
     if(tot===180&&p.st.turns.at(-1)===180) p.st.b180=(p.st.b180||0)+1; // due 180 di fila
-    if(S.cfg.mode!=='train'&&S.cfg.dout!==false&&canOut(S.start)){const c=p.st.cop||(p.st.cop={});(c[cpBand(S.start)]||(c[cpBand(S.start)]=[0,0]))[0]++} // turno da cui si poteva chiudere
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
     if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
@@ -91,7 +90,6 @@ function legWon(){
     if(S.cfg.dout!==false){
       if(S.turn.at(-1)?.l==='Bull') p.st.bull=(p.st.bull||0)+1;   // chiusa sul Bull
       if(p.legDA===1) p.st.one=(p.st.one||0)+1;                   // chiusa con la prima freccetta tirata al doppio
-      const cb=p.st.cop?.[cpBand(S.start)];if(cb) cb[1]++;        // chiusura per fascia
     }
   }
   p.legs++;p.legsTotal=(p.legsTotal||0)+1;

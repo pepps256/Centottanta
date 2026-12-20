@@ -202,20 +202,9 @@ const Screens=(()=>{
   function statsMain(P,pre){
     const g=P.g;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
-    let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
-    h+=last5(P,g)+copHTML(P,pre);
+    let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}<div class="fig wide"><b>${g.bestLeg||'–'}</b><span>miglior leg a 501 (freccette)</span></div></div>`;
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
-    return h;
-  }
-  /* chiusure in partita per fascia: su quanti turni partiti da un punteggio chiudibile hai chiuso */
-  function copHTML(P,pre){
-    const C=P.cop||{},tot=CP_BANDS.reduce((s,b)=>s+(C[b.id]?.[0]||0),0);
-    let h='<h3>Chiusure per fascia</h3>';
-    if(!tot) return h+`<p class="note">${pre==='fr'?'Ancora nessun dato.':'Si riempie dalla prossima partita.'}</p>`;
-    const r=b=>{const [a,k]=C[b.id]||[0,0];return a?k/a:null};
-    const ok=CP_BANDS.filter(b=>(C[b.id]?.[0]||0)>=5),weak=ok.length>1?ok.reduce((w,b)=>r(b)<r(w)?b:w):null;
-    h+=`<div class="figs cop">${CP_BANDS.map(b=>{const [a,k]=C[b.id]||[0,0];return `<div class="fig${b===weak?' weak':''}"><b>${pct(k,a)}</b><span>${b.n}<br><small>${a?k+' su '+a+' turni':'nessun turno'}</small></span></div>`}).join('')}</div>`;
-    h+=`<p class="note">Turni in cui potevi chiudere e quanti ne hai chiusi.${weak&&pre!=='fr'?' Da allenare: <b>'+weak.n+'</b>.':''}</p>`;
+    h+=last5(P,g);
     return h;
   }
   // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi

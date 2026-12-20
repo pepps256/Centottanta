@@ -73,7 +73,7 @@ const DARTS=[
  {id:'corona',n:'Corona',g:25,grip:.85,bar:'#d9b45a',ring:'#1a1a1a',sh:'#111111',fl:['#f5c542','#1a1a1a'],d:'Le freccette dei campioni: pesanti, ferme, precise.',req:'Vinci il Mondiale'},
  {id:'capri',n:'Capri',g:20,grip:.4,bar:'#cfe9ec',ring:'#18b3b0',sh:'#f4efe4',fl:['#18b3b0','#f2e14a'],d:'Leggere e brillanti: partono con un colpo di polso.',req:'Vinci una partita online contro un amico'},
  {id:'carrara',n:'Carrara',g:22,grip:.85,bar:'#eceae6',ring:'#8d8f93',sh:'#d8d6d2',fl:['#f4f2ee','#9a9da2'],d:'Grip fitto su un barile bianco marmo: presa sicura, mano ferma.',req:'Chiudi una leg da 100 o più'},
- {id:'maestrale',n:'Maestrale',g:19,grip:.6,bar:'#1d2a44',ring:'#c9ced4',sh:'#0f1626',fl:['#1d2a44','#c9ced4'],d:'Leggere ma con una presa decisa: veloci senza tremare troppo.',req:'Fai un Big Fish (chiusura da 170)'},
+ {id:'maestrale',n:'Maestrale',g:23,grip:.95,bar:'#1d2a44',ring:'#c9ced4',sh:'#0f1626',fl:['#1d2a44','#c9ced4'],d:'Il grip più fitto di tutti su un barile da 23 g: ferme in mano, precise anche sotto pressione.',req:'Fai un Big Fish (chiusura da 170)'},
  {id:'perla',n:'Perla nera',g:23,grip:.75,bar:'#141416',ring:'#e8e2f0',sh:'#0a0a0a',fl:['#141416','#e8e2f0'],d:'Nero lucido e madreperla: per chi ha già fatto la leg perfetta.',req:'Fai un 9 darter'}
 ];
 const dById=id=>DARTS.find(d=>d.id===id);
@@ -96,7 +96,7 @@ const flagHTML=f=>f?`<span class="fl" aria-hidden="true">${f}</span>`:'';
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=79; // stesso numero della cache in sw.js
+const APP_VER=80; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

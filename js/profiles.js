@@ -7,7 +7,7 @@ const Prof=(()=>{
   /* versione della carriera: quando gli avversari cambiano, la carriera riparte da zero (le freccette sbloccate restano) */
   const CV=2;let careerReset=false;
   for(const P of Object.values(all)) if((P.cv||1)<CV){if(P.career)careerReset=true;P.career=0;P.cv=CV}
-  for(const P of Object.values(all)){const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
+  for(const P of Object.values(all)){delete P.cop;const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
   /* sfida del giorno azzerata una volta (dicembre 2026): via i risultati dei formati vecchi, si riparte dalla sfida del 19/12 */
   const DR=1;
   if((SET.dr||0)<DR){
@@ -61,7 +61,6 @@ const Prof=(()=>{
     if(tot===180) unlock('dolomiti');
   }
   /* tiri ai doppi, uno per uno: {D16:[tentativi,centrati]} */
-  function addCop(P,c){if(!c) return;P.cop=P.cop||{};for(const [b,[a,k]] of Object.entries(c)){const e=P.cop[b]||(P.cop[b]=[0,0]);e[0]+=a;e[1]+=k}}
   function addDbl(P,d){if(!d) return;P.dbl=P.dbl||{};for(const [l,[a,k]] of Object.entries(d)){const e=P.dbl[l]||(P.dbl[l]=[0,0]);e[0]+=a;e[1]+=k}}
   function addHeat(P,labels){for(const l of labels) P.heat[l]=(P.heat[l]||0)+1}
   function rememberDart(P,dart){if(dart) P.dart=dart}
@@ -84,7 +83,7 @@ const Prof=(()=>{
       const P=get(p.name),won=S.winner===i,st=p.st;
       rememberDart(P,p.dart);
       const labels=S.log.filter(l=>l.p===i).flatMap(l=>l.ds);
-      addHeat(P,labels);addDbl(P,st.dbl);addCop(P,st.cop);
+      addHeat(P,labels);addDbl(P,st.dbl);
       {
         const g=P.g;
         g.games++;if(won)g.wins++;
