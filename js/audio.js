@@ -50,11 +50,11 @@ const Sound=(()=>{
   const fx={
     hit(h){
       if(h.m===0){vib(40);if(ok()){burst(.12,260,.9);tone(95,.18,.5,'sine',0,60)}return} // contro il muro
-      vib(h.m===3?[16,35,16,35,16]:h.m===2?[16,40,16]:h.n===25?[25,30,25]:18);
+      vib(h.m===3?[16,35,16,35,16]:h.m===2?[16,40,16]:18);
       if(!ok()) return;
       thunk();
-      if(h.m===3) tone(1760,.12,.16,'triangle',.03);
-      if(h.n===25){tone(990,.35,.14,'sine',.03);tone(1485,.35,.08,'sine',.05)}
+      if(h.m===3) tone(1760,.12,.16,'triangle',.03);                                  // triplo
+      if(h.m===2){tone(990,.35,.14,'sine',.03);tone(1485,.35,.08,'sine',.05)}          // doppio e Bull (il 25 no: non è un doppio)
     },
     bust(){vib(90);if(!ok()) return;tone(392,.22,.22,'triangle');tone(294,.32,.22,'triangle',.18)},
     cheer(level){vib(level===3?[60,50,60,50,140]:[30,40,30])}, // 100+, 140+, 180: solo vibrazione, la scritta la mostra il gioco
