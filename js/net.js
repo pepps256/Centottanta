@@ -91,7 +91,7 @@ const Net=(()=>{
     }
     if(ses!==s) return;
     if(!s.code){ses=null;keep();view=inv?'menu':'create';return setMsg(errTxt(err))}
-    keep();view='wait';setMsg('In attesa del tuo amico…');start();
+    keep();view='wait';setMsg(inv?'':'In attesa del tuo amico…');start();
   }
   function startGame(){
     if(!ses||ses.role!=='host'||!ses.opp) return;
@@ -206,8 +206,12 @@ const Net=(()=>{
     else if(view==='create') h=`<fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="nmode" value="${v}"${sel.mode===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Lunghezza</legend><div class="seg">${LEGS.map(l=>`<label><input type="radio" name="nlegs" value="${l.v}"${sel.legs===l.v?' checked':''}>${l.n}</label>`).join('')}</div></fieldset>
       <div class="col"><button class="btn main" type="button" data-n="host">Crea il codice</button><button class="btn" type="button" data-n="menu">Indietro</button></div>`;
+    else if(view==='wait'&&inv) h=`<p class="sub"><b>Invito mandato a ${esc(inv)}</b></p>
+      <p class="note">Aspetto che accetti: quando tocca «Entra», la partita parte da sola. L'invito vale 10 minuti.</p>
+      <div class="col"><button class="btn" type="button" data-n="cancel">Annulla</button></div>
+      ${ses?.code?'<p class="note">Non gli arriva? <button class="lnk" type="button" data-n="share">Mandagli il link</button></p>':''}`;
     else if(view==='wait') h=`<p class="sub">Il codice della partita:</p><div class="ncode" aria-label="Codice ${ses?.code.split('').join(' ')}">${ses?.code||'…'}</div>
-      <p class="note">${inv?`<b>Invito mandato a ${esc(inv)}</b>: quando lo accetta, la partita parte da sola. Se non lo vede, mandagli il link.`:'Il tuo amico apre Centottanta, tocca Gioca → Gioca online → Entra con un codice e scrive questo codice. Oppure mandagli il link.'}</p>
+      <p class="note">Il tuo amico apre Centottanta, tocca Gioca → Gioca online → Entra con un codice e scrive questo codice. Oppure mandagli il link.</p>
       <div class="col"><button class="btn main" type="button" data-n="share">Manda il link</button><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
     else if(view==='join') h=`<p class="sub">Scrivi il codice che vedi sul telefono del tuo amico.</p>
       <div class="nr"><input class="tin ncin" id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Codice della partita" value="${esc(sel.code||'')}"><button class="btn main" type="button" data-n="join">Entra</button></div>
@@ -244,12 +248,12 @@ const Net=(()=>{
   async function invite(mode,legs,name){
     if(live()){toast('Sei già in una partita online');return null}
     if(ses) leave();
-    sel.mode=mode;sel.legs=legs;inv=name;view='wait';msg='Creo la partita…';
+    sel.mode=mode;sel.legs=legs;inv=name;view='wait';msg='Mando l\'invito…';
     Screens.closeAll();ui();Screens.open('net');
     await host();
     return ses&&ses.role==='host'?ses.code:null;
   }
-  function declined(name){if(ses&&!ses.gid&&inv){setMsg(esc(name)+' non può giocare adesso.')}}
+  function declined(name){if(ses&&!ses.gid&&inv){leave();view='menu';setMsg(esc(name)+' non può giocare adesso.')}} // invito rifiutato: si chiude la partita in attesa
   const legsName=v=>(LEGS.find(l=>l.v===v)||LEGS[0]).n;
   /* link ricevuto: #online-K7Q2 */
   function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code)}
