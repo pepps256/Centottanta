@@ -22,18 +22,26 @@ const Tour=(()=>{
       {id:'r_salvo',n:'Zio Salvo da Palermo',from:'Sicilia',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione regionale in carica. Ne ha viste di tutti i colori.'}
     ],
     mondo:[
-      {id:'w_faro',n:'Callum «Faro» McBride',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:6.6,dbl:.9,pref:20,speed:1,dart:'laguna',avg:99,bio:'Alto e immobile come un faro: i doppi li illumina.'},
-      {id:'w_mulino',n:'Jan «Mulino» Visser',from:'Paesi Bassi',fl:'🇳🇱',sig:6.1,dbl:1,pref:20,speed:.7,dart:'limoncello',avg:100,bio:'Braccio che gira senza sosta: tre freccette in un attimo.'},
-      {id:'w_origami',n:'Kenji «Origami» Tanaka',from:'Giappone',fl:'🇯🇵',sig:7.6,dbl:.8,pref:20,speed:1.2,dart:'mezzanotte',avg:102,bio:'Precisione maniacale, piega ogni leg a modo suo.'},
-      {id:'w_tango',n:'Matías «Tango» Ferreyra',from:'Argentina',fl:'🇦🇷',sig:6.6,dbl:1.1,pref:20,speed:.9,dart:'vesuvio',avg:103,bio:'Ritmo, passione e qualche doppio di troppo sbagliato.'},
-      {id:'w_fiordo',n:'Lars «Fiordo» Halvorsen',from:'Norvegia',fl:'🇳🇴',sig:6.1,dbl:.85,pref:19,speed:1.1,dart:'dolomiti',avg:104,bio:'Freddo come l\'acqua del nord. Ama il triplo 19.'},
-      {id:'w_canguro',n:'Brett «Canguro» Whitlock',from:'Australia',fl:'🇦🇺',sig:5.4,dbl:1,pref:20,speed:.8,dart:'scirocco',avg:105,bio:'Salta da un triplo all\'altro con naturalezza.'},
-      {id:'w_ambra',f:1,n:'Ewa «Ambra» Zielińska',from:'Polonia',fl:'🇵🇱',sig:6.2,dbl:.8,pref:20,speed:1,dart:'murano',avg:106,bio:'Calma dorata: non ha mai fretta e non sbaglia quasi mai.'},
-      {id:'w_metronomo',n:'Ruben «Metronomo» Claes',from:'Belgio',fl:'🇧🇪',sig:5.9,dbl:.9,pref:20,speed:1,dart:'tricolore',avg:108,bio:'Sempre lo stesso gesto, sempre lo stesso ritmo.'},
-      {id:'w_postino',n:'Owen «Postino» Hartley',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:5.6,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:109,bio:'Ex postino: consegna il 180 a domicilio.'},
-      {id:'w_orologiaio',n:'Gustav «Orologiaio» Brandt',from:'Germania',fl:'🇩🇪',sig:6.3,dbl:.8,pref:20,speed:1.3,dart:'mezzanotte',avg:111,bio:'Ogni freccetta al millimetro, come gli ingranaggi che ripara.'},
-      {id:'w_trifoglio',n:'Seán «Trifoglio» Doyle',from:'Irlanda',fl:'🇮🇪',sig:6.0,dbl:.75,pref:20,speed:1,dart:'dolomiti',avg:112,bio:'Dicono che abbia fortuna. In realtà si allena dieci ore al giorno.'},
-      {id:'w_onda',f:1,n:'Leilani «Onda» Kahale',from:'Hawaii',fl:'🇺🇸',sig:5.0,dbl:.75,pref:20,speed:.85,dart:'limoncello',avg:114,bio:'La campionessa del mondo in carica: arriva come un\'onda e ti travolge.'}
+      {id:'w_comet',n:'The Comet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:4.8,dbl:0.85,pref:20,speed:1,dart:'limoncello',avg:115,bio:'Ha 18 anni ed è il campione del mondo in carica: il più giovane di sempre.'},
+      {id:'w_alien',n:'The Alien',from:'Paesi Bassi',fl:'🇳🇱',sig:5.1,dbl:0.85,pref:20,speed:0.8,dart:'laguna',avg:114,bio:'Velocissimo e implacabile: dicono che venga da un altro pianeta.'},
+      {id:'w_bigben',n:'Big Ben',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.8,pref:20,speed:1.2,dart:'mezzanotte',avg:113,bio:'La leggenda: sedici titoli mondiali e ancora la mano più ferma del circuito.'},
+      {id:'w_glacier',n:'Glacier',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',sig:5.8,dbl:0.8,pref:20,speed:1.1,dart:'dolomiti',avg:112,bio:'Impassibile: non sorride mai in pedana, nemmeno dopo un 180.'},
+      {id:'w_silent',n:'Silent Night',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.85,pref:20,speed:1.1,dart:'mezzanotte',avg:111,bio:'Calmo, silenzioso, e quando arriva al doppio chiude quasi sempre.'},
+      {id:'w_windmill',n:'The Windmill',from:'Paesi Bassi',fl:'🇳🇱',sig:5.0,dbl:0.9,pref:20,speed:0.7,dart:'scirocco',avg:110,bio:'Il braccio non si ferma mai: tre freccette in un attimo.'},
+      {id:'w_lochness',n:'Loch Ness',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:5.3,dbl:0.9,pref:19,speed:1,dart:'dolomiti',avg:109,bio:'Sparisce per un set intero, poi spunta dal nulla nei momenti decisivi.'},
+      {id:'w_daffodil',n:'Daffodil',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',sig:5.2,dbl:1,pref:20,speed:0.8,dart:'limoncello',avg:108,bio:'Sfacciato e veloce, gioca sempre all\'attacco.'},
+      {id:'w_jukebox',n:'Jukebox',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.4,dbl:0.9,pref:20,speed:1,dart:'vesuvio',avg:107,bio:'Entra in pedana cantando e trascina tutto il pubblico.'},
+      {id:'w_tulip',n:'Tulip',from:'Paesi Bassi',fl:'🇳🇱',sig:6.0,dbl:0.95,pref:20,speed:0.9,dart:'murano',avg:106,bio:'La giovane promessa olandese: ogni anno un turno più avanti.'},
+      {id:'w_decker',n:'Double Decker',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.2,dbl:0.85,pref:20,speed:1,dart:'tricolore',avg:105,bio:'Due doppi di fila, sempre: la sua specialità sono le chiusure.'},
+      {id:'w_boomerang',n:'Boomerang',from:'Australia',fl:'🇦🇺',sig:5.4,dbl:1,pref:20,speed:0.9,dart:'scirocco',avg:104,bio:'Perde una leg e torna più forte di prima.'},
+      {id:'w_locksmith',n:'The Locksmith',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.4,dbl:0.85,pref:20,speed:1.1,dart:'murano',avg:103,bio:'Non c\'è chiusura che non sappia aprire.'},
+      {id:'w_storm',n:'Orange Storm',from:'Paesi Bassi',fl:'🇳🇱',sig:6.7,dbl:1.1,pref:20,speed:0.8,dart:'vesuvio',avg:102,bio:'Tutto attacco: tanti 180, qualche doppio di troppo sbagliato.'},
+      {id:'w_bagpipe',n:'Bagpipe',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:6.4,dbl:1,pref:20,speed:1,dart:'tricolore',avg:101,bio:'Rumoroso e simpatico, il pubblico lo adora.'},
+      {id:'w_marmalade',n:'Marmalade',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.8,pref:20,speed:1.3,dart:'limoncello',avg:100,bio:'Lento come la colazione della domenica, ma dolcissimo sui doppi.'},
+      {id:'w_roast',n:'Sunday Roast',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:7.4,dbl:1,pref:20,speed:1.2,dart:'vesuvio',avg:99,bio:'Gioca solo nel fine settimana, ma non lo dite agli avversari.'},
+      {id:'w_bicycle',n:'The Bicycle',from:'Paesi Bassi',fl:'🇳🇱',sig:6.6,dbl:0.95,pref:20,speed:1,dart:'laguna',avg:98,bio:'Costante: pedala, pedala e non si ferma mai.'},
+      {id:'w_teacup',n:'Teacup',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:7.1,dbl:0.95,pref:20,speed:1.1,dart:'murano',avg:97,bio:'Mano delicata, mignolo alzato: ogni freccetta è una carezza.'},
+      {id:'w_plumber',n:'The Plumber',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:1,pref:20,speed:1,dart:'scirocco',avg:96,bio:'Di giorno ripara tubi, la sera ripara ogni leg storta.'}
     ]
   };
   const ALL=[...OPP,...ROSTER.reg,...ROSTER.mondo];
@@ -45,7 +53,16 @@ const Tour=(()=>{
   ];
   const ME='me';
   const P=()=>Prof.get(SET.me);
-  const T=()=>P().tour||null;
+  /* i campioni del mondiale sono cambiati: un torneo già iniziato continua con i nuovi, di forza simile */
+  const OLD={w_faro:'w_roast',w_mulino:'w_marmalade',w_origami:'w_storm',w_tango:'w_locksmith',w_fiordo:'w_boomerang',w_canguro:'w_decker',
+    w_ambra:'w_tulip',w_metronomo:'w_daffodil',w_postino:'w_lochness',w_orologiaio:'w_silent',w_trifoglio:'w_glacier',w_onda:'w_alien'};
+  function migrate(t){
+    if(!t||!t.draw.some(id=>OLD[id])) return t;
+    const m=id=>OLD[id]||id;
+    t.draw=t.draw.map(m);for(const r of t.res) for(const x of r) x.w=m(x.w);
+    Prof.save();return t;
+  }
+  const T=()=>migrate(P().tour||null);
   const lvl=t=>LEVELS.find(l=>l.id===t.lvl)||LEVELS[1];
   const opp=id=>ALL.find(o=>o.id===id);
   const nameOf=id=>id===ME?SET.me:opp(id).n;
