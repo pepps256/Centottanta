@@ -169,13 +169,13 @@ const Tour=(()=>{
   const status=()=>{const t=T(),m=t&&myMatch(t);return m?'In corso: '+ROUNDS[m.r].sh+' contro '+nameOf(m.o):'Otto giocatori, eliminazione diretta'};
   /* ---------- personalizza il mondiale: nomi e bandiere scelti dall'utente, con esporta e importa ---------- */
   const W=()=>ROSTER.mondo;
-  const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,24);
+  const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
   const flagOpts=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
   function custom(){
     $('wcmList').innerHTML=W().map(o=>{const c=cust(o.id)||{};
       return `<div class="wcr"><small>${flagHTML(o.fl)}${esc(o.n)} · media ${o.avg}</small><div class="wci">`+
         `<select class="tin" data-wf="${o.id}" aria-label="Bandiera al posto di ${esc(o.n)}">${flagOpts}</select>`+
-        `<input class="tin" data-wn="${o.id}" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${esc(o.n)}" aria-label="Nome al posto di ${esc(o.n)}" value="${esc(c.n||'')}"></div></div>`}).join('');
+        `<input class="tin" data-wn="${o.id}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${esc(o.n)}" aria-label="Nome al posto di ${esc(o.n)}" value="${esc(c.n||'')}"></div></div>`}).join('');
     for(const o of W()) $('wcmList').querySelector(`[data-wf="${o.id}"]`).value=okFlag(cust(o.id)?.fl)||o.fl;
     $('wcmMsg').textContent='';$('wcmCode').value='';
     Screens.close('settings');Screens.open('wcm');

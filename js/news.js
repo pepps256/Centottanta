@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    58:['Personalizza il mondiale: i nomi ora possono essere lunghi fino a 40 caratteri. In partita, se non stanno su una riga, vanno su due'],
     57:['In partita i nomi lunghi si rimpiccioliscono un po\' per stare interi nella scheda del giocatore, invece di essere tagliati'],
     56:['Personalizza il mondiale: ora puoi anche incollare una lista scritta da te, una riga per giocatore, come «The Comet = Nome 🇮🇹»'],
     55:['Nuovo: Personalizza il mondiale. In Impostazioni dai il nome e la bandiera che vuoi ai 20 campioni del mondiale; forza e stile restano quelli del personaggio','Con «Esporta» crei un codice con i tuoi nomi da mandare a un amico, che lo usa con «Importa»'],

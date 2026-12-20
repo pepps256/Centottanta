@@ -45,7 +45,7 @@ h1{font-size:24px}
 .pl{flex:1 1 0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:8px 10px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:background .2s}
 .pl.on{background:var(--accent);border-color:var(--accent)}
 .pl b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
-.pl .nx{overflow:hidden;text-overflow:ellipsis}.pl .dn{margin-left:auto;flex:none;font-size:13px;font-weight:500;opacity:.8}
+.pl .nx{overflow:hidden;text-overflow:ellipsis}.pl .nx.two{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.pl .dn{margin-left:auto;flex:none;font-size:13px;font-weight:500;opacity:.8}
 .pl i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4)}
 .pl strong{display:block;font:400 clamp(26px,8vw,36px)/1.05 var(--slab)}
 .pl small{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl.on small{color:#fff;opacity:.85}
