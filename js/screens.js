@@ -136,7 +136,7 @@ const Screens=(()=>{
       const cls=was==null?'':now>was?'win':now<was?'loss':'';
       return `<div class="li"><span class="gr"><b>${l}</b><span>${was==null?'prima: nessun tiro':'prima: '+was+'% ('+bk+' su '+ba+')'}</span></span><em class="${cls}">${k} su ${a}${now!=null?' · '+now+'%':''}</em></div>`;
     }).join('');
-    return `<h3>Oggi contro prima</h3><div class="lst">${rows}</div><p class="note">In verde i doppi dove oggi hai fatto meglio della tua media, in rosso dove hai fatto peggio. Questi tiri entrano anche in «Doppi uno per uno» nel profilo.</p>`;
+    return `<h3>Oggi contro prima</h3><div class="lst">${rows}</div><p class="note">In verde i doppi dove oggi hai fatto meglio della tua media, in rosso dove hai fatto peggio.</p>`;
   }
   /* chiusure a caso: com'è andata, punteggio per punteggio e per fascia */
   function rcTable(res){
@@ -188,13 +188,13 @@ const Screens=(()=>{
     if(ok.length>=2){best=ok.reduce((a,b)=>r(b)>r(a)||(r(b)===r(a)&&D[b][0]>D[a][0])?b:a);worst=ok.reduce((a,b)=>r(b)<r(a)||(r(b)===r(a)&&D[b][0]>D[a][0])?b:a);if(r(best)===r(worst)) best=worst=null}
     const tot=L.reduce((s,l)=>s+(D[l]?.[0]||0),0);
     let h='<h3>Doppi uno per uno</h3>';
-    if(!tot) return h+'<p class="note">Si conta dalla prossima partita: ogni freccetta tirata a un doppio per chiudere, e ogni tiro negli allenamenti sui doppi.</p>';
+    if(!tot) return h+'<p class="note">Si riempie dalla prossima partita.</p>';
     const ln=l=>`<b>${l}</b> ${pct(D[l][1],D[l][0])} (${D[l][1]} su ${D[l][0]})`;
     h+=best?`<p class="note">Il tuo doppio migliore: ${ln(best)}. Da allenare: ${ln(worst)}.</p>`:'<p class="note">Il migliore e il peggiore compaiono dopo almeno 5 tiri su due doppi diversi.</p>';
     h+='<div class="dgrid">'+L.map(l=>{
       const [a,k]=D[l]||[0,0],c=l===best?' best':l===worst?' worst':!a?' none':'';
       return `<div class="dbc${c}" aria-label="${l}: ${a?k+' su '+a:'nessun tiro'}"><span>${l}</span><b>${a?Math.round(k/a*100)+'%':'–'}</b><small>${a?k+'/'+a:''}</small><i style="width:${a?Math.round(k/a*100):0}%"></i></div>`;
-    }).join('')+'</div><p class="note">Conta ogni freccetta tirata a un doppio per chiudere, nelle partite e negli allenamenti.</p>'+
+    }).join('')+'</div><p class="note">Ogni freccetta tirata a un doppio per chiudere, in partita e in allenamento.</p>'+
       (ro?'':`<button class="btn" type="button" data-wd style="width:100%">Allena i tuoi doppi deboli${best?': '+weakDoubles(D).join(', '):''}</button>`);
     return h;
   }
@@ -211,11 +211,11 @@ const Screens=(()=>{
   function copHTML(P,pre){
     const C=P.cop||{},tot=CP_BANDS.reduce((s,b)=>s+(C[b.id]?.[0]||0),0);
     let h='<h3>Chiusure per fascia</h3>';
-    if(!tot) return h+`<p class="note">${pre==='fr'?'Ancora nessun dato.':'Si riempie dalla prossima partita: per ogni fascia conta i turni in cui potevi chiudere e quanti ne hai chiusi.'}</p>`;
+    if(!tot) return h+`<p class="note">${pre==='fr'?'Ancora nessun dato.':'Si riempie dalla prossima partita.'}</p>`;
     const r=b=>{const [a,k]=C[b.id]||[0,0];return a?k/a:null};
     const ok=CP_BANDS.filter(b=>(C[b.id]?.[0]||0)>=5),weak=ok.length>1?ok.reduce((w,b)=>r(b)<r(w)?b:w):null;
     h+=`<div class="figs cop">${CP_BANDS.map(b=>{const [a,k]=C[b.id]||[0,0];return `<div class="fig${b===weak?' weak':''}"><b>${pct(k,a)}</b><span>${b.n}<br><small>${a?k+' su '+a+' turni':'nessun turno'}</small></span></div>`}).join('')}</div>`;
-    h+=`<p class="note">Turni iniziati con un punteggio chiudibile in 3 freccette (in doppio) e quanti sono finiti con la leg chiusa.${weak&&pre!=='fr'?' Da allenare: <b>'+weak.n+'</b>.':''}</p>`;
+    h+=`<p class="note">Turni in cui potevi chiudere e quanti ne hai chiusi.${weak&&pre!=='fr'?' Da allenare: <b>'+weak.n+'</b>.':''}</p>`;
     return h;
   }
   // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi

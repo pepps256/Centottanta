@@ -243,8 +243,8 @@ const Cloud=(()=>{
   function render(){
     const b=$('amiciBody');if(!b) return;
     if(!on()){
-      b.innerHTML=`<p class="sub">Aggiungi i tuoi amici con un codice, guarda il loro profilo con le statistiche e mandagli una sfida: la trovano appena aprono l'app.</p>
-        <p class="note">Per farlo le tue statistiche (media, doppi, record, obiettivi, ultime partite) vengono salvate online. Le vedono solo le persone che accetti come amici. Non servono email né password.</p>
+      b.innerHTML=`<p class="sub">Aggiungi gli amici con un codice: vedi il loro profilo, li sfidi e giocate in diretta.</p>
+        <p class="note">Le tue statistiche vengono salvate online e le vedono solo gli amici che accetti. Niente email né password.</p>
         <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-c="on">Attiva gli amici</button></div>`+byCode();
       return;
     }
@@ -263,13 +263,13 @@ const Cloud=(()=>{
         return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><b>${fl(f.fl)}${esc(f.name)}</b><small>media ${a} · ${P.g.games} partite${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Gioca una partita live con ${esc(f.name)}">Gioca</button></div>`}).join('')}</div>`
       :'<p class="note">Ancora nessuno: manda il tuo codice a un amico o scrivi qui sopra il suo.</p>';
     if(data.outReq.length) h+=`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`;
-    h+=byCode()+`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici. Se cambi telefono, il codice di recupero del backup (in Impostazioni) ti riporta anche gli amici.</p>`;
+    h+=byCode()+`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici.</p>`;
     const v=$('fcIn')?.value||'';b.innerHTML=h;if(v) $('fcIn').value=v;
   }
   /* partita online con un codice da dettare: per chi non è tra gli amici (prima era la voce «Gioca online») */
   function byCode(){
     const ns=Net.status(),busy=/^In /.test(ns);
-    return `<h3>Gioca con un codice</h3><p class="note">${busy?'<b>'+esc(ns)+'</b>':'Con chi non è tra i tuoi amici: uno crea la partita, l\'altro entra con il codice. Ognuno sul suo telefono.'}</p>
+    return `<h3>Gioca con un codice</h3><p class="note">${busy?'<b>'+esc(ns)+'</b>':'Per chi non è tra i tuoi amici: uno crea la partita, l\'altro entra con il codice.'}</p>
       <div class="row" style="margin-top:8px"><button class="btn" type="button" data-c="net">${busy?'Apri la partita':'Crea o entra con un codice'}</button></div>`;
   }
   let cur=null,dropArm=0,msgTxt='';
@@ -284,7 +284,7 @@ const Cloud=(()=>{
     h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="lmode" value="${v}"${(SET.lv?.m||'501')===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${(SET.lv?.l||1)===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
-      <p class="note">Gli arriva subito un invito: quando lo accetta giocate in diretta, ognuno sul suo telefono. Non conta nelle statistiche.</p></div>`;
+      <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Non conta nelle statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
     h+=mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;

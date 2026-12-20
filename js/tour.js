@@ -134,7 +134,7 @@ const Tour=(()=>{
     $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
       const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${t.champ?'vinto':'eliminato '+(t.res[2].length?'in finale':t.res[1].length?'in semifinale':'ai quarti')}</em></summary>${bracket(t)}</details>`:'';
-      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Otto giocatori, eliminazione diretta: quarti al meglio di 3 leg, semifinale al meglio di 5, finale a set. Tutto a 501 con chiusura in doppio.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
+      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">8 giocatori, eliminazione diretta a 501. Quarti al meglio di 3 leg, semifinale di 5, finale a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
       $('tourPlay').hidden=true;$('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=ROUNDS[m.r];

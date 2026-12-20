@@ -211,7 +211,7 @@ const Net=(()=>{
       <div class="col"><button class="btn" type="button" data-n="cancel">Annulla</button></div>
       ${ses?.code?'<p class="note">Non gli arriva? <button class="lnk" type="button" data-n="share">Mandagli il link</button></p>':''}`;
     else if(view==='wait') h=`<p class="sub">Il codice della partita:</p><div class="ncode" aria-label="Codice ${ses?.code.split('').join(' ')}">${ses?.code||'…'}</div>
-      <p class="note">Il tuo amico apre Centottanta, tocca Gioca → Gioca online → Entra con un codice e scrive questo codice. Oppure mandagli il link.</p>
+      <p class="note">Il tuo amico apre Gioca → Amici e online → Crea o entra con un codice e scrive questo codice. Oppure mandagli il link.</p>
       <div class="col"><button class="btn main" type="button" data-n="share">Manda il link</button><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
     else if(view==='join') h=`<p class="sub">Scrivi il codice che vedi sul telefono del tuo amico.</p>
       <div class="nr"><input class="tin ncin" id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Codice della partita" value="${esc(sel.code||'')}"><button class="btn main" type="button" data-n="join">Entra</button></div>

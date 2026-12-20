@@ -116,6 +116,8 @@ function newLeg(){
   render();save();
   toast('Leg '+S.leg+' · inizia '+S.P[S.cur].name,true);
 }
+/* chi ha giocato meno di 3 partite vede ancora come si tira */
+const newbie=()=>{const P=Prof.get(SET.me);return (P.g.games||0)+Object.keys(P.train||{}).length<3};
 /* mano ferma: partita per divertirsi, non conta per statistiche e freccette da sbloccare */
 const easy=()=>S&&S.cfg.diff===0;
 function matchWon(){
@@ -181,8 +183,7 @@ function render(){
   if(S.done) h=c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`;
   else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
   else if(p.net) h=Net.hint(p);
-  else if(p.st.darts===0&&S.turn.length===0&&!['rc','ladder','wd'].includes(c.sub)) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia.'+(c.kind==='online'?'':' Tocca il tuo nome per cambiare freccette.');
-  else h=M.hint(p,S)||'Tieni premuto per mirare, <b>scorri in alto</b> e lascia';
+  else h=M.hint(p,S)||(newbie()?'Tieni premuto per mirare, <b>scorri in alto</b> e lascia.':''); // la spiegazione del tiro solo nelle prime partite
   $('hint').innerHTML=h;
   $('quitBtn').hidden=!canQuit();
   cpuTick();
