@@ -22,6 +22,27 @@ const Social=(()=>{
     const t=order[n%L];
     return {day:dk,t,par:lampoPar(t.id,dk)};
   }
+  /* serie: giorni di sfida di fila con un risultato. Se oggi non hai ancora giocato la serie resta viva fino alle RESET_H */
+  const prevDay=k=>dayKey(new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8)-1));
+  function streak(P){
+    const has=k=>P.daily[k]&&P.daily[k].v!=null;
+    let k=chalKey(),cur=0;if(!has(k)) k=prevDay(k);
+    while(has(k)){cur++;k=prevDay(k)}
+    let best=0,run=0,last=null;
+    for(const d of Object.keys(P.daily).filter(has).sort()){run=last&&prevDay(d)===last?run+1:1;best=Math.max(best,run);last=d}
+    return {cur,best,n:Object.keys(P.daily).filter(has).length};
+  }
+  const fig=(v,l)=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`;
+  function myDailyHTML(P){
+    const st=streak(P),res=Object.values(P.daily).filter(x=>x.v!=null);
+    let h=`<h3>La tua serie</h3><div class="figs b3">${fig(st.cur,st.cur===1?'giorno di fila':'giorni di fila')}${fig(st.best,'serie più lunga')}${fig(st.n,'sfide giocate')}</div>`;
+    h+=`<h3>I tuoi record</h3><div class="lst">${LAMPO.map(t=>{const n=res.filter(x=>x.t===t.id).length;
+      return `<div class="li"><span class="gr"><b>${esc(t.n)}</b><small>${n?'giocata '+(n===1?'una volta':n+' volte'):'mai giocata'}</small></span><em>${t.rec===false?'—':fmtScore(t,P.train[t.id]??null)}</em></div>`}).join('')}</div>`;
+    return h+'<p class="note">Nei Tripli del giorno e nelle Quattro chiusure il bersaglio cambia ogni giorno, quindi non c\'è un record.</p>';
+  }
+  /* pallino rosso sul pulsante quando la sfida di oggi è ancora da giocare */
+  function dot(){const b=$('dailyBtn');if(b) b.querySelector('.dot').hidden=!!Prof.get(SET.me).daily[chalKey()]}
+  setInterval(dot,60000);
   function openDaily(){
     const {day,t,par}=daily(),P=Prof.get(SET.me),mine0=P.daily[day];
     const mt=mine0&&tById(mine0.t)||t,mine=mine0&&mt===t?mine0:null,old=mine0&&mt!==t; // tentativo di oggi fatto col formato di prima
@@ -33,8 +54,8 @@ const Social=(()=>{
       <div class="figs"><div class="fig big"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
       <div class="fig"><b>${old?fmtScore(mt,mine0.v):!mine?'–':mine.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day?'in corso':'abbandonata'):fmtScore(t,mine.v)}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>
       <div class="fig"><b>${t.rec===false?'12':fmtScore(t,P.train[t.id]??null)}</b><span>${t.rec===false?'freccette, circa 2 minuti':'il tuo record'}</span></div></div>
-      <h3>Classifica di oggi</h3>
-      ${rows.length?`<div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
+      ${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
+      ${myDailyHTML(P)}
       <p class="note"><b>Hai un solo tentativo</b>: vale dal momento in cui inizi, anche se lasci a metà. La sfida è uguale per tutti e cambia ogni giorno alle ${RESET_H}:00. Dopo aver giocato tocca “Condividi”: chi apre il tuo link vede il tuo punteggio e finisce in questa classifica quando ti risponde.</p>`;
     const live=mine&&mine.v==null&&S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day;
     $('dailyPlay').textContent=live?'Continua':mine0?'Già giocata':'Gioca';$('dailyPlay').disabled=!!mine0&&!live;
@@ -44,12 +65,13 @@ const Social=(()=>{
     const {day,t,par}=daily(),P=Prof.get(SET.me);
     if(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day){Screens.close('daily');return} // la sta già giocando
     if(P.daily[day]){toast('Hai già usato il tentativo di oggi: nuova sfida alle '+RESET_H+':00');openDaily();return}
-    P.daily[day]={t:t.id,v:null,start:Date.now()};Prof.save(); // il tentativo conta da subito
+    P.daily[day]={t:t.id,v:null,start:Date.now()};Prof.save();dot(); // il tentativo conta da subito
     Screens.close('daily');Screens.startTraining(t.id,{kind:'daily',day,par});
   }
   $('dailyPlay').addEventListener('click',playDaily);
   function dailyNote(rec){
-    return `<p class="note">Risultato salvato nella sfida del giorno. La prossima sfida arriva alle ${RESET_H}:00.</p>`;
+    const st=streak(Prof.get(SET.me));
+    return `<p class="note">Risultato salvato nella sfida del giorno${st.cur>1?': <b>'+st.cur+' giorni di fila</b>':''}. La prossima sfida arriva alle ${RESET_H}:00.</p>`;
   }
 
   /* ---------- codici di sfida ---------- */
@@ -156,5 +178,5 @@ const Social=(()=>{
   });
   $('shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=$('shareImg').src;a.download='freccette.png';a.click()});
 
-  return {daily,openDaily,playDaily,dailyNote,receive,parse,compare,openFriend,shareResult,code};
+  return {daily,dot,streak,openDaily,playDaily,dailyNote,receive,parse,compare,openFriend,shareResult,code};
 })();

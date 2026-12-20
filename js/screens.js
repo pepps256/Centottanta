@@ -12,14 +12,12 @@ const Screens=(()=>{
   /* ---------- gioca e menu ---------- */
   const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile${t.hot?' hot':''}" data-t="${t.id}"><b>${t.b}</b><span>${esc(t.s)}</span></button>`).join('');
   function playMenu(){
-    const today=Social.daily(),played=me().daily[today.day];
     $('playTiles').innerHTML=tileHTML([
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
       {id:'tour',b:'Torneo',s:Tour.status()},
       {id:'net',b:'Gioca online',s:Net.status()},
-      {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
-      {id:'daily',b:'Sfida del giorno',s:played?(played.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===today.day?'In corso':'Tentativo usato'):'Fatta: '+fmtScore(tById(played.t)||today.t,played.v))+' · nuova alle '+RESET_H+':00':tName(today.t.id,today.par)+' · 12 freccette, un tentativo',hot:!played}
+      {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'}
     ]);
     open('gioca');
   }
@@ -37,6 +35,7 @@ const Screens=(()=>{
   $('menuBtn').addEventListener('click',()=>{Sound.init();closeAll();menu()});
   $('playBtn').addEventListener('click',()=>{Sound.init();closeAll();playMenu()});
   $('meBtn').addEventListener('click',()=>{Sound.init();closeAll();myProfile()});
+  $('dailyBtn').addEventListener('click',()=>{Sound.init();closeAll();Social.openDaily()});
   const onTile=e=>{
     const t=e.target.closest('.tile')?.dataset.t;if(!t) return;
     close('menu');close('gioca');
@@ -108,7 +107,7 @@ const Screens=(()=>{
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
       if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
-      if(c.kind==='daily') body+=Social.dailyNote(rec);
+      if(c.kind==='daily'){body+=Social.dailyNote(rec);Social.dot()}
     }else{
       const w=G.P[G.winner];
       title=w.name+(G.P.length>1?' vince!':' ha chiuso!');
@@ -209,51 +208,23 @@ const Screens=(()=>{
   function statsHTML(P,pre){
     const g=P.g;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
-    const hist=P.hist.slice(-30),heatTot=Object.values(P.heat).reduce((s,n)=>s+n,0);
+    const heatTot=Object.values(P.heat).reduce((s,n)=>s+n,0);
     const top=Object.entries(P.heat).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([l,n])=>`${l} (${Math.round(n/heatTot*100)}%)`).join(', ');
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
     h+=last5(P,g);
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
     h+=Ach.html(P);
-    h+=`<h3>La tua media, partita per partita</h3>`;
-    h+=hist.length>1?`<svg class="chart" id="${pre}Chart" role="img" aria-label="Media 3 freccette nelle ultime ${hist.length} partite"></svg><p class="note" id="${pre}Tip">Tocca il grafico per vedere ogni partita.</p>`:'<p class="note">Il grafico compare dopo due partite a 501 o 301.</p>';
     h+=`<h3>Dove colpisci</h3>`+(heatTot?`<canvas class="heat" id="${pre}Heat" width="10" height="10"></canvas><p class="note">Più è acceso, più spesso colpisci lì. I settori più colpiti: ${esc(top)}.</p>`:'<p class="note">Nessun tiro registrato.</p>');
     h+=`<h3>Allenamenti</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
     h+=dblGrid(P.dbl);
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
-    const dn=Object.values(P.daily).filter(x=>x.v!=null).length;
-    h+=`<h3>Sfide del giorno</h3><div class="figs">${fig(dn,'sfide giocate')}${LAMPO.filter(t=>t.rec!==false).map(t=>fig(fmtScore(t,P.train[t.id]??null),'record '+t.n)).join('')}</div>`;
-    h+=`<h3>Carriera</h3><div class="figs">${fig(P.career+' / '+OPP.length,'avversari battuti')}</div>`;
     if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${r.m}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
     return h;
   }
   $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
-  /* grafico e mappa vanno disegnati quando la finestra è aperta e ha una larghezza */
+  /* la mappa va disegnata quando la finestra è aperta e ha una larghezza */
   function mountStats(P,pre){
     const hc=$(pre+'Heat');if(hc) hc.replaceWith(Object.assign(mapCanvas(Math.round(hc.clientWidth||300),{heat:P.heat}),{className:'heat',id:pre+'Heat'}));
-    const svg=$(pre+'Chart');if(svg) chart(svg,P.hist.slice(-30),$(pre+'Tip'));
-  }
-  function chart(svg,hist,tip){
-    const draw=()=>{
-      const w=svg.clientWidth||320,h=180,l=34,r=10,t=14,b=22;
-      const vals=hist.map(x=>x.avg),lo=Math.max(0,Math.floor((Math.min(...vals)-5)/10)*10),hi=Math.ceil((Math.max(...vals)+5)/10)*10;
-      const X=i=>l+(hist.length===1?0:i*(w-l-r)/(hist.length-1)),Y=v=>t+(1-(v-lo)/(hi-lo||1))*(h-t-b);
-      const ticks=[lo,(lo+hi)/2,hi];
-      let s=ticks.map(v=>`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`).join('');
-      s+=`<text x="${l}" y="${h-4}">${hist.length} partite fa</text><text x="${w-r}" y="${h-4}" text-anchor="end">ultima</text>`;
-      s+=`<polyline fill="none" stroke="var(--cream)" stroke-width="2" stroke-linejoin="round" points="${hist.map((x,i)=>X(i)+','+Y(x.avg)).join(' ')}"/>`;
-      s+=hist.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.avg)}" r="4" fill="${x.w?'var(--win)':'var(--loss)'}" stroke="var(--sheet)" stroke-width="2"/>`).join('');
-      s+=`<line id="cx" y1="${t}" y2="${h-b}" stroke="var(--dim)" stroke-dasharray="3 3" visibility="hidden"/>`;
-      svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
-      svg.onpointermove=svg.onpointerdown=e=>{
-        const rc=svg.getBoundingClientRect(),xx=(e.clientX-rc.left)*w/rc.width;
-        const i=Math.max(0,Math.min(hist.length-1,Math.round((xx-l)/((w-l-r)/Math.max(1,hist.length-1)))));
-        const ln=svg.querySelector('#cx');ln.setAttribute('x1',X(i));ln.setAttribute('x2',X(i));ln.setAttribute('visibility','visible');
-        const x=hist[i];tip.className='note '+(hist[i].w?'win':'loss');tip.textContent=`${new Date(x.d).toLocaleDateString('it-IT',{day:'numeric',month:'long'})} · ${x.m} contro ${x.vs||'nessuno'} · media ${x.avg} · ${x.w?'vinta':'persa'}`;
-      };
-    };
-    draw();
-    const chartObs=new ResizeObserver(draw);chartObs.observe(svg);
   }
   /* ---------- il tuo profilo ---------- */
   function myProfile(){

@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    49:['La sfida del giorno ha il suo pulsante «Sfida» accanto a Gioca, con un pallino rosso quando è ancora da giocare','Nella sfida del giorno vedi la tua serie di giorni di fila e il record di ogni gioco','Statistiche più snelle: tolti il grafico della media, le sfide del giorno e gli avversari battuti in carriera (ora li segui negli obiettivi)'],
     48:['Bandiere vicino ai nomi: in partita, nel tabellone del torneo e online','Nel profilo scegli la tua nazionalità (all\'inizio è l\'Italia)'],
     47:['Nuovo allenamento «I tuoi doppi deboli»: 10 freccette su ciascuno dei tre doppi dove sbagli di più, e alla fine vedi se stai migliorando','Lo trovi in Allenamento, oppure dal profilo sotto «Doppi uno per uno»'],
     46:['Nuovo: Gioca online contro un amico, ognuno sul suo telefono. Uno crea la partita e l\'altro entra con il codice (o con il link)','Se la linea cade o chiudi l\'app, la partita riprende da sola dal punto esatto'],

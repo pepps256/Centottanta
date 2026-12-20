@@ -29,6 +29,8 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 
 header h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #meBtn{margin-left:auto}
 #playBtn{display:flex;align-items:center;gap:7px;padding:0 16px 0 13px}
+#dailyBtn{position:relative;display:flex;align-items:center;gap:6px;padding:0 13px 0 11px;color:var(--cream)}
+#dailyBtn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #1a100a}
 h1{font-size:24px}
 #mode{order:9;flex-basis:100%;margin-top:-2px;color:var(--dim);font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #quitBtn{flex:none}#quitBtn.arm{color:#fff;background:var(--accent);border-color:var(--accent)}#mode span+span::before{content:' · '}
@@ -124,11 +126,9 @@ th:first-child,td:first-child{text-align:left}
 th{color:var(--dim);font-weight:600}
 td.bust{color:#ff8a80}
 .heat{display:block;width:min(320px,100%);aspect-ratio:1;margin:0 auto}
-.chart{display:block;width:100%;height:180px}
-.chart text{font:13px Barlow,sans-serif;fill:var(--dim)}
 .lst{display:grid;gap:8px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
-.li .gr{flex:1}
+.li .gr{flex:1}.li .gr small{display:block;color:var(--dim);font-size:13px;font-weight:500}
 .li b{display:block;font:400 18px/1.15 var(--slab);color:var(--cream)}
 .li span{font-size:14px;color:var(--dim)}
 .li em{font:400 22px var(--slab);font-style:normal;color:var(--cream);flex:none}
@@ -172,7 +172,7 @@ td.bust{color:#ff8a80}
 
 #rotate{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:#1a100a;font:400 24px/1.2 var(--slab);color:var(--cream)}
 @media (orientation:landscape) and (max-height:520px){#rotate{display:flex}}
-@media (max-width:380px){#tiles,.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}header{gap:8px 7px;padding:10px 12px 6px}header h1{font-size:21px}#playBtn{padding:0 12px 0 10px;gap:5px}.btn.ico{width:40px}}
+@media (max-width:380px){#tiles,.tiles{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}header{gap:8px 7px;padding:10px 12px 6px}header h1{font-size:21px}#playBtn{padding:0 12px 0 10px;gap:5px}#dailyBtn{padding:0 10px 0 9px;gap:5px}.btn.ico{width:40px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(--loss);font-weight:700}
 .hist th,.hist td{padding:6px 5px}.hist td.vs{white-space:normal;text-align:left;min-width:96px}.hist th:nth-child(4){text-align:left}.hist tr.w td:first-child{box-shadow:inset 4px 0 var(--win)}.hist tr.l td:first-child{box-shadow:inset 4px 0 var(--loss)}.hist td:first-child{padding-left:12px}
@@ -251,3 +251,4 @@ details.achd .ach{margin-top:8px}
 .fl{flex:none;font-size:1.05em;line-height:1;margin-right:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .pl .fl{margin-right:0}
 select.tin{width:100%;appearance:auto}
+.tiles .tile:last-child:nth-child(odd),#tiles .tile:last-child:nth-child(odd){grid-column:1/-1}

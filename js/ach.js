@@ -27,7 +27,7 @@ const Ach=(()=>{
     {id:'sprint21',n:'Velocista',d:'Chiudi il 501 a cronometro in 21 freccette o meno.',p:P=>yes(tr(P,'sprint')!=null&&tr(P,'sprint')<=21)},
     {id:'daily7',n:'Una settimana di sfide',d:'Gioca 7 sfide del giorno.',p:P=>[dn(P),7]},
     {id:'career4',n:'A metà strada',d:'Batti 4 avversari della carriera.',p:P=>[P.career||0,4]},
-    {id:'career',n:'Re del Bar Sport',d:'Batti tutti gli avversari della carriera.',p:P=>[P.career||0,OPP.length]},
+    {id:'career',n:'Re del Bar Sport',d:'Batti tutti gli '+OPP.length+' avversari della carriera.',p:P=>[P.career||0,OPP.length]},
     {id:'tour1',n:'Primo trofeo',d:'Vinci un torneo.',p:P=>[P.tours?.won||0,1]},
     {id:'tour3',n:'Campione del mondo',d:'Vinci il torneo al livello Mondiale.',p:P=>yes((P.tours?.best||0)>=3)}
   ];
