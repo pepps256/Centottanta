@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    77:['8 nuovi set di freccette: Riviera (7 giorni di fila nella sfida del giorno), Etna (Torneo del bar), Barolo (Torneo regionale), Corona (Mondiale), Capri (vittoria online), Carrara (chiusura da 100 o più), Maestrale (Big Fish) e Perla nera (9 darter)','Se li avevi già meritati prima, sono già tuoi'],
     76:['Corretto un testo sbagliato negli Amici: le partite live contano nelle tue statistiche (quelle lasciate a metà no)'],
     75:['Partita live: risolto il problema per cui, entrando con l\'invito o il link, un tocco in più su «Entra» chiudeva la partita (all\'altro arrivava «ha lasciato la partita»). Ora mentre ti colleghi vedi solo il codice e «Annulla»','Le freccette dell\'avversario online arrivano dal basso, come le tue e quelle della CPU'],
     74:['Consigli di tiro più da professionista: quando non chiudi, a parità si punta a lasciare un doppio secco invece di un numero che chiede altre due freccette (da 82 con una freccetta: T14 e lasci 40, non più 25 e lasci 57)','Le alternative alle chiusure non hanno mai una freccetta in più della consigliata'],

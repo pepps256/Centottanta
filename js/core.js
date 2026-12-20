@@ -66,7 +66,15 @@ const DARTS=[
  {id:'limoncello',n:'Limoncello',g:19,grip:.4,bar:'#e8d36a',ring:'#6aa53a',sh:'#f4efe4',fl:['#fff04a','#8fd14f'],d:'Leggere e allegre, per chi tira di polso.',req:'Vinci una partita a 301'},
  {id:'murano',n:'Murano',g:21,grip:.6,bar:'#4a6fb5',ring:'#a8c4ff',sh:'#20335c',fl:['#a052d6','#ff6fb0'],d:'Barile in titanio blu, equilibrio da vetro soffiato.',req:'Fai 100 o più in un turno'},
  {id:'mezzanotte',n:'Mezzanotte',g:25,grip:.9,bar:'#1c1d22',ring:'#3a68ff',sh:'#0a0a0a',fl:['#2a2d38','#3a68ff'],d:'Grip aggressivo: la presa più precisa del set.',req:'Batti Tonino Dita d\'Oro in carriera'},
- {id:'dolomiti',n:'Dolomiti',g:26,grip:.7,bar:'#8b9096',ring:'#45494e',sh:'#2a2a2a',fl:['#f4f1ea','#9aa1a8'],d:'Le più pesanti: ferme in mano, vogliono un lancio deciso.',req:'Fai 180'}
+ {id:'dolomiti',n:'Dolomiti',g:26,grip:.7,bar:'#8b9096',ring:'#45494e',sh:'#2a2a2a',fl:['#f4f1ea','#9aa1a8'],d:'Le più pesanti: ferme in mano, vogliono un lancio deciso.',req:'Fai 180'},
+ {id:'riviera',n:'Riviera',g:21,grip:.45,bar:'#dfe7ee',ring:'#2f7fd1',sh:'#f4f7fa',fl:['#2f7fd1','#f4f7fa'],d:'Leggere e pulite come il mare d\'estate: vanno dritte senza sforzo.',req:'Gioca la sfida del giorno 7 giorni di fila'},
+ {id:'etna',n:'Etna',g:23,grip:.6,bar:'#3a2a26',ring:'#ff5a1f',sh:'#1a1210',fl:['#e2332f','#1a1210'],d:'Barile scuro con anelli color lava: il peso giusto per spingere forte.',req:'Vinci il Torneo del bar'},
+ {id:'barolo',n:'Barolo',g:24,grip:.8,bar:'#6b1f2e',ring:'#d9b45a',sh:'#3a0f18',fl:['#7a1d33','#d9b45a'],d:'Corpo pieno e presa fitta: tengono la linea quando conta.',req:'Vinci il Torneo regionale'},
+ {id:'corona',n:'Corona',g:25,grip:.85,bar:'#d9b45a',ring:'#1a1a1a',sh:'#111111',fl:['#f5c542','#1a1a1a'],d:'Le freccette dei campioni: pesanti, ferme, precise.',req:'Vinci il Mondiale'},
+ {id:'capri',n:'Capri',g:20,grip:.4,bar:'#cfe9ec',ring:'#18b3b0',sh:'#f4efe4',fl:['#18b3b0','#f2e14a'],d:'Leggere e brillanti: partono con un colpo di polso.',req:'Vinci una partita online contro un amico'},
+ {id:'carrara',n:'Carrara',g:22,grip:.85,bar:'#eceae6',ring:'#8d8f93',sh:'#d8d6d2',fl:['#f4f2ee','#9a9da2'],d:'Grip fitto su un barile bianco marmo: presa sicura, mano ferma.',req:'Chiudi una leg da 100 o più'},
+ {id:'maestrale',n:'Maestrale',g:19,grip:.6,bar:'#1d2a44',ring:'#c9ced4',sh:'#0f1626',fl:['#1d2a44','#c9ced4'],d:'Leggere ma con una presa decisa: veloci senza tremare troppo.',req:'Fai un Big Fish (chiusura da 170)'},
+ {id:'perla',n:'Perla nera',g:23,grip:.75,bar:'#141416',ring:'#e8e2f0',sh:'#0a0a0a',fl:['#141416','#e8e2f0'],d:'Nero lucido e madreperla: per chi ha già fatto la leg perfetta.',req:'Fai un 9 darter'}
 ];
 const dById=id=>DARTS.find(d=>d.id===id);
 function feel(D){return {wm:1.3-(D.g-18)*.06,sm:1.2-D.grip*.4,lo:.75+(D.g-18)*.06,hi:3+(D.g-18)*.08}}
@@ -88,7 +96,7 @@ const flagHTML=f=>f?`<span class="fl" aria-hidden="true">${f}</span>`:'';
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=76; // stesso numero della cache in sw.js
+const APP_VER=77; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

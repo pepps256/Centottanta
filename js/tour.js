@@ -113,7 +113,8 @@ const Tour=(()=>{
     if(!won){t.out=true;t.done=true;st.row=0;out.text='Eliminato '+(m.r===2?'in finale':m.r===1?'in semifinale':'ai quarti')+'.'}
     else if(m.r===2){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
       (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc}); // palmares
-      st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row)}
+      st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
+      if(G.cfg.diff!==0) Prof.unlock(Prof.TOUR_DART[t.lvl])} // con la mano ferma niente freccette
     else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+(m.r===0?'in semifinale':'in finale')+': ora tocca a '+nameOf(n.o)+'.'}
     if(won&&m.r===1) st.finals++;
     if(won&&m.r===0) st.semis++;

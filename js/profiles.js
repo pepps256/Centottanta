@@ -20,6 +20,17 @@ const Prof=(()=>{
     const L=t.list||[],run=P.tour&&!P.tour.done?1:0; // un torneo in corso resta tra i giocati
     P.tours={played:L.length+run,won:L.length,finals:L.length,semis:L.length,best:Math.max(0,...L.map(x=>['bar','reg','mondo'].indexOf(x.l)+1)),list:L,pv:1}}}
   persist();
+  const DV=1,TOUR_DART={bar:'etna',reg:'barolo',mondo:'corona'};
+  if((SET.dv||0)<DV) addEventListener('DOMContentLoaded',()=>{ // dopo tutti gli script (serve Social)
+    const got=[],add=id=>{if(id&&!unl.includes(id)){unl.push(id);got.push(dById(id).n)}};
+    for(const P of Object.values(all)){
+      if(P.g.fish) add('maestrale');if(P.g.nine) add('perla');if(P.g.hiCo>=100) add('carrara');if(P.x?.onw) add('capri');
+      for(const c of P.tours?.list||[]) add(TOUR_DART[c.l]);
+      if(Social.streak(P).best>=7) add('riviera');
+    }
+    SET.dv=DV;saveSet();persist();
+    if(got.length) setTimeout(()=>toast('Freccette nuove già tue: '+got.join(', '),true),2500);
+  });
   if(careerReset) setTimeout(()=>toast('Carriera azzerata: gli avversari ora sono più forti',true),1800);
   function get(name,create=true){
     const k=key(name);
@@ -94,6 +105,10 @@ const Prof=(()=>{
         if(P.hist.length>200) P.hist.shift();
       }
       if(won&&c.mode==='301') out.unlocked.push(unlock('limoncello')&&'limoncello');
+      if(won&&c.kind==='online') out.unlocked.push(unlock('capri')&&'capri');
+      if(c.dout!==false&&st.hiCo>=100) out.unlocked.push(unlock('carrara')&&'carrara');
+      if(st.fish) out.unlocked.push(unlock('maestrale')&&'maestrale');
+      if(st.nine) out.unlocked.push(unlock('perla')&&'perla');
       if(won&&S.P.some(q=>q.cpu)) out.unlocked.push(unlock('vesuvio')&&'vesuvio');
       if(c.kind==='career'&&won){
         if(c.opp+1>P.career){P.career=c.opp+1;out.careerUp=true}
@@ -121,9 +136,10 @@ const Prof=(()=>{
       const k=S.cfg.day,prev=P.daily[k];
       out.dailyPrev=prev?.v??null;
       if(!prev||prev.v==null) P.daily[k]={t:t.id,v:res}; // un solo tentativo: vale il primo risultato
+      if(Social.streak(P).cur>=7) unlock('riviera');
     }
     persist();
     return out;
   }
-  return {get,list,remove,rename,isUnlocked,unlock,onBigTurn,recordMatch,recordTraining,save:persist};
+  return {TOUR_DART,get,list,remove,rename,isUnlocked,unlock,onBigTurn,recordMatch,recordTraining,save:persist};
 })();
