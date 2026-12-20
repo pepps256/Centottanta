@@ -35,6 +35,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rv', 'rat']);
       allow delete: if signed() && (resource.data.from == me() || resource.data.to == me());
     }
+    // backup automatico: la chiave (20 caratteri casuali) è il codice di recupero.
+    // Chi la conosce legge e scrive quel backup; i backup non si possono elencare.
+    match /backups/{k} {
+      allow get: if signed() && k.matches('^[A-Z0-9]{20}$');
+      allow create, update: if signed() && k.matches('^[A-Z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['d', 't', 'dev', 'v'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000
+        && request.resource.data.dev is string && request.resource.data.dev.size() < 40
+        && request.resource.data.t is int;
+    }
     // tavolo del gioco online: chi crea scrive solo 'a', chi entra si siede una volta sola e scrive solo 'b'
     match /rooms/{code} {
       function only(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }

@@ -90,7 +90,7 @@ const Cloud=(()=>{
     await token();
     await patch('users/'+acc.uid,{name:SET.me,fl:myFlag(),code:acc.code||'',upd:Date.now(),s:JSON.stringify(snapshot())});
   }
-  const touch=()=>{if(on()) push().catch(()=>{})};
+  const touch=()=>{if(on()) push().catch(()=>{});if(typeof Backup!=='undefined') Backup.soon()};
 
   /* ---------- profilo di un amico: tutto ripulito prima di mostrarlo ---------- */
   const num=x=>Number.isFinite(+x)?+x:0;
@@ -244,7 +244,7 @@ const Cloud=(()=>{
     if(!on()){
       b.innerHTML=`<p class="sub">Aggiungi i tuoi amici con un codice, guarda il loro profilo con le statistiche e mandagli una sfida: la trovano appena aprono l'app.</p>
         <p class="note">Per farlo le tue statistiche (media, doppi, record, obiettivi, ultime partite) vengono salvate online. Le vedono solo le persone che accetti come amici. Non servono email né password.</p>
-        <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-c="on">Attiva gli amici</button></div>`;
+        <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-c="on">Attiva gli amici</button></div>`+byCode();
       return;
     }
     const fl=f=>flagHTML(f);
@@ -262,8 +262,14 @@ const Cloud=(()=>{
         return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><b>${fl(f.fl)}${esc(f.name)}</b><small>media ${a} · ${P.g.games} partite${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Gioca una partita live con ${esc(f.name)}">Gioca</button></div>`}).join('')}</div>`
       :'<p class="note">Ancora nessuno: manda il tuo codice a un amico o scrivi qui sopra il suo.</p>';
     if(data.outReq.length) h+=`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`;
-    h+=`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici. Se cambi telefono, con «Trasferisci dati» porti con te anche gli amici.</p>`;
+    h+=byCode()+`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici. Se cambi telefono, il codice di recupero del backup (in Impostazioni) ti riporta anche gli amici.</p>`;
     const v=$('fcIn')?.value||'';b.innerHTML=h;if(v) $('fcIn').value=v;
+  }
+  /* partita online con un codice da dettare: per chi non è tra gli amici (prima era la voce «Gioca online») */
+  function byCode(){
+    const ns=Net.status(),busy=/^In /.test(ns);
+    return `<h3>Gioca con un codice</h3><p class="note">${busy?'<b>'+esc(ns)+'</b>':'Con chi non è tra i tuoi amici: uno crea la partita, l\'altro entra con il codice. Ognuno sul suo telefono.'}</p>
+      <div class="row" style="margin-top:8px"><button class="btn" type="button" data-c="net">${busy?'Apri la partita':'Crea o entra con un codice'}</button></div>`;
   }
   let cur=null,dropArm=0,msgTxt='';
   function profile(uid,refresh){
@@ -346,6 +352,7 @@ const Cloud=(()=>{
     const q=s=>e.target.closest(s);
     if(q('[data-c=on]')){acc={...(acc||{}),on:true,out:acc?.out||[],seen:acc?.seen||[]};keep();render();sync().then(()=>{toast('Amici attivati');if(pendingCode){const c=pendingCode;pendingCode='';$('fcIn').value=fmtCode(c);add(c)}}).catch(()=>render());return}
     if(q('[data-c=add]')) return add($('fcIn').value);
+    if(q('[data-c=net]')){Screens.close('amici');return Net.open()}
     if(q('[data-c=share]')){
       const link=APP_URL+'#amico-'+acc.code,txt=`Aggiungimi su Centottanta: il mio codice amico è ${fmtCode(acc.code)}. ${link}`;
       if(navigator.share) navigator.share({text:txt}).catch(()=>{});
@@ -386,7 +393,7 @@ const Cloud=(()=>{
     setTimeout(()=>{$('fcIn').value=fmtCode(normCode(code));add(code)},300);
   }
   let pendingCode='';
-  const status=()=>!on()?'Profili, statistiche e sfide dirette':pending()?pending()+(pending()===1?' novità':' novità')+' per te':data.friends.length?data.friends.length+(data.friends.length===1?' amico':' amici'):'Aggiungi i tuoi amici';
+  const status=()=>!on()?'Partite live, profili e sfide, anche con un codice':pending()?pending()+(pending()===1?' novità':' novità')+' per te':data.friends.length?data.friends.length+(data.friends.length===1?' amico':' amici'):'Aggiungi i tuoi amici';
   function resume(){if(on()){badge();setTimeout(()=>sync().catch(()=>{}),1500)}}
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});
@@ -399,5 +406,7 @@ const Cloud=(()=>{
     put:(code,f,arr)=>patch('rooms/'+code,{[f]:arr},[f],true),
     del:code=>del('rooms/'+code)
   };
-  return {room,open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
+  /* backup automatico: un documento per chiave (vedi Backup in transfer.js) */
+  const bk={get:k=>api('GET','/backups/'+k).then(docOf),put:(k,o)=>patch('backups/'+k,o)};
+  return {bk,room,open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
 })();

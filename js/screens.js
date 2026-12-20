@@ -9,41 +9,28 @@ const Screens=(()=>{
   const me=()=>Prof.get(SET.me);
   const myDart=()=>{const d=me().dart;return d&&Prof.isUnlocked(d)?d:'tricolore'};
 
-  /* ---------- gioca e menu ---------- */
+  /* ---------- gioca ---------- */
   const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile${t.hot?' hot':''}" data-t="${t.id}"><b>${t.b}</b><span>${esc(t.s)}</span></button>`).join('');
   function playMenu(){
     $('playTiles').innerHTML=tileHTML([
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
       {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
-      {id:'net',b:'Gioca online',s:Net.status()},
-      {id:'amici',b:'Amici',s:Cloud.status(),hot:Cloud.pending()>0}
+      {id:'amici',b:'Amici e online',s:/^In /.test(Net.status())?Net.status():Cloud.status(),hot:Cloud.pending()>0}
     ]);
     open('gioca');
   }
-  function menu(){
-    const tiles=[
-      {id:'darts',b:'Le tue freccette',s:`${DARTS.filter(d=>Prof.isUnlocked(d.id)).length} di ${DARTS.length} sbloccate`},
-      {id:'settings',b:'Impostazioni',s:'Ambientazione, suoni, tutorial'},
-      {id:'xfer',b:'Trasferisci dati',s:'Statistiche da un\'app all\'altra'}
-    ];
-    if(App.canInstall()) tiles.push({id:'install',b:'Installa l\'app',s:'Icona sulla schermata Home'});
-    $('tiles').innerHTML=tileHTML(tiles);
-    open('menu');
-  }
-  $('menuBtn').addEventListener('click',()=>{Sound.init();closeAll();menu()});
+  $('menuBtn').addEventListener('click',()=>{Sound.init();closeAll();settings()});
   $('playBtn').addEventListener('click',()=>{Sound.init();closeAll();playMenu()});
   $('meBtn').addEventListener('click',()=>{Sound.init();closeAll();myProfile()});
   $('dailyBtn').addEventListener('click',()=>{Sound.init();closeAll();Social.openDaily()});
   $('tourBtn').addEventListener('click',()=>{Sound.init();closeAll();Tour.open()});
   const onTile=e=>{
     const t=e.target.closest('.tile')?.dataset.t;if(!t) return;
-    close('menu');close('gioca');
-    ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,
-      darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
-      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open(),net:()=>Net.open(),amici:()=>Cloud.open()})[t]();
+    close('gioca');
+    ({quick:setup,career,train,amici:()=>Cloud.open()})[t]();
   };
-  $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
+  $('playTiles').addEventListener('click',onTile);
 
   /* ---------- partita veloce ---------- */
   function sync(){
@@ -211,34 +198,54 @@ const Screens=(()=>{
       (ro?'':`<button class="btn" type="button" data-wd style="width:100%">Allena i tuoi doppi deboli${best?': '+weakDoubles(D).join(', '):''}</button>`);
     return h;
   }
-  function statsHTML(P,pre){
+  /* statistiche divise in parti: nel tuo profilo ognuna ha la sua scheda, per gli amici stanno una sotto l'altra */
+  function statsMain(P,pre){
     const g=P.g;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
     h+=last5(P,g);
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
-    h+=Ach.html(P,pre==='fr');
-    // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi
+    return h;
+  }
+  // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi
+  function trainHTML(P,pre){
     const tried=TRAIN.filter(t=>P.train[t.id]!=null).length;
-    h+=`<details class="achd"><summary>Allenamento <em>${tried} / ${TRAIN.length} provati</em></summary>`;
+    let h=`<details class="achd"><summary>Allenamento <em>${tried} / ${TRAIN.length} provati</em></summary>`;
     h+=`<h3>Record</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
     h+=dblGrid(P.dbl,pre==='fr');
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
-    h+='</details>';
-    if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${esc(r.m)}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
-    return h;
+    return h+'</details>';
+  }
+  function histHTML(P,n){
+    return P.hist.length?`<div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-n).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${esc(r.m)}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`
+      :'<p class="note">Ancora nessuna partita a 501 o 301.</p>';
+  }
+  function statsHTML(P,pre){
+    return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10):'');
   }
   $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
   /* ---------- il tuo profilo ---------- */
-  function myProfile(){
+  let meTab='st';
+  function showTab(t){
+    meTab=t;
+    $('meTabs').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+    $('me').querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
+  }
+  $('meTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){showTab(b.dataset.tab);$('me').querySelector('.sheet').scrollTop=0}});
+  function myProfile(tab){
     const P=me(),D=dById(myDart())||DARTS[0];
     $('meAv').textContent=(P.name[0]||'?').toUpperCase();$('meAv').style.background=D.fl[0];$('meAv').style.color=D.id==='dolomiti'?'#24170f':'#fff';
     $('meTitle').textContent=P.name;
     $('meSince').textContent='Giochi dal '+new Date(P.created).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
     $('meName').value=P.name;$('meFlag').value=myFlag();$('meMsg').textContent='';
+    $('meDartL').textContent=`Le tue freccette · ${DARTS.filter(d=>Prof.isUnlocked(d.id)).length} di ${DARTS.length} sbloccate`;
     $('meDart').innerHTML=`<span style="width:150px;flex:none">${dartSVG(D)}</span><span><b style="font:400 18px var(--slab);color:var(--cream)">${D.n}</b><br><span class="note" style="margin:0">${D.g} g · ${esc(D.d)}</span></span>`;
-    $('meStats').innerHTML='<h3>Le tue statistiche</h3>'+statsHTML(P,'me');
-    open('me');
+    $('meStats').innerHTML=statsMain(P,'me')+trainHTML(P,'me');
+    $('meAch').innerHTML=Ach.html(P);$('meAch').querySelector('details')?.setAttribute('open','');
+    $('meHist').innerHTML=`<h3>Ultime ${Math.min(30,P.hist.length)||''} partite</h3>`+histHTML(P,30);
+    const wasOpen=$('me').classList.contains('open');
+    showTab(tab||(wasOpen?meTab:'st'));
+    if(!wasOpen) open('me');
   }
   function rename(){
     const v=$('meName').value.trim(),old=SET.me,msg=$('meMsg');
@@ -248,7 +255,7 @@ const Screens=(()=>{
     if(Prof.rename(old,v)==='exists'){msg.textContent='C\'è già un profilo che si chiama '+v+': scegli un altro nome.';return}
     SET.me=v;saveSet();
     if(S){S.P.forEach(p=>{if(!p.cpu&&p.name===old)p.name=v});if(S.cfg.names)S.cfg.names=S.cfg.names.map(n=>n===old?v:n);render();save()}
-    myProfile();toast('Ora ti chiami '+v);Cloud.touch();
+    myProfile('pr');toast('Ora ti chiami '+v);Cloud.touch();
   }
   $('meFlag').innerHTML=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
   $('meFlag').addEventListener('change',e=>{
@@ -261,7 +268,7 @@ const Screens=(()=>{
   $('meDartBtn').addEventListener('click',()=>pick(myDart(),SET.me,id=>{
     me().dart=id;Prof.save();
     if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}
-    myProfile();
+    myProfile('pr');
   }));
 
   /* ---------- allenamento ---------- */
@@ -304,6 +311,8 @@ const Screens=(()=>{
     $('oSnd').checked=SET.snd;$('oVib').checked=SET.vib;$('oWake').checked=SET.wake;
     $('appVer').textContent='Versione '+APP_VER;
     $('newsBtn').onclick=()=>{close('settings');News.latest()};
+    $('insBtn').hidden=!App.canInstall();
+    Backup.open();
     open('settings');
   }
   $('settings').addEventListener('change',e=>{
@@ -315,8 +324,10 @@ const Screens=(()=>{
   });
   $('tutBtn').addEventListener('click',()=>{close('settings');Tutorial.start()});
   $('wcBtn').addEventListener('click',()=>Tour.custom());
+  $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
+  $('xferBtn').addEventListener('click',()=>{close('settings');Transfer.open()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
+  return {open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();
