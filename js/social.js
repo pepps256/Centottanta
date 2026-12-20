@@ -53,7 +53,7 @@ const Social=(()=>{
     $('dailyBody').innerHTML=`<p class="sub">Nuova sfida ${when} alle ${RESET_H}:00 · tra ${hh?hh+' h ':''}${mm} min</p>
       <div class="figs"><div class="fig big"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
       <div class="fig"><b>${old?fmtScore(mt,mine0.v):!mine?'–':mine.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day?'in corso':'abbandonata'):fmtScore(t,mine.v)}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>
-      <div class="fig"><b>${t.rec===false?'12':fmtScore(t,P.train[t.id]??null)}</b><span>${t.rec===false?'freccette, circa 2 minuti':'il tuo record'}</span></div></div>
+      ${t.rec===false?'':`<div class="fig"><b>${fmtScore(t,P.train[t.id]??null)}</b><span>il tuo record</span></div>`}</div>
       ${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
       ${myDailyHTML(P)}
       <p class="note"><b>Hai un solo tentativo</b>: vale dal momento in cui inizi, anche se lasci a metà. La sfida è uguale per tutti e cambia ogni giorno alle ${RESET_H}:00. Dopo aver giocato tocca “Condividi”: chi apre il tuo link vede il tuo punteggio e finisce in questa classifica quando ti risponde.</p>`;

@@ -271,3 +271,4 @@ select.tin{width:100%;appearance:auto}
 .wci select.tin{width:84px;flex:0 0 84px;padding:0 4px}
 .wcex{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.3);font:12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
 details.achd h3{font-size:16px;margin-top:14px}
+#dailyBody .figs>.fig:nth-child(2):last-child{grid-column:1/-1}
