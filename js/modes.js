@@ -31,6 +31,10 @@ const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late)];
 /* fasce delle chiusure a caso */
 const CO_BANDS=[{id:'lo',n:'da 2 a 40',a:2,b:40},{id:'mid',n:'da 41 a 100',a:41,b:100},{id:'hi',n:'da 101 a 170',a:101,b:170}];
 const coBand=r=>CO_BANDS.find(x=>r>=x.a&&r<=x.b).id;
+/* fasce delle chiusure in partita: turni iniziati con un punteggio chiudibile in 3 freccette */
+const CP_BANDS=[{id:'a',n:'da 2 a 40',a:2,b:40},{id:'b',n:'da 41 a 80',a:41,b:80},{id:'c',n:'da 81 a 120',a:81,b:120},{id:'d',n:'da 121 a 170',a:121,b:170}];
+const canOut=r=>r>=2&&r<=170&&![159,162,163,165,166,168,169].includes(r);
+const cpBand=r=>CP_BANDS.find(x=>r>=x.a&&r<=x.b).id;
 /* 10 chiusure: 3 basse, 4 medie, 3 alte, in ordine sparso; solo punteggi chiudibili in 3 freccette */
 function randomCheckouts(){
   const used=new Set(),pick=(a,b)=>{for(;;){const r=a+Math.floor(Math.random()*(b-a+1));if(checkout(r,3)&&!used.has(r)){used.add(r);return r}}};

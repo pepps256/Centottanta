@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    72:['Nel profilo, scheda Statistiche: nuova sezione «Chiusure per fascia». Per ogni fascia (2–40, 41–80, 81–120, 121–170) vedi in quanti turni hai chiuso la leg rispetto a quelli in cui potevi farlo, e quale fascia ti conviene allenare. Si riempie dalla prossima partita'],
     71:['Backup automatico: i tuoi dati si salvano online da soli. In Impostazioni trovi il codice di recupero: se cambi telefono lo inserisci e riprendi tutto, amici compresi','Il profilo ora è diviso in schede: Statistiche, Obiettivi, Partite e Profilo (nome, nazionalità e freccette)','«Gioca online con un codice» è dentro «Amici e online»','L\'ingranaggio in alto apre direttamente le Impostazioni'],
     70:['Suoni: la campanella ora suona su tutti i doppi e sul Bull, ma non più sul 25. Tripli e doppi suonano in partita, in tutti gli allenamenti e nelle sfide del giorno'],
     69:['19 obiettivi nuovi, da Tripletta e Doppio massimo fino a Rimonta, Inarrestabile, Bacheca piena e Collezionista: li trovi nel profilo','Il palmares riparte da zero: contano solo i tornei giocati da ora in poi'],

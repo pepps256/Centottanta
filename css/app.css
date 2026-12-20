@@ -180,6 +180,7 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 #hint .alt{display:block;font-size:13px;margin-top:3px;opacity:.85}
 .fig small{display:block;font-size:12px;line-height:1.35;margin-top:3px;opacity:.85}
 .figs.last5{grid-template-columns:1fr 1fr}
+.figs.cop{grid-template-columns:1fr 1fr}.fig.weak{border-color:var(--loss)}
 .pl,.pl strong{position:relative}
 .nine{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#b06cff,#6a2bd9);border:2px solid #e2c8ff;color:#fff;font:400 22px/1 var(--slab);box-shadow:0 0 0 3px rgba(150,80,255,.35),0 0 14px rgba(160,90,255,.7);animation:ninep 1.6s ease-in-out infinite}
 @keyframes ninep{50%{box-shadow:0 0 0 5px rgba(150,80,255,.2),0 0 22px rgba(170,100,255,.9)}}
