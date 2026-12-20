@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    64:['In Amici ogni amico ha il tasto «Gioca»: scegli 501 o 301 e la lunghezza e lo inviti a una partita live (ricorda le tue ultime scelte)','Gli inviti degli amici arrivano più in fretta, in pochi secondi se hai l\'app aperta'],
     63:['Sfida del giorno più pulita: tolto il riquadro con il numero di freccette e la durata'],
     62:['Statistiche più ordinate: record degli allenamenti, doppi uno per uno e chiusure a caso ora stanno nella sezione «Allenamento», che si apre con un tocco come gli obiettivi','Tolta la mappa di dove colpisci'],
     61:['Gli avversari di carriera e tornei giocano con le freccette più adatte al loro stile: più pesanti per chi tira con calma, più leggere per chi ha un ritmo veloce, con più presa per chi ha nervi saldi sui doppi. La loro forza non cambia'],

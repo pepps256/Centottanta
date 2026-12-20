@@ -257,7 +257,7 @@ const Cloud=(()=>{
     h+='<h3>I tuoi amici</h3>';
     h+=data.friends.length?`<div class="lst">${data.friends.map(f=>{
         const P=clean(f),a=P.g.darts?(P.g.pts/P.g.darts*3).toFixed(1):'–',n=td.filter(c=>c.from===f.uid).length;
-        return `<button type="button" class="li" data-f="${f.uid}"><span class="gr"><b>${fl(f.fl)}${esc(f.name)}</b><small>media ${a} · ${P.g.games} partite${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></span><em>Profilo</em></button>`}).join('')}</div>`
+        return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><b>${fl(f.fl)}${esc(f.name)}</b><small>media ${a} · ${P.g.games} partite${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Gioca una partita live con ${esc(f.name)}">Gioca</button></div>`}).join('')}</div>`
       :'<p class="note">Ancora nessuno: manda il tuo codice a un amico o scrivi qui sopra il suo.</p>';
     if(data.outReq.length) h+=`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`;
     h+=`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici. Se cambi telefono, con «Trasferisci dati» porti con te anche gli amici.</p>`;
@@ -272,8 +272,8 @@ const Cloud=(()=>{
     $('fpT').innerHTML=flagHTML(f.fl)+esc(f.name);
     let h=`<p class="sub">Codice ${fmtCode(f.code)}${f.upd?' · aggiornato '+new Date(f.upd).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):''}</p>`;
     h+=`<div class="row" style="margin-top:4px"><button class="btn main" type="button" data-sfida>Sfida</button><button class="btn main" type="button" data-live>Partita live</button></div>`;
-    h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map((v,i)=>`<label><input type="radio" name="lmode" value="${v}"${i?'':' checked'}>${v}</label>`).join('')}</div></fieldset>
-      <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map((v,i)=>`<label><input type="radio" name="llegs" value="${v}"${i?'':' checked'}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
+    h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="lmode" value="${v}"${(SET.lv?.m||'501')===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
+      <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${(SET.lv?.l||1)===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
       <p class="note">Gli arriva subito un invito: quando lo accetta giocate in diretta, ognuno sul suo telefono. Non conta nelle statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
@@ -319,16 +319,19 @@ const Cloud=(()=>{
   }
   $('linvGo').addEventListener('click',()=>{if(asking) liveJoin(asking)});
   $('linvNo').addEventListener('click',()=>{if(asking) liveNo(asking)});
-  /* controllo veloce, ogni 15 secondi: inviti e sfide in arrivo, e se l'amico ha detto di no */
+  /* controllo veloce, ogni 5 secondi ad app aperta: inviti e sfide in arrivo, e se l'amico ha detto di no */
+  let qBusy=false;
   async function quick(){
-    if(!on()||document.hidden||busy||!acc.uid) return;
+    if(!on()||document.hidden||busy||qBusy||!acc.uid) return;
+    qBusy=true;
     try{
       data.chIn=(await query('chals','to',acc.uid)).map(chal);keepData();notify();badge();
       if(isOpen('amici')) render();
       if(liveOut){const d=await getDoc('chals/'+liveOut.id).catch(()=>null);if(d&&num(d.rat)===-2){Net.declined(liveOut.name);liveCancel()}}
     }catch(_){}
+    qBusy=false;
   }
-  setInterval(quick,15000);
+  setInterval(quick,5000);
 
   /* classifica della sfida del giorno: anche i risultati degli amici */
   function daily(day,tid){
@@ -353,6 +356,7 @@ const Cloud=(()=>{
     if(x=q('[data-play]')) return play(x.dataset.play);
     if(x=q('[data-lj]')) return liveJoin(x.dataset.lj);
     if(x=q('[data-ln]')) return liveNo(x.dataset.ln);
+    if(x=q('[data-lp]')){profile(x.dataset.lp);const g=$('fpLive');if(g){g.hidden=false;setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'nearest'}),250)}return} // Gioca: profilo con la partita live già aperta
     if(x=q('[data-f]')) return profile(x.dataset.f);
   });
   $('amiciBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fcIn'){e.preventDefault();add(e.target.value)}});
@@ -360,7 +364,11 @@ const Cloud=(()=>{
     const q=s=>e.target.closest(s);let x;
     if(q('[data-sfida]')){const g=$('fpGames');g.hidden=!g.hidden;$('fpLive').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
     if(q('[data-live]')){const g=$('fpLive');g.hidden=!g.hidden;$('fpGames').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
-    if(q('[data-linv]')) return liveInvite(cur,$('fpBody').querySelector('[name=lmode]:checked').value,+$('fpBody').querySelector('[name=llegs]:checked').value);
+    if(q('[data-linv]')){
+      const m=$('fpBody').querySelector('[name=lmode]:checked').value,l=+$('fpBody').querySelector('[name=llegs]:checked').value;
+      SET.lv={m,l};saveSet(); // la prossima volta propone le stesse scelte
+      return liveInvite(cur,m,l);
+    }
     if(x=q('[data-g]')) return challenge(cur,x.dataset.g);
     if(x=q('[data-play]')) return play(x.dataset.play);
     if(x=q('[data-drop]')){

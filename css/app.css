@@ -272,3 +272,4 @@ select.tin{width:100%;appearance:auto}
 .wcex{display:block;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.3);font:12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--ink)}
 details.achd h3{font-size:16px;margin-top:14px}
 #dailyBody .figs>.fig:nth-child(2):last-child{grid-column:1/-1}
+.li.fr{cursor:default}.frb{flex:1;min-width:0;display:block;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.frb b,.frb small{display:block}
