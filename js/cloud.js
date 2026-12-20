@@ -79,7 +79,7 @@ const Cloud=(()=>{
   function snapshot(){
     const P=Prof.get(SET.me),daily={};
     for(const k of Object.keys(P.daily).sort().slice(-14)){const x=P.daily[k];daily[k]={t:x.t,v:x.v??null}}
-    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours?{...P.tours,list:undefined}:null,
+    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours?{...P.tours,list:undefined,lv:new Set((P.tours.list||[]).map(c=>c.l)).size}:null,x:P.x||{},nd:DARTS.filter(d=>Prof.isUnlocked(d.id)).length,drow:Social.streak(P).best,
       hist:P.hist.slice(-10).map(r=>({d:r.d,m:r.m,avg:r.avg,w:r.w,darts:r.darts,pts:r.pts,da:r.da,dh:r.dh,vs:r.vs})),daily};
   }
   let pushT=0;
@@ -105,7 +105,9 @@ const Cloud=(()=>{
     for(const [k,v] of Object.entries(o(s.heat))) if(/^[A-Za-z0-9]{1,6}$/.test(k)) P.heat[k]=num(v);
     for(const a of Ach.LIST) if(a.id in o(s.ach)) P.ach[a.id]=num(s.ach[a.id]);
     if(s.co){P.co={};for(const b of CO_BANDS){const v=o(s.co)[b.id];P.co[b.id]=Array.isArray(v)?[num(v[0]),num(v[1])]:[0,0]}}
-    if(s.tours){const t=o(s.tours);P.tours={played:num(t.played),won:num(t.won),finals:num(t.finals),semis:num(t.semis),best:num(t.best)}}
+    if(s.tours){const t=o(s.tours);P.tours={played:num(t.played),won:num(t.won),finals:num(t.finals),semis:num(t.semis),best:num(t.best),bestRow:num(t.bestRow),lv:num(t.lv)}}
+    P.x={};for(const k of ['m180','b180','bull','one','wash','back','bestStreak','onw']) P.x[k]=num(o(s.x)[k]);
+    P.nd=num(s.nd);P.drow=num(s.drow);
     P.hist=(Array.isArray(s.hist)?s.hist:[]).slice(-10).map(r=>({d:num(r.d),m:r.m==='301'?'301':'501',avg:num(r.avg),w:r.w?1:0,darts:num(r.darts),pts:num(r.pts),da:r.da==null?undefined:num(r.da),dh:r.dh==null?undefined:num(r.dh),vs:str(r.vs)}));
     for(const [k,v] of Object.entries(o(s.daily))) if(/^\d{8}$/.test(k)&&tById(o(v).t)) P.daily[k]={t:v.t,v:v.v==null?null:num(v.v)};
     return P;

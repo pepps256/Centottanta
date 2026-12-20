@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    69:['19 obiettivi nuovi, da Tripletta e Doppio massimo fino a Rimonta, Inarrestabile, Bacheca piena e Collezionista: li trovi nel profilo','Il palmares riparte da zero: contano solo i tornei giocati da ora in poi'],
     68:['Nuovo tasto Tornei con la coppa, accanto a «Sfida»: dentro trovi il palmares con le coppe vinte per livello e l\'elenco dei tornei vinti, e da lì inizi un nuovo torneo','In «Gioca» il torneo non c\'è più: al suo posto trovi l\'Allenamento'],
     67:['Suggerimenti più da professionista quando non puoi chiudere: niente più Bull per preparare, sul punteggio alto si va sul T20 e si punta a lasciare 32, 40, 16 o 24 invece di numeri scomodi','Alternative alle chiusure più pulite: niente stessi tiri in ordine diverso e niente finali su D1, D2 o D3'],
     66:['Nel riepilogo di fine partita, subito sotto il titolo, trovi i 180 di entrambi i giocatori uno accanto all\'altro'],

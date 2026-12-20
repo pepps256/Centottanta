@@ -72,7 +72,7 @@ const Tour=(()=>{
   const flagOf=id=>id===ME?myFlag():okFlag(cust(id)?.fl)||opp(id).fl||'🇮🇹';
   // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
   const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
-  const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0}};
+  const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0,pv:1}};
 
   /* chi gioca in ogni turno: la prima colonna è il sorteggio, le altre i vincitori */
   function field(t,r){
@@ -110,9 +110,10 @@ const Tour=(()=>{
     }
     t.res[m.r]=res;
     const st=stats(),out={round:m.r,won};
-    if(!won){t.out=true;t.done=true;out.text='Eliminato '+(m.r===2?'in finale':m.r===1?'in semifinale':'ai quarti')+'.'}
+    if(!won){t.out=true;t.done=true;st.row=0;out.text='Eliminato '+(m.r===2?'in finale':m.r===1?'in semifinale':'ai quarti')+'.'}
     else if(m.r===2){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
-      (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc})} // palmares
+      (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc}); // palmares
+      st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row)}
     else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+(m.r===0?'in semifinale':'in finale')+': ora tocca a '+nameOf(n.o)+'.'}
     if(won&&m.r===1) st.finals++;
     if(won&&m.r===0) st.semis++;
@@ -149,16 +150,15 @@ const Tour=(()=>{
   /* palmares: una coppa per livello (bar, regionale, mondiale) e l'elenco dei tornei vinti */
   const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.6a3.4 3.4 0 0 0 3.6 3.4M17 5.5h2.8v1.6a3.4 3.4 0 0 1-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.5v3.6" stroke="currentColor" stroke-width="2.2"/><rect x="7.8" y="17.4" width="8.4" height="3" rx="1.2" fill="currentColor"/></svg>';
   function palmares(){
-    const st=stats(),L=st.list||[],old=Math.max(0,(st.won||0)-L.length);
+    const st=stats(),L=st.list||[];
     const cups=LEVELS.map(l=>{const n=L.filter(x=>x.l===l.id).length;
       return `<div class="cup ${l.id}${n?'':' none'}">${CUP}<b>${n}</b><span>${esc(l.n.replace('Torneo ',''))}</span></div>`}).join('');
     const dt=d=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
     const won=L.slice().reverse().map(x=>{const o=opp(x.o),nm=o?nameOf(x.o):x.n;
       return `<div class="li"><span class="gr"><b>${esc(LEVELS.find(l=>l.id===x.l)?.n||'Torneo')}</b><span>Finale contro ${o?flagHTML(flagOf(x.o)):''}${esc(nm)}</span></span><em>${x.s[0]}–${x.s[1]}<small>${dt(x.d)}</small></em></div>`}).join('');
-    const tot=L.length+old;
     return `<h3>Palmares</h3><div class="cups">${cups}</div>`+
-      `<p class="note">${st.played?`Tornei giocati: ${st.played} · finali: ${st.finals||0} · vinti: ${st.won||0}`:'Ancora nessun torneo giocato: il primo trofeo ti aspetta.'}</p>`+
-      (tot?`<details class="achd"><summary>Tornei vinti <em>${tot}</em></summary><div class="lst">${won}</div>${old?`<p class="note">${old===1?'Un torneo vinto':old+' tornei vinti'} prima che ci fosse il palmares: non ne conosco i dettagli.</p>`:''}</details>`:'');
+      `<p class="note">${st.played?`Tornei giocati: ${st.played} · finali: ${st.finals||0} · vinti: ${L.length}`:'Ancora nessun torneo giocato: il primo trofeo ti aspetta.'}</p>`+
+      (L.length?`<details class="achd"><summary>Tornei vinti <em>${L.length}</em></summary><div class="lst">${won}</div></details>`:'');
   }
   function bracket(t){
     return ROUNDS.map((R,r)=>{
@@ -178,7 +178,7 @@ const Tour=(()=>{
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{
     if(!quitArm){$('tourQuit').textContent='Tocca ancora per ritirarti';quitArm=setTimeout(disarm,3000);return}
-    const t=T();if(t){t.out=true;t.done=true;Prof.save()}
+    const t=T();if(t){t.out=true;t.done=true;stats().row=0;Prof.save()}
     if(S&&!S.done&&S.cfg.kind==='tour') App.defaultGame();
     view();
   });

@@ -15,6 +15,10 @@ const Prof=(()=>{
     const f=store.get('friends',null);if(f){for(const x of Object.values(f)) x.daily={};store.set('friends',f)}
     SET.dr=DR;saveSet();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000); // gli amici vedono subito i dati azzerati
   }
+  /* palmares (dicembre 2026): si riparte da zero, contano solo i tornei da quando c'è l'elenco dei vinti */
+  for(const P of Object.values(all)){const t=P.tours;if(t&&!t.pv){
+    const L=t.list||[],run=P.tour&&!P.tour.done?1:0; // un torneo in corso resta tra i giocati
+    P.tours={played:L.length+run,won:L.length,finals:L.length,semis:L.length,best:Math.max(0,...L.map(x=>['bar','reg','mondo'].indexOf(x.l)+1)),list:L,pv:1}}}
   persist();
   if(careerReset) setTimeout(()=>toast('Carriera azzerata: gli avversari ora sono più forti',true),1800);
   function get(name,create=true){
@@ -78,6 +82,13 @@ const Prof=(()=>{
         g.t180+=st.t180;g.t140+=st.t140;g.t100+=st.t100;g.dAtt+=st.dAtt;g.dHit+=st.dHit;
         g.hiCo=Math.max(g.hiCo,st.hiCo);g.fish=(g.fish||0)+(st.fish||0);g.nine=(g.nine||0)+(st.nine||0);
         if(st.bestLeg&&c.mode==='501') g.bestLeg=g.bestLeg?Math.min(g.bestLeg,st.bestLeg):st.bestLeg;
+        // per gli obiettivi (da dicembre 2026): record di partita che le statistiche non tenevano
+        const x=P.x=P.x||{},opp=S.P.filter((_,k)=>k!==i),mine=p.legsTotal||0;
+        x.m180=Math.max(x.m180||0,st.t180);x.b180=(x.b180||0)+(st.b180||0);x.bull=(x.bull||0)+(st.bull||0);x.one=(x.one||0)+(st.one||0);
+        if(won&&mine>=2&&opp.every(q=>!(q.legsTotal||0))) x.wash=(x.wash||0)+1;   // cappotto
+        if(won&&(st.def||0)>=2) x.back=(x.back||0)+1;                              // rimonta da 2 leg sotto
+        x.streak=won?(x.streak||0)+1:0;x.bestStreak=Math.max(x.bestStreak||0,x.streak);
+        if(won&&c.kind==='online') x.onw=(x.onw||0)+1;
         P.hist.push({d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')});
         if(P.hist.length>200) P.hist.shift();
       }

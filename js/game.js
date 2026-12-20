@@ -27,7 +27,7 @@ function land(x,y){
   p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
   const tg=dblTarget(M,p,S);
   const r=M.dart(p,h,d,S);
-  if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++}
+  if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++;p.legDA=(p.legDA||0)+1} // legDA: tiri al doppio in questa leg
   if(r.v!=null) d.v=r.v;
   if(r.ok) d.ok=true;
   if(r.bust) d.bust=true;
@@ -54,6 +54,7 @@ function closeTurn(bust){
   const p=S.P[S.cur],M=modeOf(S),tot=bust?0:S.turn.reduce((a,d)=>a+(d.bust?0:d.v),0);
   p.st.td+=S.turn.length;
   if(M.x01){
+    if(tot===180&&p.st.turns.at(-1)===180) p.st.b180=(p.st.b180||0)+1; // due 180 di fila
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
     if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
@@ -86,8 +87,14 @@ function legWon(){
     // Big Fish: chiusura da 170 (T20 T20 Bull). 9 darter: leg da 501 chiusa in doppio con 9 freccette
     if(S.start===170&&S.cfg.dout!==false){p.st.fish=(p.st.fish||0)+1;wow='Big Fish! '}
     if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter! '}
+    if(S.cfg.dout!==false){
+      if(S.turn.at(-1)?.l==='Bull') p.st.bull=(p.st.bull||0)+1;   // chiusa sul Bull
+      if(p.legDA===1) p.st.one=(p.st.one||0)+1;                   // chiusa con la prima freccetta tirata al doppio
+    }
   }
   p.legs++;p.legsTotal=(p.legsTotal||0)+1;
+  // quante leg sotto si è stati al massimo (per la rimonta)
+  S.P.forEach(q=>{const d=Math.max(...S.P.filter(o=>o!==q).map(o=>o.legsTotal||0))-(q.legsTotal||0);q.st.def=Math.max(q.st.def||0,d)});
   let msg='Leg a '+p.name;
   if(p.legs>=S.cfg.legs){
     p.sets++;
@@ -102,7 +109,7 @@ function legWon(){
 function newLeg(){
   const M=modeOf(S);
   S.leg++;S.legStarter=(S.legStarter+1)%S.P.length;
-  S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0});
+  S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0;q.legDA=0});
   S.cur=S.legStarter;S.turn=[];S.round=1;S.start=S.P[S.cur].score;S.pause=false;
   render();save();
   toast('Leg '+S.leg+' · inizia '+S.P[S.cur].name,true);
