@@ -213,11 +213,37 @@ const Tour=(()=>{
       const m=t.match(/C180M([A-Za-z0-9+/]+=*)/);if(!m) continue;
       try{d=JSON.parse(unb64(m[1]));break}catch(_){}
     }
+    if(!d&&!/C180M/.test(raw)) return importList(raw);
     if(!d||d.v!==1||!Array.isArray(d.p)) return $('wcmMsg').textContent='Questo codice non va: controlla di averlo incollato tutto (inizia con C180M).';
     const list={};
     for(const x of d.p.slice(0,40)){if(!Array.isArray(x)) continue;const id='w_'+String(x[0]);if(W().some(o=>o.id===id)) list[id]={n:x[1],fl:x[2]}}
     const n=setAll(list);custom();
     $('wcmMsg').textContent=n?`Importati ${n} ${n===1?'nome':'nomi'}.`:'Nel codice non c\'erano nomi da importare.';
+  }
+  /* lista scritta a mano, una riga per giocatore: «The Comet = Nome 🇮🇹» oppure «The Comet = Nome (Italia)» */
+  const key=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+  const FL_BY_LEN=[...FLAGS].sort((a,b)=>b[0].length-a[0].length);
+  function importList(raw){
+    const lines=raw.split(/\n/).map(l=>l.trim()).filter(Boolean);
+    if(!lines.length) return $('wcmMsg').textContent='Incolla qui il codice o la lista dei nomi.';
+    const cur={};for(const o of W()) cur[o.id]={n:cust(o.id)?.n||'',fl:cust(o.id)?.fl||''}; // si cambiano solo i giocatori nella lista
+    let n=0;const bad=[];
+    for(const l of lines){
+      const m=l.replace(/^[-•*\s]+|^\d+[.)]\s*/,'').match(/^(.+?)\s*(?:=|→|->|:)\s*(.*)$/);
+      const o=m&&W().find(o=>[key(o.n),key(o.n.replace(/^the\s+/i,''))].includes(key(m[1])));
+      if(!o){bad.push(l.slice(0,30));continue}
+      let name=m[2].trim(),fl='';
+      const f=FL_BY_LEN.find(([e])=>name.endsWith(e));
+      if(f){fl=f[0];name=name.slice(0,-f[0].length).trim()}
+      else{const c=name.match(/[(,]\s*([^(),]+?)\s*\)?$/),k=c&&FLAGS.find(([,cn])=>key(cn)===key(c[1]));if(k){fl=k[0];name=name.slice(0,c.index).trim()}}
+      const f2=!fl&&FL_BY_LEN.find(([e])=>name.startsWith(e));if(f2){fl=f2[0];name=name.slice(f2[0].length).trim()}
+      cur[o.id]={n:name||cur[o.id].n,fl:fl||cur[o.id].fl};n++;
+    }
+    if(n) setAll(cur);
+    custom();
+    $('wcmMsg').textContent=(n?`Cambiati ${n} ${n===1?'giocatore':'giocatori'}.`:'Non ho trovato nessun giocatore da cambiare.')+
+      (bad.length?` Righe non riconosciute: ${bad.map(b=>'«'+b+'»').join(', ')}. Scrivi a sinistra il nome originale, come «The Comet = Nome».`:'');
+    if(!n) $('wcmCode').value=raw;
   }
   $('wcmSave').addEventListener('click',()=>{const n=setAll(readForm());Screens.close('wcm');toast(n?'Nomi del mondiale salvati':'Mondiale con i nomi originali')});
   $('wcmReset').addEventListener('click',()=>{SET.wc={};saveSet();custom();$('wcmMsg').textContent='Tornati i nomi originali.'});
