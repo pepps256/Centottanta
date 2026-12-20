@@ -6,6 +6,7 @@ const TRAIN=[
   {id:'ladder',n:'Scala delle chiusure',d:'Chiudi in doppio da 41 con 6 freccette, poi da 51, 61… fino a 170. Al primo errore finisce.',better:'hi',unit:''},
   {id:'bull',n:'Bull',d:'15 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
   {id:'rc',late:true,n:'Chiusure a caso',d:'10 chiusure a caso da 2 a 170, un turno da 3 freccette per ciascuna, con i suggerimenti. Conta quante ne chiudi.',better:'hi',unit:'su 10'},
+  {id:'wd',late:true,solo:true,n:'I tuoi doppi deboli',d:'30 freccette, 10 su ciascuno dei tre doppi dove sbagli di più (li prende dalle tue statistiche). Alla fine vedi se stai migliorando.',better:'hi',unit:'su 30'},
   {id:'sprint',n:'501 a cronometro',d:'Un 501 da solo con chiusura in doppio: meno freccette usi, meglio è.',better:'lo',unit:'freccette'}
 ];
 /* sfide del giorno "lampo": sempre 12 freccette (4 turni), con un bersaglio del giorno uguale per tutti */
@@ -36,6 +37,14 @@ function randomCheckouts(){
   const c=[...Array(3)].map(()=>pick(2,40)).concat([...Array(4)].map(()=>pick(41,100)),[...Array(3)].map(()=>pick(101,170)));
   for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
   return c;
+}
+/* i tre doppi da allenare: i più sbagliati tra quelli con almeno 5 tiri; se mancano dati, i più usati per chiudere tra quelli poco provati */
+const DBL_ALL=[...Array.from({length:20},(_,i)=>'D'+(i+1)),'Bull'];
+function weakDoubles(D){
+  D=D||{};const a=l=>D[l]?.[0]||0,r=l=>D[l][1]/D[l][0];
+  const out=DBL_ALL.filter(l=>a(l)>=5).sort((x,y)=>r(x)-r(y)||a(y)-a(x)).slice(0,3);
+  for(const n of PREF){if(out.length>=3) break;const l='D'+n;if(!out.includes(l)&&a(l)<5) out.push(l)}
+  return out;
 }
 const tById=id=>ALLT.find(t=>t.id===id);
 const tName=(id,par)=>{const t=tById(id);return t.name&&par?t.name(par):t.n};
@@ -130,6 +139,25 @@ const TRAINING={
     big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,10)+' di 10 · chiuse '+p.hits,
     hint(p,S){return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
     glow:()=>null,result:p=>p.hits
+  },
+  wd:{
+    initLeg(p,S){
+      if(!S.cfg.par?.t){const D=Prof.get(p.name).dbl||{},t=weakDoubles(D);S.cfg.par={t,before:Object.fromEntries(t.map(l=>[l,(D[l]||[0,0]).slice()]))}}
+      p.hits=0;
+    },
+    tgt:(p,S)=>S.cfg.par.t[Math.min(2,Math.floor(p.st.darts/10))],
+    dart(p,h,d,S){
+      const t=this.tgt({st:{darts:p.st.darts-1}},S),ok=h.l===t; // p.st.darts conta già questa freccetta
+      if(ok) p.hits++;
+      if(p.st.darts>=30) return {ok,done:true};
+      if(p.st.darts%10===0) return {ok,msg:'Ora il '+(this.tgt(p,S)==='Bull'?'Bull':'doppio '+this.tgt(p,S).slice(1))};
+      return {ok};
+    },
+    big:(p,S)=>TRAINING.wd.tgt(p,S),small:p=>'freccetta '+Math.min(p.st.darts+1,30)+' di 30 · centrati '+p.hits,
+    hint(p,S){const t=TRAINING.wd.tgt(p,S),n=10-p.st.darts%10;return 'Colpisci il <b>'+(t==='Bull'?'Bull':'doppio '+t.slice(1))+'</b> · ancora '+n+(n===1?' freccetta':' freccette')},
+    glow:(p,S)=>{const t=TRAINING.wd.tgt(p,S);return t==='Bull'?{bull:true}:{n:+t.slice(1),ring:'d'}},
+    dblT:(p,S)=>TRAINING.wd.tgt({st:{darts:p.st.darts-1}},S), // qui la freccetta in volo è già contata
+    result:p=>p.hits
   },
   /* ---- sfide lampo ---- */
   lt:{

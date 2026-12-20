@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    47:['Nuovo allenamento «I tuoi doppi deboli»: 10 freccette su ciascuno dei tre doppi dove sbagli di più, e alla fine vedi se stai migliorando','Lo trovi in Allenamento, oppure dal profilo sotto «Doppi uno per uno»'],
     46:['Nuovo: Gioca online contro un amico, ognuno sul suo telefono. Uno crea la partita e l\'altro entra con il codice (o con il link)','Se la linea cade o chiudi l\'app, la partita riprende da sola dal punto esatto'],
     45:['Nel profilo gli obiettivi stanno in una tendina: tocca «Obiettivi» per aprirla, a fianco vedi quanti ne hai completati','Sistemato l\'aspetto delle schede nella scelta delle freccette'],
     44:['Torneo regionale: 10 nuovi giocatori del circuito, da tutta Italia','Mondiale: 12 campioni internazionali con il loro soprannome, tutti inventati','Prima di ogni partita del torneo vedi da dove viene l\'avversario, la sua media e una breve descrizione'],

@@ -90,9 +90,9 @@ const Social=(()=>{
   /* ---------- schermata sfida un amico + classifica ---------- */
   function openFriend(){
     const P=Prof.get(SET.me);
-    $('friendList').innerHTML=TRAIN.map(t=>`<button type="button" class="li" data-t="${t.id}"><span class="gr"><b>${t.n}</b><span>Il tuo record: ${fmtScore(t,P.train[t.id]??null)}</span></span><em>Gioca</em></button>`).join('');
+    $('friendList').innerHTML=TRAIN.filter(t=>!t.solo).map(t=>`<button type="button" class="li" data-t="${t.id}"><span class="gr"><b>${t.n}</b><span>Il tuo record: ${fmtScore(t,P.train[t.id]??null)}</span></span><em>Gioca</em></button>`).join('');
     const F=Object.values(friends);
-    $('board').innerHTML=F.length?TRAIN.map(t=>{
+    $('board').innerHTML=F.length?TRAIN.filter(t=>!t.solo).map(t=>{
       const rows=[{name:SET.me,v:P.train[t.id],me:true},...F.map(f=>({name:f.name,v:f.res[t.id]}))].filter(r=>r.v!=null).sort((a,b)=>better(t,a.v,b.v)?-1:1);
       return rows.length>1?`<h3 style="font-size:17px">${t.n}</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:'';
     }).join('')||'<p class="note">I tuoi amici sono qui, ma non avete ancora una sfida in comune.</p>'

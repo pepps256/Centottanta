@@ -106,6 +106,7 @@ const Screens=(()=>{
       title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.best!=null?'Il tuo record: '+fmtScore(t,rec.best):'';
       body+=`<div class="figs">${fig(fmtScore(t,rec.res),c.kind==='daily'?'risultato di oggi':'risultato',true)}${fig(p.st.darts,'freccette')}${t.rec===false?'':fig(fmtScore(t,rec.best),'record')}</div>`;
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
+      if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
       if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
       if(c.kind==='daily') body+=Social.dailyNote(rec);
     }else{
@@ -135,6 +136,16 @@ const Screens=(()=>{
     const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
     hc.replaceWith(Object.assign(img,{className:'heat',id:'sumHeat'}));
   }
+  /* doppi deboli: oggi contro com'eri prima */
+  function wdTable(par,D){
+    const pc=(k,a)=>a?Math.round(k/a*100):null;
+    const rows=par.t.map(l=>{
+      const [a,k]=D[l]||[0,0],[ba,bk]=par.before[l]||[0,0],now=pc(k,a),was=pc(bk,ba);
+      const cls=was==null?'':now>was?'win':now<was?'loss':'';
+      return `<div class="li"><span class="gr"><b>${l}</b><span>${was==null?'prima: nessun tiro':'prima: '+was+'% ('+bk+' su '+ba+')'}</span></span><em class="${cls}">${k} su ${a}${now!=null?' · '+now+'%':''}</em></div>`;
+    }).join('');
+    return `<h3>Oggi contro prima</h3><div class="lst">${rows}</div><p class="note">In verde i doppi dove oggi hai fatto meglio della tua media, in rosso dove hai fatto peggio. Questi tiri entrano anche in «Doppi uno per uno» nel profilo.</p>`;
+  }
   /* chiusure a caso: com'è andata, punteggio per punteggio e per fascia */
   function rcTable(res){
     const band=CO_BANDS.map(b=>{const L=res.filter(x=>coBand(x.r)===b.id);return fig(L.filter(x=>x.ok).length+' su '+L.length,b.n)}).join('');
@@ -156,7 +167,7 @@ const Screens=(()=>{
     if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
     if(c.kind==='online') return Net.rematch();
     if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
-    const n=JSON.parse(JSON.stringify(c));if(n.sub==='rc') delete n.par; // chiusure a caso: numeri nuovi a ogni prova
+    const n=JSON.parse(JSON.stringify(c));if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
     newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
@@ -191,7 +202,8 @@ const Screens=(()=>{
     h+='<div class="dgrid">'+L.map(l=>{
       const [a,k]=D[l]||[0,0],c=l===best?' best':l===worst?' worst':!a?' none':'';
       return `<div class="dbc${c}" aria-label="${l}: ${a?k+' su '+a:'nessun tiro'}"><span>${l}</span><b>${a?Math.round(k/a*100)+'%':'–'}</b><small>${a?k+'/'+a:''}</small><i style="width:${a?Math.round(k/a*100):0}%"></i></div>`;
-    }).join('')+'</div><p class="note">Conta ogni freccetta tirata a un doppio per chiudere, nelle partite e negli allenamenti.</p>';
+    }).join('')+'</div><p class="note">Conta ogni freccetta tirata a un doppio per chiudere, nelle partite e negli allenamenti.</p>'+
+      `<button class="btn" type="button" data-wd style="width:100%">Allena i tuoi doppi deboli${best?': '+weakDoubles(D).join(', '):''}</button>`;
     return h;
   }
   function statsHTML(P,pre){
@@ -215,6 +227,7 @@ const Screens=(()=>{
     if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${r.m}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
     return h;
   }
+  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
   /* grafico e mappa vanno disegnati quando la finestra è aperta e ha una larghezza */
   function mountStats(P,pre){
     const hc=$(pre+'Heat');if(hc) hc.replaceWith(Object.assign(mapCanvas(Math.round(hc.clientWidth||300),{heat:P.heat}),{className:'heat',id:pre+'Heat'}));
