@@ -65,8 +65,10 @@ const Tour=(()=>{
   const T=()=>migrate(P().tour||null);
   const lvl=t=>LEVELS.find(l=>l.id===t.lvl)||LEVELS[1];
   const opp=id=>ALL.find(o=>o.id===id);
-  const nameOf=id=>id===ME?SET.me:opp(id).n;
-  const flagOf=id=>id===ME?myFlag():opp(id).fl||'🇮🇹';
+  /* nomi del mondiale scelti dall'utente (Impostazioni → Personalizza il mondiale): solo su questo telefono */
+  const cust=id=>(SET.wc||{})[id];
+  const nameOf=id=>id===ME?SET.me:cust(id)?.n||opp(id).n;
+  const flagOf=id=>id===ME?myFlag():okFlag(cust(id)?.fl)||opp(id).fl||'🇮🇹';
   // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
   const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
   const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0}};
@@ -119,8 +121,8 @@ const Tour=(()=>{
   function play(){
     const t=T(),m=t&&myMatch(t);if(!m) return;
     const R=ROUNDS[m.r],o=opp(m.o);
-    newGame({mode:'501',kind:'tour',tour:{r:m.r},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,o.n],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
-    setTimeout(()=>toast(R.n+' contro '+o.n),1400);
+    newGame({mode:'501',kind:'tour',tour:{r:m.r},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
+    setTimeout(()=>toast(R.n+' contro '+nameOf(m.o)),1400);
   }
   /* ---------- finestra ---------- */
   let quitArm=0;
@@ -135,7 +137,8 @@ const Tour=(()=>{
       const m=myMatch(t),R=ROUNDS[m.r];
       const o=opp(m.o);
       $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
-        `<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`+bracket(t);
+        (cust(m.o)?`<p class="note">${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
+          :`<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
       $('tourPlay').hidden=false;$('tourPlay').textContent='Gioca la '+(m.r===2?'finale':m.r===1?'semifinale':'partita dei quarti');
       $('tourQuit').hidden=false;
     }
@@ -164,5 +167,62 @@ const Tour=(()=>{
     view();
   });
   const status=()=>{const t=T(),m=t&&myMatch(t);return m?'In corso: '+ROUNDS[m.r].sh+' contro '+nameOf(m.o):'Otto giocatori, eliminazione diretta'};
-  return {open,play,onMatch,status,stats,ROUNDS,LEVELS};
+  /* ---------- personalizza il mondiale: nomi e bandiere scelti dall'utente, con esporta e importa ---------- */
+  const W=()=>ROSTER.mondo;
+  const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,24);
+  const flagOpts=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
+  function custom(){
+    $('wcmList').innerHTML=W().map(o=>{const c=cust(o.id)||{};
+      return `<div class="wcr"><small>${flagHTML(o.fl)}${esc(o.n)} · media ${o.avg}</small><div class="wci">`+
+        `<select class="tin" data-wf="${o.id}" aria-label="Bandiera al posto di ${esc(o.n)}">${flagOpts}</select>`+
+        `<input class="tin" data-wn="${o.id}" maxlength="24" autocomplete="off" spellcheck="false" placeholder="${esc(o.n)}" aria-label="Nome al posto di ${esc(o.n)}" value="${esc(c.n||'')}"></div></div>`}).join('');
+    for(const o of W()) $('wcmList').querySelector(`[data-wf="${o.id}"]`).value=okFlag(cust(o.id)?.fl)||o.fl;
+    $('wcmMsg').textContent='';$('wcmCode').value='';
+    Screens.close('settings');Screens.open('wcm');
+  }
+  /* salva solo ciò che è diverso dal personaggio originale */
+  function setAll(list){
+    const wc={};
+    for(const o of W()){const x=list[o.id];if(!x) continue;
+      const n=cleanName(x.n),fl=okFlag(x.fl);const e={};
+      if(n&&n!==o.n) e.n=n;if(fl&&fl!==o.fl) e.fl=fl;
+      if(e.n||e.fl) wc[o.id]=e;}
+    SET.wc=wc;saveSet();return Object.keys(wc).length;
+  }
+  function readForm(){
+    const list={};
+    for(const o of W()) list[o.id]={n:$('wcmList').querySelector(`[data-wn="${o.id}"]`).value,fl:$('wcmList').querySelector(`[data-wf="${o.id}"]`).value};
+    return list;
+  }
+  const b64=t=>btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+  const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)));
+  function exportCode(){
+    setAll(readForm());
+    const p=W().map(o=>{const c=cust(o.id);return c?[o.id.slice(2),c.n||'',c.fl||'']:null}).filter(Boolean);
+    if(!p.length) return $('wcmMsg').textContent='Non hai ancora cambiato nessun nome: non c\'è niente da esportare.';
+    const code='C180M'+b64(JSON.stringify({v:1,p}));
+    $('wcmCode').value=code;
+    const text='I miei nomi per il mondiale di Centottanta: in Impostazioni → Personalizza il mondiale, incolla questo codice e tocca Importa.\n'+code;
+    if(navigator.share) navigator.share({text}).catch(()=>{});
+    else navigator.clipboard?.writeText(code).then(()=>toast('Codice copiato'),()=>{});
+    $('wcmMsg').textContent='Ecco il codice con i tuoi nomi: mandalo a chi vuoi.';
+  }
+  function importCode(){
+    const raw=$('wcmCode').value;let d=null;
+    for(const t of [raw,raw.replace(/\s+/g,'')]){ // il codice può arrivare in mezzo a un messaggio, o spezzato su più righe
+      const m=t.match(/C180M([A-Za-z0-9+/]+=*)/);if(!m) continue;
+      try{d=JSON.parse(unb64(m[1]));break}catch(_){}
+    }
+    if(!d||d.v!==1||!Array.isArray(d.p)) return $('wcmMsg').textContent='Questo codice non va: controlla di averlo incollato tutto (inizia con C180M).';
+    const list={};
+    for(const x of d.p.slice(0,40)){if(!Array.isArray(x)) continue;const id='w_'+String(x[0]);if(W().some(o=>o.id===id)) list[id]={n:x[1],fl:x[2]}}
+    const n=setAll(list);custom();
+    $('wcmMsg').textContent=n?`Importati ${n} ${n===1?'nome':'nomi'}.`:'Nel codice non c\'erano nomi da importare.';
+  }
+  $('wcmSave').addEventListener('click',()=>{const n=setAll(readForm());Screens.close('wcm');toast(n?'Nomi del mondiale salvati':'Mondiale con i nomi originali')});
+  $('wcmReset').addEventListener('click',()=>{SET.wc={};saveSet();custom();$('wcmMsg').textContent='Tornati i nomi originali.'});
+  $('wcmExp').addEventListener('click',exportCode);
+  $('wcmImp').addEventListener('click',importCode);
+
+  return {open,play,onMatch,status,stats,custom,ROUNDS,LEVELS};
 })();

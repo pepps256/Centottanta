@@ -266,9 +266,27 @@
       <label class="chk"><input type="checkbox" id="oVib">Vibrazione</label>
       <label class="chk"><input type="checkbox" id="oWake">Schermo sempre acceso durante la partita</label>
     </fieldset>
+    <button class="btn" type="button" id="wcBtn">Personalizza il mondiale</button>
     <p class="note" id="appVer"></p>
     <button class="btn" type="button" id="newsBtn">Novità di questa versione</button>
     <div class="row"><button class="btn" type="button" id="tutBtn">Rivedi il tutorial</button><button class="btn main" type="button" data-close>Fatto</button></div>
+  </div>
+</div>
+
+<div class="modal" id="wcm" role="dialog" aria-modal="true" aria-labelledby="wcmT">
+  <div class="sheet">
+    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    <h2 id="wcmT">Personalizza il mondiale</h2>
+    <p class="sub">Dai il nome e la bandiera che vuoi ai 20 campioni del mondiale. Forza e stile di gioco restano quelli del personaggio: la media è accanto a ogni nome. Lascia vuoto per tenere il nome originale. I nomi restano solo su questo telefono.</p>
+    <div class="wcl" id="wcmList"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="wcmReset">Ripristina originali</button><button class="btn main" type="button" id="wcmSave">Salva</button></div>
+    <fieldset><legend>Esporta e importa</legend>
+      <p class="note" style="margin-top:0">«Esporta» crea un codice con i tuoi nomi da mandare a un amico. Per usare quello di un altro, incollalo qui sotto e tocca «Importa».</p>
+      <textarea class="tin xcode" id="wcmCode" rows="3" placeholder="Incolla qui il codice (inizia con C180M)" aria-label="Codice dei nomi del mondiale"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" type="button" id="wcmExp">Esporta</button><button class="btn" type="button" id="wcmImp">Importa</button></div>
+      <p class="note" id="wcmMsg" role="status"></p>
+    </fieldset>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
   </div>
 </div>
 

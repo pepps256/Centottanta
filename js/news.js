@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    55:['Nuovo: Personalizza il mondiale. In Impostazioni dai il nome e la bandiera che vuoi ai 20 campioni del mondiale; forza e stile restano quelli del personaggio','Con «Esporta» crei un codice con i tuoi nomi da mandare a un amico, che lo usa con «Importa»'],
     54:['Gioco online più affidabile: ora la partita passa dal nostro servizio online invece che da un collegamento diretto tra i telefoni, così funziona con qualsiasi rete, anche con i dati mobili','Aggiornate l\'app tutti e due prima di giocare: le versioni vecchie non si collegano con quella nuova'],
     53:['Mondiale tutto nuovo: 20 campioni da Inghilterra, Paesi Bassi, Galles, Scozia e Australia, con il loro soprannome (The Comet, The Alien, Big Ben, Glacier…)'],
     52:['Partita live con gli amici: apri il profilo di un amico e tocca «Partita live». A lui arriva subito l\'invito e con un tocco entra in partita, senza codici da mandare'],

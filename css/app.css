@@ -263,3 +263,9 @@ select.tin{width:100%;appearance:auto}
 #fpGames[hidden]{display:none}#fpGames{margin-top:10px}
 #fcIn{letter-spacing:.12em;font-size:20px}#fcIn::placeholder{letter-spacing:.02em;text-transform:none;font-size:16px}
 #linvT .fl{margin-right:8px}#fpLive[hidden]{display:none}#fpLive{margin-top:6px}
+
+/* personalizza il mondiale */
+.wcl{display:grid;gap:10px}
+.wcr small{display:block;color:var(--dim);font-size:12.5px;margin:0 0 4px 2px}
+.wci{display:flex;gap:8px}
+.wci select.tin{width:84px;flex:0 0 84px;padding:0 4px}

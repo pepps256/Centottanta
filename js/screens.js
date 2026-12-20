@@ -314,6 +314,7 @@ const Screens=(()=>{
     saveSet();Sound.init();
   });
   $('tutBtn').addEventListener('click',()=>{close('settings');Tutorial.start()});
+  $('wcBtn').addEventListener('click',()=>Tour.custom());
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
   return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML,mountStats};
