@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    60:['Sfida del giorno azzerata: tolti i risultati dei formati vecchi (come la scala delle chiusure). Serie e record ripartono dalla sfida in corso, che puoi giocare anche se l\'avevi già fatta','Dal menu è sparito «Sfida un amico»: per giocare con gli amici passa da Gioca'],
     59:['In carriera e nei tornei, sotto il nome dell\'avversario c\'è solo la media, come per te: niente più il nome del personaggio originale'],
     58:['Personalizza il mondiale: i nomi ora possono essere lunghi fino a 40 caratteri. In partita, se non stanno su una riga, vanno su due'],
     57:['In partita i nomi lunghi si rimpiccioliscono un po\' per stare interi nella scheda del giocatore, invece di essere tagliati'],

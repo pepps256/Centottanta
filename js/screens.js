@@ -24,7 +24,6 @@ const Screens=(()=>{
   }
   function menu(){
     const tiles=[
-      {id:'friend',b:'Sfida un amico',s:'Un link con il punteggio da battere'},
       {id:'darts',b:'Le tue freccette',s:`${DARTS.filter(d=>Prof.isUnlocked(d.id)).length} di ${DARTS.length} sbloccate`},
       {id:'settings',b:'Impostazioni',s:'Ambientazione, suoni, tutorial'},
       {id:'xfer',b:'Trasferisci dati',s:'Statistiche da un\'app all\'altra'}

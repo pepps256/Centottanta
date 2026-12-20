@@ -8,6 +8,13 @@ const Prof=(()=>{
   const CV=2;let careerReset=false;
   for(const P of Object.values(all)) if((P.cv||1)<CV){if(P.career)careerReset=true;P.career=0;P.cv=CV}
   for(const P of Object.values(all)){const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
+  /* sfida del giorno azzerata una volta (dicembre 2026): via i risultati dei formati vecchi, si riparte dalla sfida del 19/12 */
+  const DR=1;
+  if((SET.dr||0)<DR){
+    for(const P of Object.values(all)){P.daily={};for(const id of ['lt','lb','ld','lc','lp','ladder']) delete P.train[id];if(P.ach) delete P.ach.daily7}
+    const f=store.get('friends',null);if(f){for(const x of Object.values(f)) x.daily={};store.set('friends',f)}
+    SET.dr=DR;saveSet();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000); // gli amici vedono subito i dati azzerati
+  }
   persist();
   if(careerReset) setTimeout(()=>toast('Carriera azzerata: gli avversari ora sono più forti',true),1800);
   function get(name,create=true){
