@@ -147,7 +147,7 @@ function render(){
   $('players').innerHTML=S.P.map((p,i)=>{
     const D=dartOf(i);
     let small=M.small?M.small(p,S):'media '+avg(p);
-    if(p.cpu&&p.ai) small+=' · '+p.ai.n;
+    if(p.cpu&&p.ai&&c.kind==='quick') small+=' · '+p.ai.n; // solo il livello della CPU in partita veloce: in carriera e nei tornei il nome è già sopra
     const legs=c.legs>1?`<span class="legs" aria-label="${p.legs} leg">${Array.from({length:c.legs},(_,k)=>`<u class="${k<p.legs?'w':''}"></u>`).join('')}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
     const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
