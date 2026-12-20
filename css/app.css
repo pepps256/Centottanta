@@ -248,3 +248,6 @@ details.achd .ach{margin-top:8px}
 #netBody .col{display:grid;gap:8px;margin-top:12px}
 .ncode{font:400 64px/1 var(--slab);letter-spacing:.14em;text-align:center;color:var(--cream);padding:14px 0 10px;user-select:all}
 .ncin{text-transform:uppercase;letter-spacing:.3em;font-size:24px;text-align:center;flex:1;min-width:0}
+.fl{flex:none;font-size:1.05em;line-height:1;margin-right:4px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.pl .fl{margin-right:0}
+select.tin{width:100%;appearance:auto}

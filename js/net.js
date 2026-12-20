@@ -63,8 +63,8 @@ const Net=(()=>{
   function startGame(){
     if(!ses||ses.role!=='host'||!ses.opp) return;
     const gid=(ses.gid||0)+1,hi=(gid-1)%2; // a ogni rivincita si alterna chi inizia
-    const names=[],darts=[];names[hi]=SET.me;darts[hi]=Screens.myDart();names[1-hi]=ses.opp.name;darts[1-hi]=ses.opp.dart;
-    const m={t:'start',gid,token:ses.token,mode:ses.mode,legs:ses.legs,names,darts,hi};
+    const names=[],darts=[],flags=[];names[hi]=SET.me;darts[hi]=Screens.myDart();flags[hi]=myFlag();names[1-hi]=ses.opp.name;darts[1-hi]=ses.opp.dart;flags[1-hi]=ses.opp.fl||'';
+    const m={t:'start',gid,token:ses.token,mode:ses.mode,legs:ses.legs,names,darts,flags,hi};
     ses.start=m;send(m);begin(m);
   }
 
@@ -85,7 +85,7 @@ const Net=(()=>{
   function connect(){
     if(!peer||peer.destroyed||!ses) return;
     const c=peer.connect(pid(ses.code),{reliable:true});
-    c.on('open',()=>{bind(c);send({t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),token:ses.token})});
+    c.on('open',()=>{bind(c);send({t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),fl:myFlag(),token:ses.token})});
     c.on('data',m=>onData(c,m));
     c.on('close',()=>{if(conn===c){conn=null;lost()}});
     clearTimeout(joinT);
@@ -106,7 +106,7 @@ const Net=(()=>{
       const back=ses.token&&m.token===ses.token;
       if(ses.opp&&!back&&live()){c.send({t:'full'});setTimeout(()=>{try{c.close()}catch(_){}},500);return}
       bind(c);
-      ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna'};keep();
+      ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna',fl:okFlag(m.fl)};keep();
       if(back&&ses.start) send({t:'resume',start:ses.start,log:ses.log});
       else startGame();
       return;
@@ -148,7 +148,7 @@ const Net=(()=>{
   function begin(m){
     ses.gid=m.gid;ses.start=m;ses.log=[];ses.me=ses.role==='host'?m.hi:1-m.hi;keep();
     Screens.close('net');
-    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me)});
+    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,flags:(m.flags||[]).map(okFlag),cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me)});
     setTimeout(()=>toast('Collegato con '+oppName()+' · inizia '+m.names[0],true),300);
   }
 

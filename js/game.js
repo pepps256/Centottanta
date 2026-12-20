@@ -9,7 +9,7 @@ function newGame(cfg){
     cfg.darts=[cfg.darts[0],pool[Math.floor(Math.random()*pool.length)].id];
   }
   S={cfg,cur:0,turn:[],start:0,pause:false,done:false,winner:null,round:1,leg:1,legStarter:0,log:[],id:Date.now(),
-    P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],net:!!(cfg.net&&cfg.net[i]),ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
+    P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],net:!!(cfg.net&&cfg.net[i]),flag:(cfg.flags||[])[i]??(cfg.cpu[i]||(cfg.net&&cfg.net[i])?'':myFlag()),ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
       st:{darts:0,td:0,pts:0,turns:[],best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0,heat:[],hits:0}}))};
   const M=modeOf(S);
   S.P.forEach(p=>M.initLeg(p,S));
@@ -151,7 +151,7 @@ function render(){
     const legs=c.legs>1?`<span class="legs" aria-label="${p.legs} leg">${Array.from({length:c.legs},(_,k)=>`<u class="${k<p.legs?'w':''}"></u>`).join('')}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
     const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i><span class="nx">${esc(p.name)}</span>${many?sets:`<span class="dn">${D.n}</span>`}</b><strong>${M.big(p,S)}${legs}${nine}</strong><small>${small}</small></button>`;
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}<span class="nx">${esc(p.name)}</span>${many?sets:`<span class="dn">${D.n}</span>`}</b><strong>${M.big(p,S)}${legs}${nine}</strong><small>${small}</small></button>`;
   }).join('');
   const t=S.turn,cells=[0,1,2].map(i=>{
     const d=t[i];

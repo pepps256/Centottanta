@@ -80,10 +80,15 @@ function dartSVG(D){
 /* impostazioni */
 const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
 const saveSet=()=>store.set('set',SET);
+/* nazionalità: solo bandiere di questa lista (anche quelle che arrivano da un avversario online) */
+const FLAGS=[['🇮🇹','Italia'],['🇦🇱','Albania'],['🇦🇷','Argentina'],['🇦🇺','Australia'],['🇦🇹','Austria'],['🇧🇪','Belgio'],['🇧🇷','Brasile'],['🇨🇦','Canada'],['🇨🇳','Cina'],['🇭🇷','Croazia'],['🇩🇰','Danimarca'],['🇪🇪','Estonia'],['🇵🇭','Filippine'],['🇫🇮','Finlandia'],['🇫🇷','Francia'],['🏴󠁧󠁢󠁷󠁬󠁳󠁿','Galles'],['🇩🇪','Germania'],['🇯🇵','Giappone'],['🇬🇷','Grecia'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿','Inghilterra'],['🇮🇪','Irlanda'],['🇱🇻','Lettonia'],['🇱🇹','Lituania'],['🇲🇦','Marocco'],['🇳🇴','Norvegia'],['🇳🇿','Nuova Zelanda'],['🇳🇱','Paesi Bassi'],['🇵🇱','Polonia'],['🇵🇹','Portogallo'],['🇬🇧','Regno Unito'],['🇨🇿','Repubblica Ceca'],['🇷🇴','Romania'],['🇸🇲','San Marino'],['🏴󠁧󠁢󠁳󠁣󠁴󠁿','Scozia'],['🇪🇸','Spagna'],['🇺🇸','Stati Uniti'],['🇿🇦','Sudafrica'],['🇸🇪','Svezia'],['🇨🇭','Svizzera'],['🇺🇦','Ucraina'],['🇭🇺','Ungheria']];
+const okFlag=f=>FLAGS.some(x=>x[0]===f)?f:'';
+const myFlag=()=>okFlag(SET.fl)||'🇮🇹';
+const flagHTML=f=>f?`<span class="fl" aria-hidden="true">${f}</span>`:'';
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=47; // stesso numero della cache in sw.js
+const APP_VER=48; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

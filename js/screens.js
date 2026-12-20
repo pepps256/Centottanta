@@ -261,7 +261,7 @@ const Screens=(()=>{
     $('meAv').textContent=(P.name[0]||'?').toUpperCase();$('meAv').style.background=D.fl[0];$('meAv').style.color=D.id==='dolomiti'?'#24170f':'#fff';
     $('meTitle').textContent=P.name;
     $('meSince').textContent='Giochi dal '+new Date(P.created).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
-    $('meName').value=P.name;$('meMsg').textContent='';
+    $('meName').value=P.name;$('meFlag').value=myFlag();$('meMsg').textContent='';
     $('meDart').innerHTML=`<span style="width:150px;flex:none">${dartSVG(D)}</span><span><b style="font:400 18px var(--slab);color:var(--cream)">${D.n}</b><br><span class="note" style="margin:0">${D.g} g · ${esc(D.d)}</span></span>`;
     $('meStats').innerHTML='<h3>Le tue statistiche</h3>'+statsHTML(P,'me');
     open('me');mountStats(P,'me');
@@ -276,6 +276,12 @@ const Screens=(()=>{
     if(S){S.P.forEach(p=>{if(!p.cpu&&p.name===old)p.name=v});if(S.cfg.names)S.cfg.names=S.cfg.names.map(n=>n===old?v:n);render();save()}
     myProfile();toast('Ora ti chiami '+v);
   }
+  $('meFlag').innerHTML=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
+  $('meFlag').addEventListener('change',e=>{
+    SET.fl=okFlag(e.target.value)||'🇮🇹';saveSet();
+    if(S){S.P.forEach(p=>{if(!p.cpu&&!p.net&&p.name===SET.me)p.flag=SET.fl});render();save()}
+    toast('Nazionalità: '+FLAGS.find(x=>x[0]===SET.fl)[1]);
+  });
   $('meSave').addEventListener('click',rename);
   $('meName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rename()}});
   $('meDartBtn').addEventListener('click',()=>pick(myDart(),SET.me,id=>{
@@ -314,7 +320,7 @@ const Screens=(()=>{
   $('oppList').addEventListener('click',e=>{const b=e.target.closest('.opp');if(b&&!b.disabled) startCareer(+b.dataset.i)});
   function startCareer(i){
     const o=OPP[i];
-    newGame({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],ai:[null,o],diff:SET.diff??1});
+    newGame({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],flags:[null,'🇮🇹'],ai:[null,o],diff:SET.diff??1});
     setTimeout(()=>toast(o.n+': «'+o.bio+'»'),1400);
   }
 

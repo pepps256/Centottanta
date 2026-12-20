@@ -22,18 +22,18 @@ const Tour=(()=>{
       {id:'r_salvo',n:'Zio Salvo da Palermo',from:'Sicilia',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione regionale in carica. Ne ha viste di tutti i colori.'}
     ],
     mondo:[
-      {id:'w_faro',n:'Callum «Faro» McBride',from:'Scozia',sig:6.6,dbl:.9,pref:20,speed:1,dart:'laguna',avg:99,bio:'Alto e immobile come un faro: i doppi li illumina.'},
-      {id:'w_mulino',n:'Jan «Mulino» Visser',from:'Paesi Bassi',sig:6.1,dbl:1,pref:20,speed:.7,dart:'limoncello',avg:100,bio:'Braccio che gira senza sosta: tre freccette in un attimo.'},
-      {id:'w_origami',n:'Kenji «Origami» Tanaka',from:'Giappone',sig:7.6,dbl:.8,pref:20,speed:1.2,dart:'mezzanotte',avg:102,bio:'Precisione maniacale, piega ogni leg a modo suo.'},
-      {id:'w_tango',n:'Matías «Tango» Ferreyra',from:'Argentina',sig:6.6,dbl:1.1,pref:20,speed:.9,dart:'vesuvio',avg:103,bio:'Ritmo, passione e qualche doppio di troppo sbagliato.'},
-      {id:'w_fiordo',n:'Lars «Fiordo» Halvorsen',from:'Norvegia',sig:6.1,dbl:.85,pref:19,speed:1.1,dart:'dolomiti',avg:104,bio:'Freddo come l\'acqua del nord. Ama il triplo 19.'},
-      {id:'w_canguro',n:'Brett «Canguro» Whitlock',from:'Australia',sig:5.4,dbl:1,pref:20,speed:.8,dart:'scirocco',avg:105,bio:'Salta da un triplo all\'altro con naturalezza.'},
-      {id:'w_ambra',f:1,n:'Ewa «Ambra» Zielińska',from:'Polonia',sig:6.2,dbl:.8,pref:20,speed:1,dart:'murano',avg:106,bio:'Calma dorata: non ha mai fretta e non sbaglia quasi mai.'},
-      {id:'w_metronomo',n:'Ruben «Metronomo» Claes',from:'Belgio',sig:5.9,dbl:.9,pref:20,speed:1,dart:'tricolore',avg:108,bio:'Sempre lo stesso gesto, sempre lo stesso ritmo.'},
-      {id:'w_postino',n:'Owen «Postino» Hartley',from:'Inghilterra',sig:5.6,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:109,bio:'Ex postino: consegna il 180 a domicilio.'},
-      {id:'w_orologiaio',n:'Gustav «Orologiaio» Brandt',from:'Germania',sig:6.3,dbl:.8,pref:20,speed:1.3,dart:'mezzanotte',avg:111,bio:'Ogni freccetta al millimetro, come gli ingranaggi che ripara.'},
-      {id:'w_trifoglio',n:'Seán «Trifoglio» Doyle',from:'Irlanda',sig:6.0,dbl:.75,pref:20,speed:1,dart:'dolomiti',avg:112,bio:'Dicono che abbia fortuna. In realtà si allena dieci ore al giorno.'},
-      {id:'w_onda',f:1,n:'Leilani «Onda» Kahale',from:'Hawaii',sig:5.0,dbl:.75,pref:20,speed:.85,dart:'limoncello',avg:114,bio:'La campionessa del mondo in carica: arriva come un\'onda e ti travolge.'}
+      {id:'w_faro',n:'Callum «Faro» McBride',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:6.6,dbl:.9,pref:20,speed:1,dart:'laguna',avg:99,bio:'Alto e immobile come un faro: i doppi li illumina.'},
+      {id:'w_mulino',n:'Jan «Mulino» Visser',from:'Paesi Bassi',fl:'🇳🇱',sig:6.1,dbl:1,pref:20,speed:.7,dart:'limoncello',avg:100,bio:'Braccio che gira senza sosta: tre freccette in un attimo.'},
+      {id:'w_origami',n:'Kenji «Origami» Tanaka',from:'Giappone',fl:'🇯🇵',sig:7.6,dbl:.8,pref:20,speed:1.2,dart:'mezzanotte',avg:102,bio:'Precisione maniacale, piega ogni leg a modo suo.'},
+      {id:'w_tango',n:'Matías «Tango» Ferreyra',from:'Argentina',fl:'🇦🇷',sig:6.6,dbl:1.1,pref:20,speed:.9,dart:'vesuvio',avg:103,bio:'Ritmo, passione e qualche doppio di troppo sbagliato.'},
+      {id:'w_fiordo',n:'Lars «Fiordo» Halvorsen',from:'Norvegia',fl:'🇳🇴',sig:6.1,dbl:.85,pref:19,speed:1.1,dart:'dolomiti',avg:104,bio:'Freddo come l\'acqua del nord. Ama il triplo 19.'},
+      {id:'w_canguro',n:'Brett «Canguro» Whitlock',from:'Australia',fl:'🇦🇺',sig:5.4,dbl:1,pref:20,speed:.8,dart:'scirocco',avg:105,bio:'Salta da un triplo all\'altro con naturalezza.'},
+      {id:'w_ambra',f:1,n:'Ewa «Ambra» Zielińska',from:'Polonia',fl:'🇵🇱',sig:6.2,dbl:.8,pref:20,speed:1,dart:'murano',avg:106,bio:'Calma dorata: non ha mai fretta e non sbaglia quasi mai.'},
+      {id:'w_metronomo',n:'Ruben «Metronomo» Claes',from:'Belgio',fl:'🇧🇪',sig:5.9,dbl:.9,pref:20,speed:1,dart:'tricolore',avg:108,bio:'Sempre lo stesso gesto, sempre lo stesso ritmo.'},
+      {id:'w_postino',n:'Owen «Postino» Hartley',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:5.6,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:109,bio:'Ex postino: consegna il 180 a domicilio.'},
+      {id:'w_orologiaio',n:'Gustav «Orologiaio» Brandt',from:'Germania',fl:'🇩🇪',sig:6.3,dbl:.8,pref:20,speed:1.3,dart:'mezzanotte',avg:111,bio:'Ogni freccetta al millimetro, come gli ingranaggi che ripara.'},
+      {id:'w_trifoglio',n:'Seán «Trifoglio» Doyle',from:'Irlanda',fl:'🇮🇪',sig:6.0,dbl:.75,pref:20,speed:1,dart:'dolomiti',avg:112,bio:'Dicono che abbia fortuna. In realtà si allena dieci ore al giorno.'},
+      {id:'w_onda',f:1,n:'Leilani «Onda» Kahale',from:'Hawaii',fl:'🇺🇸',sig:5.0,dbl:.75,pref:20,speed:.85,dart:'limoncello',avg:114,bio:'La campionessa del mondo in carica: arriva come un\'onda e ti travolge.'}
     ]
   };
   const ALL=[...OPP,...ROSTER.reg,...ROSTER.mondo];
@@ -49,6 +49,7 @@ const Tour=(()=>{
   const lvl=t=>LEVELS.find(l=>l.id===t.lvl)||LEVELS[1];
   const opp=id=>ALL.find(o=>o.id===id);
   const nameOf=id=>id===ME?SET.me:opp(id).n;
+  const flagOf=id=>id===ME?myFlag():opp(id).fl||'🇮🇹';
   // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
   const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
   const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0}};
@@ -101,7 +102,7 @@ const Tour=(()=>{
   function play(){
     const t=T(),m=t&&myMatch(t);if(!m) return;
     const R=ROUNDS[m.r],o=opp(m.o);
-    newGame({mode:'501',kind:'tour',tour:{r:m.r},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,o.n],cpu:[false,true],darts:[Screens.myDart(),o.dart],ai:[null,ai(m.o,t)],diff:SET.diff??1});
+    newGame({mode:'501',kind:'tour',tour:{r:m.r},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,o.n],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
     setTimeout(()=>toast(R.n+' contro '+o.n),1400);
   }
   /* ---------- finestra ---------- */
@@ -116,7 +117,7 @@ const Tour=(()=>{
     }else{
       const m=myMatch(t),R=ROUNDS[m.r];
       const o=opp(m.o);
-      $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro <b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
+      $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
         `<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`+bracket(t);
       $('tourPlay').hidden=false;$('tourPlay').textContent='Gioca la '+(m.r===2?'finale':m.r===1?'semifinale':'partita dei quarti');
       $('tourQuit').hidden=false;
@@ -129,11 +130,11 @@ const Tour=(()=>{
       const pl=r===0?t.draw:t.res[r-1].map(m=>m.w),rows=[];
       for(let i=0;i<pl.length;i+=2){
         const res=t.res[r][i>>1],a=pl[i],b=pl[i+1];
-        const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}">${esc(nameOf(id))}${res?' <em>'+res.s[k]+'</em>':''}</span>`;
+        const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}</span>${res?' <em>'+res.s[k]+'</em>':''}</span>`;
         rows.push(`<div class="tm">${nm(a,0)}${nm(b,1)}</div>`);
       }
       return `<h3>${R.n}</h3><div class="tb">${rows.join('')}</div>`;
-    }).join('')+(t.done&&t.res[2].length?`<p class="note">Vincitore: <b>${esc(nameOf(t.res[2][0].w))}</b></p>`:'');
+    }).join('')+(t.done&&t.res[2].length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[2][0].w))}<b>${esc(nameOf(t.res[2][0].w))}</b></p>`:'');
   }
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
   function open(){view();Screens.open('tour')}
