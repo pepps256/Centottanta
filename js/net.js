@@ -105,7 +105,9 @@ const Net=(()=>{
   async function join(code){
     code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(code.length!==4) return setMsg('Il codice ha 4 caratteri.');
+    if(ses&&ses.role==='guest'&&ses.code===code){view='joining';if(!ses.gid) setMsg(msg||'Mi collego…');start();return} // già dentro questa partita: un secondo «Entra» non deve chiuderla
     if(ses) leave();
+    view='joining';
     setMsg('Mi collego…');
     const s={v:PROTO,role:'guest',code,opp:null,gid:0,me:1,log:[],tx:[],rx:0};ses=s;
     try{
@@ -122,7 +124,7 @@ const Net=(()=>{
       keep();good();setMsg('Collegato: la partita sta per iniziare…');start();
     }catch(e){
       if(ses!==s) return;
-      ses=null;keep();
+      ses=null;keep();view='join';
       setMsg(e.txt||(e.status===404?'Nessuna partita con questo codice: controlla di averlo scritto giusto e che il tuo amico sia ancora nella schermata del codice.'
         :e.status===403?'Questa partita ha già due giocatori.':errTxt(e)));
     }
@@ -172,7 +174,7 @@ const Net=(()=>{
     const done=S.P.reduce((a,p)=>a+p.st.darts,0);if(done>=ses.log.length) return;
     const [p,x,y]=ses.log[done];
     if(p!==S.cur) return;
-    fly={x0:W/2,y0:-40,tx:x,ty:y,t0:performance.now(),d:reduce?0:260};
+    fly={x0:W/2,y0:H+40,tx:x,ty:y,t0:performance.now(),d:reduce?0:240}; // dal basso, come i tuoi tiri e quelli della CPU
   }
   setInterval(pump,120);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses){start();if(again) flush()}});
@@ -213,6 +215,8 @@ const Net=(()=>{
     else if(view==='wait') h=`<p class="sub">Il codice della partita:</p><div class="ncode" aria-label="Codice ${ses?.code.split('').join(' ')}">${ses?.code||'…'}</div>
       <p class="note">Il tuo amico apre Gioca → Amici e online → Crea o entra con un codice e scrive questo codice. Oppure mandagli il link.</p>
       <div class="col"><button class="btn main" type="button" data-n="share">Manda il link</button><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
+    else if(view==='joining') h=`<p class="sub">Partita <b>${esc(ses?.code||sel.code||'')}</b></p>
+      <div class="col"><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
     else if(view==='join') h=`<p class="sub">Scrivi il codice che vedi sul telefono del tuo amico.</p>
       <div class="nr"><input class="tin ncin" id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Codice della partita" value="${esc(sel.code||'')}"><button class="btn main" type="button" data-n="join">Entra</button></div>
       <div class="col"><button class="btn" type="button" data-n="menu">Indietro</button></div>`;
@@ -240,7 +244,7 @@ const Net=(()=>{
     try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(_){toast('Codice: '+ses.code)}
   }
   function open(){
-    if(ses&&!ses.gid&&ses.code) view=ses.role==='host'?'wait':'join';
+    if(ses&&!ses.gid&&ses.code) view=ses.role==='host'?'wait':'joining';
     else if(!live()){view='menu';msg=''}
     ui();Screens.open('net');
   }
