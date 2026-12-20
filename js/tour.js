@@ -44,6 +44,7 @@ const Tour=(()=>{
       {id:'w_plumber',n:'The Plumber',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:1,pref:20,speed:1,dart:'scirocco',avg:96,bio:'Di giorno ripara tubi, la sera ripara ogni leg storta.'}
     ]
   };
+  for(const o of [...ROSTER.reg,...ROSTER.mondo]) fitDart(o); // freccette adatte al loro stile (cpu.js)
   const ALL=[...OPP,...ROSTER.reg,...ROSTER.mondo];
   const own=new Set([...ROSTER.reg,...ROSTER.mondo].map(o=>o.id));
   const ROUNDS=[

@@ -24,6 +24,19 @@ const OPP=[
   {id:'leggenda',f:1,n:'La Leggenda del Bar Sport',sig:6.4,dbl:0.75,pref:20,speed:.9,dart:'dolomiti',legs:5,avg:106,col:'#111',
    bio:'Nessuno l\'ha mai battuta. Per ora.',win:'Torna quando sarai pronto.',lose:'Il bar ha una nuova leggenda.'}
 ];
+/* freccette su misura per lo stile di ognuno: chi tira con calma usa freccette più pesanti, chi ha un ritmo veloce
+   più leggere; chi ha nervi saldi sui doppi vuole più presa. La forza resta quella tarata: sig si corregge
+   per la presa delle freccette nuove, così la media a 3 freccette non cambia */
+function fitDart(o){
+  const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const gt=18+8*cl((o.speed-.65)/.75,0,1),rt=cl(.6+(1-o.dbl)*2,.3,.9);
+  let best=null,bs=1e9;
+  for(const d of DARTS){const sc=((d.g-gt)/8)**2+((d.grip-rt)/.6)**2;if(sc<bs){bs=sc;best=d}}
+  const old=dById(o.dart);
+  if(best&&old&&best!==old){o.sig=+(o.sig*feel(old).sm/feel(best).sm).toFixed(3);o.dart=best.id}
+  return o;
+}
+OPP.forEach(fitDart);
 let cpuT=0,cpuAim=null;
 function stopCpu(){clearTimeout(cpuT);cpuT=0;cpuAim=null;fly=null}
 function cpuPlan(p){
