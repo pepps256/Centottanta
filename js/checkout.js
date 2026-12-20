@@ -136,20 +136,30 @@ const CO=(()=>{
         const r2=r-labelValue(first.path[0]),rest=list(r2,k-1,1)[0];
         if(rest&&rest.join(' ')!==first.path.slice(1).join(' ')) first={path:[first.path[0],...rest],v:labVal(r,k,[first.path[0],...rest])};
       }
-      cache.set(key,first?[first,...good.filter(x=>x.path.join(' ')!==first.path.join(' '))]:[]);
+      // alternative pulite: niente stessi tiri in ordine diverso, niente finali su D1, D2 o D3 (se la prima non ci finisce già)
+      // e fino a 60, dove basta singolo più doppio, niente triplo per preparare, niente freccetta in più e niente Bull per chiudere
+      const sig=p=>p.slice(0,-1).slice().sort().join(' ')+'>'+p[p.length-1];
+      const low=p=>/^D[123]$/.test(p[p.length-1]);
+      const seen=new Set(first?[sig(first.path)]:[]),alts=[];
+      for(const x of good){
+        const g=sig(x.path);if(seen.has(g)) continue;
+        if(low(x.path)&&!low(first.path)) continue;
+        if(r<=60&&(x.path.length>1&&x.path[0][0]==='T'||x.path.length>first.path.length||x.path[x.path.length-1]==='Bull')) continue;
+        seen.add(g);alts.push(x);
+      }
+      cache.set(key,first?[first,...alts]:[]);
     }
     return cache.get(key).slice(0,n).map(x=>x.path);
   }
   /* dove mirare adesso (anche quando non si chiude: prepara il doppio migliore) */
   const aim=(r,k)=>r>MAX||r<2?null:ranked(r,k)[0].t.l;
   /* quando non si chiude: il piano per tutte le freccette rimaste del turno.
-     Tra i tiri che il calcolo giudica buoni quasi quanto il migliore (PLAN_TOL) si sceglie quello che,
-     se va dove miri, lascia la cosa migliore per il turno dopo, come fanno i professionisti:
-     prima un doppio secco, poi una chiusura in due freccette, poi in tre; a parità, il tiro che il calcolo preferisce.
+     Le prime freccette del piano si suppongono andare dove miri; l'ultima si giudica col calcolo completo,
+     errori compresi: quanto è facile chiudere al turno dopo da dove finisce davvero (32, 40, 16, 24, 36… in cima,
+     D1 e i numeri senza chiusura in fondo; un singolo che lascia 40 batte un triplo piccolo che lascerebbe 32). Si prendono solo tiri che il calcolo giudica buoni quasi quanto il migliore
+     (PLAN_TOL), mai un doppio o il Bull per preparare; a parità (QTIE) vince il T20 se si fa solo punteggio, altrimenti il tiro che il calcolo preferisce.
      Il piano è coerente: dopo ogni freccetta il resto è proprio il piano che si consiglierà da lì. */
-  const PLAN_TOL=.9;
-  const tier=l=>fin(l)?0:l<=FIN&&list(l,2,1).length?1:l<=FIN&&list(l,3,1).length?2:3;
-  const better=(a,b)=>{for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return a[i]<b[i];return false};
+  const PLAN_TOL=.9,QTIE=.01; // QTIE: differenze sotto l'1% sono pari
   const pcache=new Map();
   function plan(r,k){
     if(r>MAX||r<2||k<1) return null;
@@ -158,17 +168,19 @@ const CO=(()=>{
     const co=r<=FIN&&list(r,k,1)[0];
     if(co) res={path:co,left:0,fin:true};
     else{
-      const R=ranked(r,k),top=R[0].v;let bs=null;
+      const R=ranked(r,k),top=R[0].v;let bq=-1,bv=-1,bs=false;
       for(const {t,v} of R){
         if(v<top*PLAN_TOL) break;
-        if(t.hv.m===2&&t.l!=='Bull') continue;     // non si prepara tirando a un doppio
+        if(t.hv.m===2) continue;                    // niente doppi (né Bull) per preparare
         const l=r-t.hv.v;if(l<2) continue;          // e non si sballa apposta
         const sub=k>1?plan(l,k-1):null;
-        const c=sub?{path:[t.l,...sub.path],left:sub.left,fin:sub.fin}:{path:[t.l],left:l,fin:false};
-        const tr=c.fin?-1:tier(c.left),sc=[tr,tr>0?c.left:0,-v]; // senza doppio secco: meglio lasciare meno punti
-        if(!bs||better(sc,bs)){bs=sc;res=c}
+        const c=sub?{path:[t.l,...sub.path],left:sub.left,fin:false,q:sub.q}:{path:[t.l],left:l,fin:false,q:v};
+        const qq=c.q;
+        const sc=t.l==='T20'&&!(r-60<=110&&list(r-60,2,1).length); // si fa solo punteggio (il T20 non lascia una chiusura in due): a parità si va sul T20
+        const tie=Math.abs(qq-bq)<=bq*QTIE;
+        if(!res||(!tie&&qq>bq)||(tie&&(sc&&!bs||sc===bs&&v>bv))){bq=Math.max(qq,res&&tie?bq:qq);bv=v;bs=sc;res=c}
       }
-      if(!res){const t=R[0].t;res={path:[t.l],left:r-t.hv.v,fin:false}}
+      if(!res){const t=R.find(x=>x.t.hv.m!==2&&r-x.t.hv.v>=2)?.t||R[0].t;res={path:[t.l],left:r-t.hv.v,fin:false,q:0}}
     }
     pcache.set(key,res);return res;
   }
