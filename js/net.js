@@ -48,6 +48,7 @@ const Net=(()=>{
       const d=await Cloud.room.get(s.code);
       if(ses!==s) return;
       good();
+      const ou=s.role==='host'?d.g:d.h;if(ou&&s.ou!==ou){s.ou=ou;keep()} // l'account dell'altro: serve al testa a testa tra amici
       const other=(s.role==='host'?d.b:d.a)||[];
       while(ses===s&&s.rx<other.length){
         let m=null;try{m=JSON.parse(other[s.rx])}catch(_){}
@@ -117,6 +118,7 @@ const Net=(()=>{
       if(d.v!==PROTO) throw {txt:'Uno dei due ha una versione vecchia dell\'app: aggiornatela tutti e due e riprovate.'};
       if(d.h===uid) throw {txt:'Questo è il codice della tua partita: mandalo al tuo amico.'};
       if(d.g&&d.g!==uid) throw {txt:'Questa partita ha già due giocatori.'};
+      s.ou=d.h;
       s.tx=[{t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),fl:myFlag()}];
       if(d.g) await Cloud.room.put(code,'b',s.tx.map(x=>JSON.stringify(x)));
       else await Cloud.room.join(code,s.tx.map(x=>JSON.stringify(x)));
@@ -159,7 +161,7 @@ const Net=(()=>{
     ses.gid=m.gid;ses.start=m;ses.log=[];ses.me=ses.role==='host'?m.hi:1-m.hi;keep();
     if(inv){inv=null;typeof Cloud!=='undefined'&&Cloud.liveCancel()} // l'invito agli amici ha fatto il suo lavoro
     Screens.close('net');
-    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,flags:(m.flags||[]).map(okFlag),cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me)});
+    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,flags:(m.flags||[]).map(okFlag),cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me),ou:ses.ou||''});
     setTimeout(()=>toast('Collegato con '+oppName()+' · inizia '+m.names[0],true),300);
   }
 

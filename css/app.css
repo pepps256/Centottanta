@@ -280,6 +280,7 @@ details.achd h3{font-size:16px;margin-top:14px}
 .v180>div{flex:1;min-width:0;text-align:center}.v180 b{display:block;font:400 40px/1 var(--slab);color:var(--dim)}.v180 .top b{color:var(--cream)}
 .v180 span{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .v180 em{font:400 15px/1 var(--slab);font-style:normal;color:#24170f;background:var(--cream);padding:6px 8px;border-radius:8px;flex:none}
+.h2h em{background:none;color:var(--dim);font-size:28px;padding:0}.li .gr b.win{color:var(--win)}.li .gr b.loss{color:var(--loss)}
 .cups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
 .cup{display:flex;flex-direction:column;align-items:center;padding:10px 6px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center}
 .cup svg{width:34px;height:34px}.cup.bar svg{color:#c98a4b}.cup.reg svg{color:#c9ced4}.cup.mondo svg{color:#f5c542}

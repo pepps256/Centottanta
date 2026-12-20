@@ -4,7 +4,7 @@ const Screens=(()=>{
   const close=id=>$(id).classList.remove('open');
   document.addEventListener('click',e=>{
     const c=e.target.closest('[data-close]');if(c){c.closest('.modal').classList.remove('open');return}
-    if(e.target.classList.contains('modal')&&!['sum','chal'].includes(e.target.id)) e.target.classList.remove('open');
+    if(e.target.classList.contains('modal')&&e.target.id!=='sum') e.target.classList.remove('open');
   });
   const me=()=>Prof.get(SET.me);
   const myDart=()=>{const d=me().dart;return d&&Prof.isUnlocked(d)?d:'tricolore'};
@@ -93,7 +93,7 @@ const Screens=(()=>{
       body+=`<div class="figs">${fig(fmtScore(t,rec.res),c.kind==='daily'?'risultato di oggi':'risultato',true)}${fig(p.st.darts,'freccette')}${t.rec===false?'':fig(fmtScore(t,rec.best),'record')}</div>`;
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
-      if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal,!!c.cloud);
+      if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
       if(c.cloud) body+=Cloud.onResult(c,rec.res);
       if(c.kind==='daily'){body+=Social.dailyNote(rec);Social.dot()}
     }else{
@@ -336,7 +336,6 @@ const Screens=(()=>{
   $('tutBtn').addEventListener('click',()=>{close('settings');Tutorial.start()});
   $('wcBtn').addEventListener('click',()=>Tour.custom());
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
-  $('xferBtn').addEventListener('click',()=>{close('settings');Transfer.open()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
   return {open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};

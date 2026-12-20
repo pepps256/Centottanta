@@ -12,7 +12,6 @@ const Prof=(()=>{
   const DR=1;
   if((SET.dr||0)<DR){
     for(const P of Object.values(all)){P.daily={};for(const id of ['lt','lb','ld','lc','lp','ladder']) delete P.train[id];if(P.ach) delete P.ach.daily7}
-    const f=store.get('friends',null);if(f){for(const x of Object.values(f)) x.daily={};store.set('friends',f)}
     SET.dr=DR;saveSet();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000); // gli amici vedono subito i dati azzerati
   }
   /* palmares (dicembre 2026): si riparte da zero, contano solo i tornei da quando c'è l'elenco dei vinti */
@@ -101,7 +100,9 @@ const Prof=(()=>{
         if(won&&(st.def||0)>=2) x.back=(x.back||0)+1;                              // rimonta da 2 leg sotto
         x.streak=won?(x.streak||0)+1:0;x.bestStreak=Math.max(x.bestStreak||0,x.streak);
         if(won&&c.kind==='online') x.onw=(x.onw||0)+1;
-        P.hist.push({d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')});
+        const h={d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')};
+        if(c.kind==='online'&&opp[0]){const q=opp[0].st;h.ou=c.ou||'';h.oa=q.td?+(q.pts/q.td*3).toFixed(1):0;h.l=[mine,opp[0].legsTotal||0]} // per il testa a testa con l'amico
+        P.hist.push(h);
         if(P.hist.length>200) P.hist.shift();
       }
       if(won&&c.mode==='301') out.unlocked.push(unlock('limoncello')&&'limoncello');

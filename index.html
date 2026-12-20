@@ -218,37 +218,14 @@
   </div>
 </div>
 
-<div class="modal" id="friend" role="dialog" aria-modal="true" aria-labelledby="friendT">
-  <div class="sheet">
-    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    <h2 id="friendT">Sfida un amico</h2>
-    <p class="sub">Fai la tua prova e manda il link: il tuo amico gioca la stessa sfida.</p>
-    <div class="lst" id="friendList"></div>
-    <h3>Hai ricevuto un codice?</h3>
-    <div class="nr"><input class="tin" id="codeIn" placeholder="Incolla qui il link o il codice" autocomplete="off" aria-label="Codice sfida"><button class="btn main" type="button" id="codeGo">Apri</button></div>
-    <h3>Classifica amici</h3>
-    <div id="board"></div>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
-  </div>
-</div>
-
-<div class="modal" id="chal" role="dialog" aria-modal="true" aria-labelledby="chT">
-  <div class="sheet">
-    <h2 id="chT"></h2>
-    <div id="chBody"></div>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Più tardi</button><button class="btn main" type="button" id="chGo">Accetta la sfida</button></div>
-  </div>
-</div>
-
 <div class="modal top" id="share" role="dialog" aria-modal="true" aria-labelledby="shT">
   <div class="sheet">
     <h2 id="shT">Condividi</h2>
     <img id="shareImg" alt="Immagine del risultato">
     <p class="note" id="shNote">Tieni premuto sull'immagine per salvarla o inviarla.</p>
-    <div id="shLinkBox" style="margin-top:12px"><p class="note" style="margin:0 0 6px">Link della sfida:</p><div class="code" id="shLink"></div></div>
     <div class="row" style="margin-top:14px">
       <button class="btn main" type="button" id="shNative">Invia…</button>
-      <button class="btn" type="button" id="shCopy">Copia testo e link</button>
+      <button class="btn" type="button" id="shCopy">Copia il testo</button>
       <button class="btn" type="button" id="shDl">Salva immagine</button>
       <button class="btn" type="button" data-close>Chiudi</button>
     </div>
@@ -283,7 +260,6 @@
       <details class="achd bkd"><summary>Riprendi i dati da un altro telefono</summary>
         <div class="nr" style="margin-top:8px"><input class="tin" id="bkIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice di recupero" aria-label="Codice di recupero"><button class="btn main" type="button" id="bkGo">Ripristina</button></div>
         <p class="note" id="bkMsg" role="status"></p>
-        <p class="note">Va bene anche un vecchio codice lungo C180-…. <button class="lnk" type="button" id="xferBtn">Copia i dati a mano</button></p>
       </details>
     </fieldset>
     <button class="btn" type="button" id="insBtn" hidden>Installa l'app sulla schermata Home</button>
@@ -307,29 +283,6 @@
       <textarea class="tin xcode" id="wcmCode" rows="4" placeholder="Incolla qui il codice o la lista" aria-label="Codice o lista dei nomi del mondiale"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn" type="button" id="wcmExp">Esporta</button><button class="btn" type="button" id="wcmImp">Importa</button></div>
       <p class="note" id="wcmMsg" role="status"></p>
-    </fieldset>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
-  </div>
-</div>
-
-<div class="modal" id="xfer" role="dialog" aria-modal="true" aria-labelledby="xferT">
-  <div class="sheet">
-    <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    <h2 id="xferT">Trasferisci dati</h2>
-    <p class="sub">Porta profili, statistiche, carriera e freccette sbloccate in un'altra app: per esempio dalla versione su claude.ai all'app installata sul telefono.</p>
-    <p class="note" id="xHere"></p>
-    <fieldset><legend>1 · Dall'app con i tuoi dati</legend>
-      <div class="row" style="margin-top:0"><button class="btn main" type="button" id="xMake">Copia il codice</button></div>
-      <div id="xOutBox" hidden>
-        <textarea class="tin xcode" id="xOut" readonly rows="3" aria-label="Codice dei tuoi dati"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn" type="button" id="xShare" hidden>Condividi il codice</button></div>
-      </div>
-      <p class="note" id="xMsg" role="status"></p>
-    </fieldset>
-    <fieldset><legend>2 · Nell'app dove vuoi i dati</legend>
-      <textarea class="tin xcode" id="xPaste" rows="3" placeholder="Incolla qui il codice (inizia con C180)" aria-label="Incolla il codice"></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn main" type="button" id="xIn">Importa</button></div>
-      <p class="note" id="xInMsg" role="status"></p>
     </fieldset>
     <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
   </div>

@@ -273,6 +273,18 @@ const Cloud=(()=>{
       <div class="row" style="margin-top:8px"><button class="btn" type="button" data-c="net">${busy?'Apri la partita':'Crea o entra con un codice'}</button></div>`;
   }
   let cur=null,dropArm=0,msgTxt='';
+  /* testa a testa: le partite live con questo amico, dallo storico di questo telefono.
+     Dalla v79 si riconosce l'amico dal suo account; prima solo dal nome (« (online)»). */
+  function h2h(f){
+    const H=(Prof.get(SET.me).hist||[]).filter(x=>x.ou?x.ou===f.uid:x.vs===f.name+' (online)').reverse();
+    if(!H.length) return '<h3>Testa a testa</h3><p class="note">Ancora nessuna partita live tra voi.</p>';
+    const w=H.filter(x=>x.w).length,l=H.length-w,mean=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'–';
+    const R=H.slice(0,5),oa=R.filter(x=>x.oa!=null).map(x=>x.oa),dt=x=>new Date(x.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+    return `<h3>Testa a testa</h3>
+      <div class="v180 h2h"><div class="${w>=l?'top':''}"><b>${w}</b><span>Tu</span></div><em>–</em><div class="${l>=w?'top':''}"><b>${l}</b><span>${esc(f.name)}</span></div></div>
+      <div class="figs"><div class="fig"><b>${mean(R.map(x=>x.avg))}</b><span>la tua media${R.length>1?' nelle ultime '+R.length:''}</span></div>${oa.length?`<div class="fig"><b>${mean(oa)}</b><span>la sua media${oa.length>1?' nelle ultime '+oa.length:''}</span></div>`:''}</div>
+      <div class="lst">${R.map(x=>`<div class="li"><span class="gr"><b class="${x.w?'win':'loss'}">${x.w?'Vinta':'Persa'}${x.l&&x.l[0]+x.l[1]>1?' '+x.l[0]+'-'+x.l[1]:''}</b><small>${dt(x)} · ${x.m} · media tu ${x.avg}${x.oa!=null?', '+esc(f.name)+' '+x.oa:''}</small></span></div>`).join('')}</div>`;
+  }
   function profile(uid,refresh){
     const f=friend(uid);if(!f){Screens.close('fprof');return}
     cur=uid;const P=clean(f);
@@ -286,6 +298,7 @@ const Cloud=(()=>{
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
       <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Conta nelle tue statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
+    h+=h2h(f);
     h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
     h+=mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;
         return `<div class="li"${c.to===acc.uid&&c.rat==null?` data-play="${c.id}" role="button" tabindex="0"`:''}><span class="gr"><b>${esc(tName(c.t,c.par))}</b><small>${me?'sfida tua':'sfida sua'} · ${new Date(c.at).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}${o.res?' · '+o.res:''}</small></span><em class="${o.cls}">${o.txt}</em></div>`}).join('')}</div>`

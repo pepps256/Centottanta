@@ -1,17 +1,6 @@
-/* Sfida del giorno, sfide tra amici con link e codice, classifica amici, immagine da condividere.
-   Tutto senza server: i risultati viaggiano dentro il link. */
+/* Sfida del giorno, confronto delle sfide tra amici, immagine da condividere. */
 const Social=(()=>{
-  let friends=store.get('friends',{});
-  const saveF=()=>store.set('friends',friends);
-  function addFriend(name,tid,v,day){
-    const k=name.trim().toLowerCase();if(!k||k===SET.me.toLowerCase()) return;
-    const f=friends[k]=friends[k]||{name:name.trim(),res:{},daily:{}};
-    const t=tById(tid);
-    if(better(t,v,f.res[tid]??null)) f.res[tid]=v;
-    if(day&&(!f.daily[day]||better(t,v,f.daily[day].v))) f.daily[day]={t:tid,v};
-    saveF();
-  }
-
+  try{localStorage.removeItem('fr-friends')}catch(_){} // i vecchi amici dei link di sfida (tolti nella v79)
   /* ---------- sfida del giorno: stessa per tutti, scelta dalla data ---------- */
   function daily(dk=chalKey()){
     const d=new Date(+dk.slice(0,4),+dk.slice(4,6)-1,+dk.slice(6,8)),n=Math.round(d.getTime()/864e5),L=LAMPO.length;
@@ -46,7 +35,7 @@ const Social=(()=>{
   function openDaily(){
     const {day,t,par}=daily(),P=Prof.get(SET.me),mine0=P.daily[day];
     const mt=mine0&&tById(mine0.t)||t,mine=mine0&&mt===t?mine0:null,old=mine0&&mt!==t; // tentativo di oggi fatto col formato di prima
-    const rows=[{name:SET.me,v:mine?mine.v:undefined,me:true},...Object.values(friends).filter(f=>f.daily[day]&&f.daily[day].t===t.id).map(f=>({name:f.name,v:f.daily[day].v})),...Cloud.daily(day,t.id).filter(c=>!Object.values(friends).some(f=>f.name.toLowerCase()===c.name.toLowerCase()))]
+    const rows=[{name:SET.me,v:mine?mine.v:undefined,me:true},...Cloud.daily(day,t.id)]
       .filter(r=>r.v!=null).sort((a,b)=>better(t,a.v,b.v)?-1:1);
     const nr=nextReset(),left=Math.max(0,nr-Date.now()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
     const when=nr.getDate()===new Date().getDate()?'oggi':'domani';
@@ -75,56 +64,12 @@ const Social=(()=>{
     return `<p class="note">Risultato salvato${st.cur>1?': <b>'+st.cur+' giorni di fila</b>':''}. Nuova sfida alle ${RESET_H}:00.</p>`;
   }
 
-  /* ---------- codici di sfida ---------- */
-  const hex=s=>[...new TextEncoder().encode(s.slice(0,14))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  const unhex=h=>{try{return new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))))}catch(_){return ''}};
-  function code(tid,v,day){
-    const ti=ALLT.findIndex(t=>t.id===tid);
-    return `sfida-${day?'g':'s'}${ti}-${v==null?'x':v.toString(36)}-${day?(+day).toString(36):'0'}-${hex(SET.me)}`;
-  }
-  function parse(str){
-    const m=/sfida-([sg])(\d+)-([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]*)/.exec(String(str).toLowerCase());
-    if(!m||!ALLT[+m[2]]) return null;
-    return {daily:m[1]==='g',t:ALLT[+m[2]],v:m[3]==='x'?null:parseInt(m[3],36),day:m[1]==='g'?String(parseInt(m[4],36)):null,name:unhex(m[5])||'Un amico'};
-  }
-  let incoming=null;
-  function receive(str){
-    const c=parse(str);if(!c){toast('Codice non valido');return false}
-    addFriend(c.name,c.t.id,c.v,c.day);
-    if(c.t.desc) c.par=lampoPar(c.t.id,c.day||chalKey()); // sfida lampo: stesso bersaglio di quel giorno
-    incoming=c;
-    $('chT').textContent=c.name+' ti sfida!';
-    $('chBody').innerHTML=`<div class="figs"><div class="fig big"><b>${fmtScore(c.t,c.v)}</b><span>da battere a ${esc(tName(c.t.id,c.par))}</span></div></div>
-      <p class="note">${esc(tDesc(c.t.id,c.par))}${c.daily?' Era la sfida del giorno di '+dayLabel(c.day)+'.':''}</p>`;
-    Screens.closeAll();Screens.open('chal');
-    return true;
-  }
-  $('chGo').addEventListener('click',()=>{
-    const c=incoming;if(!c) return;
-    Screens.startTraining(c.t.id,{kind:'challenge',par:c.par,chal:{from:c.name,v:c.v,t:c.t.id}});
-  });
-  function compare(t,res,ch,cloud){
+  /* ---------- sfida di un amico (dal profilo Amici): il confronto nel riepilogo ---------- */
+  function compare(t,res,ch){
     const win=better(t,res,ch.v)&&res!=null,tie=res===ch.v;
-    addFriend(ch.from,t.id,ch.v);
     return `<div class="figs"><div class="fig"><b>${fmtScore(t,res)}</b><span>tu</span></div><div class="fig"><b>${fmtScore(t,ch.v)}</b><span>${esc(ch.from)}</span></div></div>
-      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> ${cloud?esc(ch.from)+' vede il risultato tra i suoi amici.':'Tocca “Condividi” per rispondere con il tuo punteggio.'}</p>`;
+      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> ${esc(ch.from)} vede il risultato tra i suoi amici.</p>`;
   }
-
-  /* ---------- schermata sfida un amico + classifica ---------- */
-  function openFriend(){
-    const P=Prof.get(SET.me);
-    $('friendList').innerHTML=TRAIN.filter(t=>!t.solo).map(t=>`<button type="button" class="li" data-t="${t.id}"><span class="gr"><b>${t.n}</b><span>Il tuo record: ${fmtScore(t,P.train[t.id]??null)}</span></span><em>Gioca</em></button>`).join('');
-    const F=Object.values(friends);
-    $('board').innerHTML=F.length?TRAIN.filter(t=>!t.solo).map(t=>{
-      const rows=[{name:SET.me,v:P.train[t.id],me:true},...F.map(f=>({name:f.name,v:f.res[t.id]}))].filter(r=>r.v!=null).sort((a,b)=>better(t,a.v,b.v)?-1:1);
-      return rows.length>1?`<h3 style="font-size:17px">${t.n}</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:'';
-    }).join('')||'<p class="note">I tuoi amici sono qui, ma non avete ancora una sfida in comune.</p>'
-      :'<p class="note">Quando apri il link o il codice di un amico, il suo punteggio compare qui accanto al tuo.</p>';
-    $('codeIn').value='';
-    Screens.open('friend');
-  }
-  $('friendList').addEventListener('click',e=>{const b=e.target.closest('.li');if(b) Screens.startTraining(b.dataset.t,{kind:'challenge'})});
-  $('codeGo').addEventListener('click',()=>receive($('codeIn').value));
 
   /* ---------- immagine e testo da condividere ---------- */
   let shareTxt='',shareBlob=null;
@@ -149,16 +94,13 @@ const Social=(()=>{
   }
   function wrap(g,txt,x,y,w,lh){let line='',yy=y;for(const word of String(txt).split(' ')){const t=line?line+' '+word:word;if(g.measureText(t).width>w&&line){g.fillText(line,x,yy);line=word;yy+=lh}else line=t}g.fillText(line,x,yy);return yy}
   function shareResult(G,rec){
-    let link='';
     if(G.cfg.mode==='train'){
       const t=tById(G.cfg.sub);
-      link=APP_URL+'#'+code(t.id,rec.res,G.cfg.kind==='daily'?G.cfg.day:null);
-      shareTxt=`Ho fatto ${fmtScore(t,rec.res)} a ${tName(t.id,G.cfg.par)}${G.cfg.kind==='daily'?' (sfida del giorno)':''} su Centottanta. Riesci a battermi? ${link}`;
+      shareTxt=`Ho fatto ${fmtScore(t,rec.res)} a ${tName(t.id,G.cfg.par)}${G.cfg.kind==='daily'?' (sfida del giorno)':''} su Centottanta. Riesci a battermi? ${APP_URL}`;
     }else{
       const w=G.P[G.winner];
       shareTxt=`${w.name} ${G.P.length>1?'vince':'chiude'} a ${modeLabel(G)} su Centottanta con media ${avg(w)}. ${APP_URL}`;
     }
-    $('shLinkBox').style.display=link?'':'none';$('shLink').textContent=link;
     const c=card(G,rec);
     $('shareImg').src=c.toDataURL('image/png');
     shareBlob=null;c.toBlob(b=>{shareBlob=b;sync()},'image/png');
@@ -179,5 +121,5 @@ const Social=(()=>{
   });
   $('shDl').addEventListener('click',()=>{const a=document.createElement('a');a.href=$('shareImg').src;a.download='freccette.png';a.click()});
 
-  return {daily,dot,streak,openDaily,playDaily,dailyNote,receive,parse,compare,openFriend,shareResult,code};
+  return {daily,dot,streak,openDaily,playDaily,dailyNote,compare,shareResult};
 })();

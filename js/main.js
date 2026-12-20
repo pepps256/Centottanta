@@ -34,7 +34,7 @@ const App=(()=>{
 {
   document.body.dataset.env=SET.env;
   const bwObs=new ResizeObserver(()=>layout());
-  /* un link di sfida aperto da fuori: #sfida-... */
+  /* un link aperto da fuori: amico, partita online o un vecchio link di sfida */
   function readHash(){
     const h=decodeURIComponent(location.hash||'');
     const on=h.match(/online-([A-Za-z0-9]{4})/),am=h.match(/amico-([A-Za-z0-9]{6})/);
@@ -42,7 +42,7 @@ const App=(()=>{
     try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
     if(am) setTimeout(()=>Cloud.openAdd(am[1]),400); // link con il codice amico
     else if(on) setTimeout(()=>Net.openJoin(on[1].toUpperCase()),400); // link per entrare in una partita online
-    else setTimeout(()=>Social.receive(h),300);
+    else setTimeout(()=>toast('I link di sfida non ci sono più: sfida i tuoi amici da Gioca → Amici e online'),300);
   }
   function start(d){
     if(d&&d.P&&d.cfg) S=d;
