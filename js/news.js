@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    51:['Nuovo: Amici. In Gioca → Amici attivi il tuo codice amico e aggiungi i tuoi amici con il loro','Tocca un amico per vedere il suo profilo con tutte le statistiche e mandargli una sfida: la trova appena apre l\'app','Quando hai una sfida o una richiesta da un amico, sul tasto Gioca compare un pallino giallo'],
     50:['Ora puoi abbandonare anche gli allenamenti con il tasto «Abbandona»: la sessione non conta nelle statistiche e torni alla lista degli allenamenti'],
     49:['La sfida del giorno ha il suo pulsante «Sfida» accanto a Gioca, con un pallino rosso quando è ancora da giocare','Nella sfida del giorno vedi la tua serie di giorni di fila e il record di ogni gioco','Statistiche più snelle: tolti il grafico della media, le sfide del giorno e gli avversari battuti in carriera (ora li segui negli obiettivi)'],
     48:['Bandiere vicino ai nomi: in partita, nel tabellone del torneo e online','Nel profilo scegli la tua nazionalità (all\'inizio è l\'Italia)'],

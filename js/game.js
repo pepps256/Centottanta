@@ -188,7 +188,7 @@ $('quitBtn').addEventListener('click',()=>{
   if(!canQuit()) return disarmQuit();
   const b=$('quitBtn'),train=isTrain();
   if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast(train?'Tocca ancora per abbandonare l\'allenamento':'Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
-  disarmQuit();stopCpu();
+  disarmQuit();stopCpu();Cloud.onQuit(S.cfg);
   const net=S.cfg.kind==='online';if(net) Net.leave();
   App.defaultGame();
   if(train){Screens.train();setTimeout(()=>toast('Allenamento abbandonato: non conta nelle statistiche'),300);return}

@@ -1,7 +1,7 @@
 /* Trasferisci dati: profili, statistiche, freccette sbloccate e sfide passano da un'app all'altra
    (per esempio da claude.ai all'app installata) con un codice da copiare e incollare. */
 const Transfer=(()=>{
-  const KEYS=['set','prof','unl','friends'];
+  const KEYS=['set','prof','unl','friends','cloud'];
   const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode(...u8.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
   const unb64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
   const pipe=async(u8,T)=>new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(T)).arrayBuffer());

@@ -28,7 +28,8 @@ body[data-env=torneo] #app{background:radial-gradient(ellipse 55% 42% at 50% 45%
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 16px 6px}
 header h1.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #meBtn{margin-left:auto}
-#playBtn{display:flex;align-items:center;gap:7px;padding:0 16px 0 13px}
+#playBtn{position:relative;display:flex;align-items:center;gap:7px;padding:0 16px 0 13px}
+#playBtn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#f5c542;border:2px solid #1a100a}
 #dailyBtn{position:relative;display:flex;align-items:center;gap:6px;padding:0 13px 0 11px;color:var(--cream)}
 #dailyBtn .dot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #1a100a}
 h1{font-size:24px}
@@ -252,3 +253,12 @@ details.achd .ach{margin-top:8px}
 .pl .fl{margin-right:0}
 select.tin{width:100%;appearance:auto}
 .tiles .tile:last-child:nth-child(odd),#tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.fcbox{display:grid;justify-items:center;gap:2px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:6px}
+.fcbox>span{color:var(--dim);font-size:14px}.fcbox .ncode{font-size:44px;padding:6px 0 10px}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;flex:none;margin-left:6px}
+.lnk{background:none;border:0;padding:0;color:var(--cream);text-decoration:underline;font:inherit;cursor:pointer}
+.li.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.li em.win{color:var(--win)}.li em.loss{color:var(--loss)}
+#fpT .fl{margin-right:8px}
+#fpGames[hidden]{display:none}#fpGames{margin-top:10px}
+#fcIn{letter-spacing:.12em;font-size:20px}#fcIn::placeholder{letter-spacing:.02em;text-transform:none;font-size:16px}

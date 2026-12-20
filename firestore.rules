@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function pairId(x, y) { return x < y ? x + '_' + y : y + '_' + x; }
+    function fdoc(x, y) { return /databases/$(database)/documents/friends/$(pairId(x, y)); }
+    function areFriends(x, y) { return exists(fdoc(x, y)) && get(fdoc(x, y)).data.ok == true; }
+
+    // profilo: lo scrive solo il proprietario, lo leggono lui e i suoi amici
+    match /users/{uid} {
+      allow read: if signed() && (me() == uid || areFriends(me(), uid));
+      allow write: if signed() && me() == uid;
+    }
+    // codice amico -> utente: si legge uno alla volta, non si possono elencare
+    match /codes/{code} {
+      allow get: if signed();
+      allow create: if signed() && request.resource.data.uid == me() && code.matches('^[A-Z0-9]{6}$');
+      allow delete: if signed() && resource.data.uid == me();
+    }
+    // amicizia: a chiede, b accetta
+    match /friends/{pid} {
+      allow read: if signed() && (resource.data.a == me() || resource.data.b == me());
+      allow create: if signed() && request.resource.data.a == me() && request.resource.data.b != me()
+        && pid == pairId(me(), request.resource.data.b) && request.resource.data.ok == false;
+      allow update: if signed() && resource.data.b == me() && request.resource.data.ok == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'bn', 'bf']);
+      allow delete: if signed() && (resource.data.a == me() || resource.data.b == me());
+    }
+    // sfide dirette: solo tra amici; chi la riceve scrive solo la sua risposta
+    match /chals/{id} {
+      allow read: if signed() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signed() && request.resource.data.from == me() && areFriends(me(), request.resource.data.to);
+      allow update: if signed() && resource.data.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rv', 'rat']);
+      allow delete: if signed() && (resource.data.from == me() || resource.data.to == me());
+    }
+  }
+}

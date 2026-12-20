@@ -17,6 +17,7 @@ const Screens=(()=>{
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
       {id:'tour',b:'Torneo',s:Tour.status()},
       {id:'net',b:'Gioca online',s:Net.status()},
+      {id:'amici',b:'Amici',s:Cloud.status(),hot:Cloud.pending()>0},
       {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'}
     ]);
     open('gioca');
@@ -41,7 +42,7 @@ const Screens=(()=>{
     close('menu');close('gioca');
     ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,
       darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
-      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open(),net:()=>Net.open()})[t]();
+      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open(),net:()=>Net.open(),amici:()=>Cloud.open()})[t]();
   };
   $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
 
@@ -106,7 +107,8 @@ const Screens=(()=>{
       body+=`<div class="figs">${fig(fmtScore(t,rec.res),c.kind==='daily'?'risultato di oggi':'risultato',true)}${fig(p.st.darts,'freccette')}${t.rec===false?'':fig(fmtScore(t,rec.best),'record')}</div>`;
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
-      if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
+      if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal,!!c.cloud);
+      if(c.cloud) body+=Cloud.onResult(c,rec.res);
       if(c.kind==='daily'){body+=Social.dailyNote(rec);Social.dot()}
     }else{
       const w=G.P[G.winner];
@@ -129,7 +131,8 @@ const Screens=(()=>{
     body+='<h3>Dove sono finite le tue freccette</h3><canvas class="heat" id="sumHeat" width="10" height="10"></canvas>';
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumBody').innerHTML=body;
-    $('sumAgain').style.display=c.kind==='daily'?'none':'';
+    $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id?'none':''; // le sfide ricevute dagli amici si giocano una volta
+    Cloud.touch();
     $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
     open('sum');
     const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
@@ -166,7 +169,7 @@ const Screens=(()=>{
     if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
     if(c.kind==='online') return Net.rematch();
     if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
-    const n=JSON.parse(JSON.stringify(c));if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
+    const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
     newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
@@ -188,7 +191,7 @@ const Screens=(()=>{
     return `<h3>Ultime 5 partite${n}</h3><div class="figs last5">${fig(d?avg.toFixed(1):'–','media 3 freccette'+(d?cmp(avg,ca,''):''))}${fig(D.length?pct(dh,da):'–',dl)}</div>`;
   }
   /* percentuale sui doppi, uno per uno (partite e allenamenti) */
-  function dblGrid(D){
+  function dblGrid(D,ro){
     D=D||{};const L=[...Array.from({length:20},(_,i)=>'D'+(i+1)),'Bull'];
     const ok=L.filter(l=>(D[l]?.[0]||0)>=5),r=l=>D[l][1]/D[l][0];
     let best=null,worst=null;
@@ -202,7 +205,7 @@ const Screens=(()=>{
       const [a,k]=D[l]||[0,0],c=l===best?' best':l===worst?' worst':!a?' none':'';
       return `<div class="dbc${c}" aria-label="${l}: ${a?k+' su '+a:'nessun tiro'}"><span>${l}</span><b>${a?Math.round(k/a*100)+'%':'–'}</b><small>${a?k+'/'+a:''}</small><i style="width:${a?Math.round(k/a*100):0}%"></i></div>`;
     }).join('')+'</div><p class="note">Conta ogni freccetta tirata a un doppio per chiudere, nelle partite e negli allenamenti.</p>'+
-      `<button class="btn" type="button" data-wd style="width:100%">Allena i tuoi doppi deboli${best?': '+weakDoubles(D).join(', '):''}</button>`;
+      (ro?'':`<button class="btn" type="button" data-wd style="width:100%">Allena i tuoi doppi deboli${best?': '+weakDoubles(D).join(', '):''}</button>`);
     return h;
   }
   function statsHTML(P,pre){
@@ -213,12 +216,12 @@ const Screens=(()=>{
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
     h+=last5(P,g);
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
-    h+=Ach.html(P);
+    h+=Ach.html(P,pre==='fr');
     h+=`<h3>Dove colpisci</h3>`+(heatTot?`<canvas class="heat" id="${pre}Heat" width="10" height="10"></canvas><p class="note">Più è acceso, più spesso colpisci lì. I settori più colpiti: ${esc(top)}.</p>`:'<p class="note">Nessun tiro registrato.</p>');
     h+=`<h3>Allenamenti</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
-    h+=dblGrid(P.dbl);
+    h+=dblGrid(P.dbl,pre==='fr');
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
-    if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${r.m}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
+    if(P.hist.length) h+=`<h3>Ultime partite</h3><div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-10).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${esc(r.m)}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`;
     return h;
   }
   $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
@@ -245,13 +248,13 @@ const Screens=(()=>{
     if(Prof.rename(old,v)==='exists'){msg.textContent='C\'è già un profilo che si chiama '+v+': scegli un altro nome.';return}
     SET.me=v;saveSet();
     if(S){S.P.forEach(p=>{if(!p.cpu&&p.name===old)p.name=v});if(S.cfg.names)S.cfg.names=S.cfg.names.map(n=>n===old?v:n);render();save()}
-    myProfile();toast('Ora ti chiami '+v);
+    myProfile();toast('Ora ti chiami '+v);Cloud.touch();
   }
   $('meFlag').innerHTML=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
   $('meFlag').addEventListener('change',e=>{
     SET.fl=okFlag(e.target.value)||'🇮🇹';saveSet();
     if(S){S.P.forEach(p=>{if(!p.cpu&&!p.net&&p.name===SET.me)p.flag=SET.fl});render();save()}
-    toast('Nazionalità: '+FLAGS.find(x=>x[0]===SET.fl)[1]);
+    toast('Nazionalità: '+FLAGS.find(x=>x[0]===SET.fl)[1]);Cloud.touch();
   });
   $('meSave').addEventListener('click',rename);
   $('meName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rename()}});
@@ -313,6 +316,6 @@ const Screens=(()=>{
   $('tutBtn').addEventListener('click',()=>{close('settings');Tutorial.start()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart};
+  return {open,close,closeAll,menu,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML,mountStats};
 })();
 const closeAll=()=>Screens.closeAll();

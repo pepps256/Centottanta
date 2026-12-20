@@ -40,8 +40,8 @@ const Ach=(()=>{
     if(fresh.length) setTimeout(()=>{Sound.fx.unlock();toast(fresh.length===1?'Obiettivo raggiunto: '+fresh[0].n+'!':fresh.length+' obiettivi raggiunti!',true)},1600);
     return fresh;
   }
-  function html(P){
-    check(P);
+  function html(P,ro){
+    if(!ro) check(P);P.ach=P.ach||{};
     const n=LIST.filter(a=>a.id in P.ach).length;
     let h=`<details class="achd"><summary>Obiettivi <em>${n} / ${LIST.length}</em></summary><div class="ach">`;
     for(const a of LIST){

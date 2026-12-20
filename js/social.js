@@ -46,7 +46,7 @@ const Social=(()=>{
   function openDaily(){
     const {day,t,par}=daily(),P=Prof.get(SET.me),mine0=P.daily[day];
     const mt=mine0&&tById(mine0.t)||t,mine=mine0&&mt===t?mine0:null,old=mine0&&mt!==t; // tentativo di oggi fatto col formato di prima
-    const rows=[{name:SET.me,v:mine?mine.v:undefined,me:true},...Object.values(friends).filter(f=>f.daily[day]&&f.daily[day].t===t.id).map(f=>({name:f.name,v:f.daily[day].v}))]
+    const rows=[{name:SET.me,v:mine?mine.v:undefined,me:true},...Object.values(friends).filter(f=>f.daily[day]&&f.daily[day].t===t.id).map(f=>({name:f.name,v:f.daily[day].v})),...Cloud.daily(day,t.id).filter(c=>!Object.values(friends).some(f=>f.name.toLowerCase()===c.name.toLowerCase()))]
       .filter(r=>r.v!=null).sort((a,b)=>better(t,a.v,b.v)?-1:1);
     const nr=nextReset(),left=Math.max(0,nr-Date.now()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
     const when=nr.getDate()===new Date().getDate()?'oggi':'domani';
@@ -102,11 +102,11 @@ const Social=(()=>{
     const c=incoming;if(!c) return;
     Screens.startTraining(c.t.id,{kind:'challenge',par:c.par,chal:{from:c.name,v:c.v,t:c.t.id}});
   });
-  function compare(t,res,ch){
+  function compare(t,res,ch,cloud){
     const win=better(t,res,ch.v)&&res!=null,tie=res===ch.v;
     addFriend(ch.from,t.id,ch.v);
     return `<div class="figs"><div class="fig"><b>${fmtScore(t,res)}</b><span>tu</span></div><div class="fig"><b>${fmtScore(t,ch.v)}</b><span>${esc(ch.from)}</span></div></div>
-      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> Tocca “Condividi” per rispondere con il tuo punteggio.</p>`;
+      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> ${cloud?esc(ch.from)+' vede il risultato tra i suoi amici.':'Tocca “Condividi” per rispondere con il tuo punteggio.'}</p>`;
   }
 
   /* ---------- schermata sfida un amico + classifica ---------- */
