@@ -129,20 +129,26 @@ const Cloud=(()=>{
           chIn:CI.map(chal),chOut:CO.map(chal),t:Date.now()};
         keepData();lastErr='';
         // vecchie sfide: chi le ha mandate le cancella dopo 30 giorni
-        for(const c of data.chOut) if(c.at<Date.now()-30*864e5) del('chals/'+c.id).catch(()=>{});
+        for(const c of data.chOut) if(c.at<Date.now()-(c.live?15*6e4:30*864e5)&&c.id!==liveOut?.id) del('chals/'+c.id).catch(()=>{});
         notify();
       }catch(e){lastErr=e.status?'Il server non risponde ('+e.status+')':'Nessuna connessione: riprova tra poco';throw e}
       finally{busy=null;badge();if(isOpen('amici')) render();if(isOpen('fprof')&&cur) profile(cur,true)}
     })());
   }
-  const chal=x=>({id:x.id,from:x.from,to:x.to,fn:str(x.fn,14),t:tById(x.t)?x.t:null,par:(()=>{try{return JSON.parse(x.par||'null')}catch(_){return null}})(),v:x.v==null?null:num(x.v),at:num(x.at),rv:x.rv==null?null:num(x.rv),rat:x.rat==null?null:num(x.rat)});
+  const chal=x=>({id:x.id,from:x.from,to:x.to,fn:str(x.fn,14),t:tById(x.t)?x.t:null,par:(()=>{try{return JSON.parse(x.par||'null')}catch(_){return null}})(),v:x.v==null?null:num(x.v),at:num(x.at),rv:x.rv==null?null:num(x.rv),rat:x.rat==null?null:num(x.rat),
+    live:x.k==='live'&&/^[A-Z0-9]{4}$/.test(x.code||'')?{code:x.code,mode:x.mode==='301'?'301':'501',legs:[1,2,3].includes(num(x.legs))?num(x.legs):1}:null});
   const todo=()=>data.chIn.filter(c=>c.t&&c.rat==null);
+  /* inviti a una partita live: valgono 10 minuti */
+  const invites=()=>data.chIn.filter(c=>c.live&&c.rat==null&&c.at>Date.now()-10*6e4);
+  const liveTxt=c=>c.live.mode+' · '+Net.legsName(c.live.legs).toLowerCase();
   function notify(){
     acc.seen=acc.seen||[];
+    const inv=invites().filter(c=>!acc.seen.includes('l'+c.id));
+    if(inv.length){acc.seen.push(...inv.map(c=>'l'+c.id));keep();askLive(inv.at(-1))}
     const fresh=[...data.inReq.map(r=>['r'+r.id,r.name+' vuole essere tuo amico']),...todo().map(c=>['c'+c.id,c.fn+' ti sfida a '+tById(c.t).n])].filter(([k])=>!acc.seen.includes(k));
     if(fresh.length){toast(fresh.length===1?fresh[0][1]:fresh.length+' novità dagli amici',true);acc.seen=[...acc.seen,...fresh.map(x=>x[0])].slice(-200);keep()}
   }
-  const pending=()=>on()?data.inReq.length+todo().length:0;
+  const pending=()=>on()?data.inReq.length+todo().length+invites().length:0;
   function badge(){const d=$('playBtn')?.querySelector('.dot');if(d) d.hidden=!pending()}
   const isOpen=id=>$(id)?.classList.contains('open');
 
@@ -243,6 +249,8 @@ const Cloud=(()=>{
       :`<p class="note">${lastErr?esc(lastErr):'Mi collego…'}</p>`;
     h+=`<div class="nr" style="margin-top:12px"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Codice amico" aria-label="Codice di un amico"><button class="btn main" type="button" data-c="add">Aggiungi</button></div><p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>`;
     if(data.inReq.length) h+=`<h3>Richieste di amicizia</h3><div class="lst">${data.inReq.map(r=>`<div class="li"><span class="gr"><b>${fl(r.fl)}${esc(r.name)}</b><small>vuole essere tuo amico</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button><button class="btn sm" type="button" data-rej="${r.id}" aria-label="Rifiuta">No</button></div>`).join('')}</div>`;
+    const lv=invites();
+    if(lv.length) h+=`<h3>Inviti a giocare</h3><div class="lst">${lv.map(c=>`<div class="li hot"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>partita live · ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button><button class="btn sm" type="button" data-ln="${c.id}" aria-label="Non ora">No</button></div>`).join('')}</div>`;
     const td=todo();
     if(td.length) h+=`<h3>Sfide da giocare</h3><div class="lst">${td.map(c=>`<button type="button" class="li hot" data-play="${c.id}"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>${esc(tName(c.t,c.par))} · da battere: ${fmtScore(tById(c.t),c.v)}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     h+='<h3>I tuoi amici</h3>';
@@ -262,7 +270,11 @@ const Cloud=(()=>{
     const sc=mine.filter(c=>c.rat>0).map(outcome),w=sc.filter(o=>o.res==='vinta').length,l=sc.filter(o=>o.res==='persa').length;
     $('fpT').innerHTML=flagHTML(f.fl)+esc(f.name);
     let h=`<p class="sub">Codice ${fmtCode(f.code)}${f.upd?' · aggiornato '+new Date(f.upd).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):''}</p>`;
-    h+=`<div class="row" style="margin-top:4px"><button class="btn main" type="button" data-sfida>Sfida ${esc(f.name)}</button></div>`;
+    h+=`<div class="row" style="margin-top:4px"><button class="btn main" type="button" data-sfida>Sfida</button><button class="btn main" type="button" data-live>Partita live</button></div>`;
+    h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map((v,i)=>`<label><input type="radio" name="lmode" value="${v}"${i?'':' checked'}>${v}</label>`).join('')}</div></fieldset>
+      <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map((v,i)=>`<label><input type="radio" name="llegs" value="${v}"${i?'':' checked'}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
+      <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
+      <p class="note">Gli arriva subito un invito: quando lo accetta giocate in diretta, ognuno sul suo telefono. Non conta nelle statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
     h+=mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;
@@ -274,6 +286,50 @@ const Cloud=(()=>{
     if(!refresh) Screens.open('fprof');
     Screens.mountStats(P,'fr');
   }
+  /* ---------- partita live con un amico ---------- */
+  let liveOut=null; // il mio invito in attesa: {id,uid,name}
+  async function liveInvite(uid,mode,legs){
+    const f=friend(uid);if(!f) return;
+    const code=await Net.invite(mode,legs,f.name);if(!code) return;
+    const id=acc.uid+'_L'+Date.now().toString(36);
+    try{await create('chals',id,{k:'live',from:acc.uid,to:uid,fn:SET.me,ff:myFlag(),code,mode,legs,at:Date.now()});liveOut={id,uid,name:f.name}}
+    catch(e){toast('Invito non arrivato: manda il link a '+f.name)}
+  }
+  function liveCancel(){if(liveOut){const id=liveOut.id;liveOut=null;del('chals/'+id).catch(()=>{})}}
+  function liveJoin(id){
+    const c=data.chIn.find(x=>x.id===id);if(!c?.live) return;
+    c.rat=Date.now();keepData();queue({k:'ans',id,rv:null,rat:c.rat});
+    Screens.closeAll();badge();
+    if(c.at<Date.now()-10*6e4) return toast('Invito scaduto: chiedi a '+c.fn+' di rifarlo');
+    Net.openJoin(c.live.code);
+  }
+  function liveNo(id){
+    const c=data.chIn.find(x=>x.id===id);if(!c) return;
+    c.rat=-2;keepData();queue({k:'ans',id,rv:null,rat:-2});
+    Screens.close('linv');badge();if(isOpen('amici')) render();
+  }
+  /* l'invito appare subito sopra tutto, tranne durante una partita online già in corso */
+  let asking=null;
+  function askLive(c){
+    if(Net.live()){toast(c.fn+' ti invita a una partita live: lo trovi negli Amici',true);return}
+    asking=c.id;
+    $('linvT').innerHTML=flagHTML(fFlag(friend(c.from)))+esc(c.fn)+' ti invita';
+    $('linvBody').innerHTML=`<p class="sub">Partita live · ${liveTxt(c)}</p><p class="note">Giocate in diretta, ognuno sul suo telefono. L'invito vale 10 minuti.</p>`;
+    Screens.open('linv');Sound.fx?.unlock?.();
+  }
+  $('linvGo').addEventListener('click',()=>{if(asking) liveJoin(asking)});
+  $('linvNo').addEventListener('click',()=>{if(asking) liveNo(asking)});
+  /* controllo veloce, ogni 15 secondi: inviti e sfide in arrivo, e se l'amico ha detto di no */
+  async function quick(){
+    if(!on()||document.hidden||busy||!acc.uid) return;
+    try{
+      data.chIn=(await query('chals','to',acc.uid)).map(chal);keepData();notify();badge();
+      if(isOpen('amici')) render();
+      if(liveOut){const d=await getDoc('chals/'+liveOut.id).catch(()=>null);if(d&&num(d.rat)===-2){Net.declined(liveOut.name);liveCancel()}}
+    }catch(_){}
+  }
+  setInterval(quick,15000);
+
   /* classifica della sfida del giorno: anche i risultati degli amici */
   function daily(day,tid){
     if(!on()) return [];
@@ -295,12 +351,16 @@ const Cloud=(()=>{
     if(x=q('[data-acc]')) return accept(x.dataset.acc);
     if(x=q('[data-rej]')) return drop(x.dataset.rej);
     if(x=q('[data-play]')) return play(x.dataset.play);
+    if(x=q('[data-lj]')) return liveJoin(x.dataset.lj);
+    if(x=q('[data-ln]')) return liveNo(x.dataset.ln);
     if(x=q('[data-f]')) return profile(x.dataset.f);
   });
   $('amiciBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fcIn'){e.preventDefault();add(e.target.value)}});
   $('fpBody').addEventListener('click',e=>{
     const q=s=>e.target.closest(s);let x;
-    if(q('[data-sfida]')){const g=$('fpGames');g.hidden=!g.hidden;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(q('[data-sfida]')){const g=$('fpGames');g.hidden=!g.hidden;$('fpLive').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(q('[data-live]')){const g=$('fpLive');g.hidden=!g.hidden;$('fpGames').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+    if(q('[data-linv]')) return liveInvite(cur,$('fpBody').querySelector('[name=lmode]:checked').value,+$('fpBody').querySelector('[name=llegs]:checked').value);
     if(x=q('[data-g]')) return challenge(cur,x.dataset.g);
     if(x=q('[data-play]')) return play(x.dataset.play);
     if(x=q('[data-drop]')){
@@ -320,5 +380,5 @@ const Cloud=(()=>{
   function resume(){if(on()){badge();setTimeout(()=>sync().catch(()=>{}),1500)}}
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});
-  return {open,openAdd,sync,touch,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
+  return {open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
 })();
