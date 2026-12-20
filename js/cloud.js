@@ -35,6 +35,7 @@ const Cloud=(()=>{
     return j;
   }
   async function token(force){
+    if(!acc){acc={on:false,out:[],seen:[]};keep()} // anche il gioco online usa l'accesso anonimo, senza attivare gli amici
     if(!force&&acc.idt&&acc.exp>Date.now()+60000) return acc.idt;
     if(acc.rt){
       const j=await post(`${TK}/token?key=${KEY}`,'grant_type=refresh_token&refresh_token='+encodeURIComponent(acc.rt),true);
@@ -55,7 +56,7 @@ const Cloud=(()=>{
   }
   const getDoc=p=>api('GET','/'+p).then(docOf);
   const create=(col,id,o)=>api('POST',`/${col}?documentId=${encodeURIComponent(id)}`,{fields:encF(o)});
-  const patch=(p,o,mask)=>api('PATCH','/'+p+(mask?'?'+mask.map(k=>'updateMask.fieldPaths='+k).join('&'):''),{fields:encF(o)});
+  const patch=(p,o,mask,must)=>api('PATCH','/'+p+(mask?'?'+mask.map(k=>'updateMask.fieldPaths='+k).join('&')+(must?'&currentDocument.exists=true':''):''),{fields:encF(o)});
   const del=p=>api('DELETE','/'+p);
   async function query(col,field,val){
     const r=await api('POST',':runQuery',{structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:enc(val)}}}});
@@ -339,7 +340,7 @@ const Cloud=(()=>{
   /* ---------- eventi ---------- */
   $('amiciBody').addEventListener('click',e=>{
     const q=s=>e.target.closest(s);
-    if(q('[data-c=on]')){acc={on:true,out:[],seen:[]};keep();render();sync().then(()=>{toast('Amici attivati');if(pendingCode){const c=pendingCode;pendingCode='';$('fcIn').value=fmtCode(c);add(c)}}).catch(()=>render());return}
+    if(q('[data-c=on]')){acc={...(acc||{}),on:true,out:acc?.out||[],seen:acc?.seen||[]};keep();render();sync().then(()=>{toast('Amici attivati');if(pendingCode){const c=pendingCode;pendingCode='';$('fcIn').value=fmtCode(c);add(c)}}).catch(()=>render());return}
     if(q('[data-c=add]')) return add($('fcIn').value);
     if(q('[data-c=share]')){
       const link=APP_URL+'#amico-'+acc.code,txt=`Aggiungimi su Centottanta: il mio codice amico è ${fmtCode(acc.code)}. ${link}`;
@@ -380,5 +381,14 @@ const Cloud=(()=>{
   function resume(){if(on()){badge();setTimeout(()=>sync().catch(()=>{}),1500)}}
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});
-  return {open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
+  /* tavolo per il gioco online: una stanza per partita, ognuno scrive solo i suoi messaggi (a = chi crea, b = chi entra) */
+  const room={
+    uid:async()=>{await token();return acc.uid},
+    create:async code=>{await token();return create('rooms',code,{h:acc.uid,g:null,a:[],b:[],v:2,at:Date.now()})},
+    get:code=>getDoc('rooms/'+code),
+    join:async(code,b)=>{await token();return patch('rooms/'+code,{g:acc.uid,b},['g','b'],true)},
+    put:(code,f,arr)=>patch('rooms/'+code,{[f]:arr},[f],true),
+    del:code=>del('rooms/'+code)
+  };
+  return {room,open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
 })();

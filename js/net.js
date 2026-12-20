@@ -1,149 +1,156 @@
-/* Gioco online: due telefoni collegati direttamente con un codice partita (WebRTC, tramite la libreria PeerJS).
-   Ogni telefono calcola i propri tiri e manda all'altro solo dove è finita la freccetta (pochi byte):
+/* Gioco online: due telefoni collegati tramite un "tavolo" su Firebase, aperto con un codice partita.
+   Ogni telefono calcola i propri tiri e scrive sul tavolo solo dove è finita la freccetta (pochi byte):
    la partita è identica sui due telefoni perché ogni tiro viene applicato nello stesso ordine.
-   Tutti i tiri della partita stanno in un registro numerato: dopo una caduta di linea i due telefoni
-   si scambiano il registro e recuperano i tiri mancanti, così si riprende dal punto esatto. */
+   Il tavolo tiene tutti i messaggi della partita, numerati: se cade la linea o si chiude l'app,
+   alla riapertura si rilegge da dove ci si era fermati e si riprende dal punto esatto.
+   Niente collegamento diretto tra i telefoni: funziona con qualsiasi rete, anche dati mobili. */
 const Net=(()=>{
-  const PROTO=1,PRE='centottanta-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const PROTO=2,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const LEGS=[{v:1,n:'Leg secca'},{v:2,n:'Al meglio di 3'},{v:3,n:'Al meglio di 5'}];
-  let peer=null,conn=null,libP=null,view='menu',msg='',lastRx=0,retryT=0,joinT=0,inv=null; // inv: nome dell'amico invitato dagli Amici
-  let ses=store.get('net',null); // {role,code,token,opp:{name,dart},gid,me,log:[[giocatore,x,y]…],start}
+  let view='menu',msg='',inv=null; // inv: nome dell'amico invitato dagli Amici
+  let pollT=0,polling=false,lastOk=0,lostShown=false,writing=false,again=false;
+  let ses=store.get('net',null); // {v,role,code,opp:{name,dart,fl},gid,me,log:[[giocatore,x,y]…],start,mode,legs,tx:[messaggi miei],rx:messaggi suoi già letti}
+  if(ses&&ses.v!==PROTO) ses=null; // partita della versione precedente
+  if(ses) lastOk=Date.now(); // all'avvio non si dà la linea per persa prima di aver provato
   const keep=()=>store.set('net',ses);
   const sel={mode:'501',legs:1};
-  /* per le prove: ?peer=local usa un server di aggancio sul computer invece di quello pubblico */
-  const opts=()=>/[?&]peer=local/.test(location.search)?{host:location.hostname,port:9000,path:'/c180',secure:false,debug:0}:{debug:0};
-  const pid=code=>PRE+code.toLowerCase();
-  const rnd=n=>Array.from({length:n},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
+  const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
   const oppName=()=>ses?.opp?.name||'il tuo amico';
   const online=()=>!!(S&&S.cfg.kind==='online'&&ses&&S.cfg.gid===ses.gid);
   const live=()=>online()&&!S.done;
+  const linkOk=()=>Date.now()-lastOk<12000;
+  const mine=()=>ses.role==='host'?'a':'b';
 
-  function lib(){
-    if(window.Peer) return Promise.resolve();
-    return libP||(libP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='js/lib/peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;ko(new Error('lib'))};document.head.appendChild(s)}));
-  }
-  function send(m){if(conn&&conn.open){try{conn.send(m)}catch(_){}}}
   function setMsg(t){msg=t;if($('net').classList.contains('open')) ui()}
-  function kill(){
-    clearTimeout(retryT);clearTimeout(joinT);
-    try{conn&&conn.close()}catch(_){}conn=null;
-    try{peer&&peer.destroy()}catch(_){}peer=null;
+  const errTxt=e=>e&&e.status===403?'Il gioco online non è disponibile in questo momento. Riprova più tardi.'
+    :'Non riesco a raggiungere il servizio online. Controlla la connessione e riprova.';
+
+  /* ---------- il tavolo: si scrivono i propri messaggi e si leggono quelli dell'altro ---------- */
+  function send(m){if(!ses) return;ses.tx.push(m);keep();flush()}
+  async function flush(){
+    if(writing){again=true;return}
+    const s=ses;if(!s) return;
+    writing=true;again=false;
+    try{await Cloud.room.put(s.code,mine(),s.tx.map(x=>JSON.stringify(x)));good()}
+    catch(e){if(ses===s){if(e.status===404){writing=false;return gone()}again=true;bad();await new Promise(r=>setTimeout(r,2000))}}
+    writing=false;
+    if(again&&ses===s) flush();
   }
-  const ERR={
-    'peer-unavailable':'Nessuna partita con questo codice: controlla di averlo scritto giusto e che il tuo amico sia ancora nella schermata del codice.',
-    'browser-incompatible':'Questo browser non permette il gioco online.',
-    'network':'Non riesco a raggiungere il servizio di collegamento. Controlla la connessione e riprova.',
-    'server-error':'Il servizio di collegamento non risponde. Riprova tra poco.',
-    'socket-error':'Il servizio di collegamento non risponde. Riprova tra poco.',
-    'socket-closed':'Il servizio di collegamento non risponde. Riprova tra poco.'
-  };
-  function newPeer(id){
-    peer=id?new Peer(id,opts()):new Peer(opts());
-    peer.on('disconnected',()=>{const p=peer;setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected) try{p.reconnect()}catch(_){}},2000)});
-    return peer;
+  function start(){if(ses&&!polling){polling=true;poll()}}
+  function stop(){clearTimeout(pollT);polling=false}
+  /* più spesso quando si aspetta un tiro dell'altro, meno quando tocca a te; ferma ad app nascosta */
+  const delay=()=>!ses.gid?1500:live()?(S.P[S.cur].net?800:2500):3000;
+  async function poll(){
+    clearTimeout(pollT);
+    const s=ses;
+    if(!s||document.hidden){polling=false;return}
+    try{
+      const d=await Cloud.room.get(s.code);
+      if(ses!==s) return;
+      good();
+      const other=(s.role==='host'?d.b:d.a)||[];
+      while(ses===s&&s.rx<other.length){
+        let m=null;try{m=JSON.parse(other[s.rx])}catch(_){}
+        s.rx++;keep();onData(m);
+      }
+    }catch(e){
+      if(ses!==s) return;
+      if(e.status===404) return gone();
+      bad();
+    }
+    if(ses===s&&polling) pollT=setTimeout(poll,delay());
+    else if(ses!==s) polling=false;
+  }
+  function good(){
+    const was=linkOk();lastOk=Date.now();
+    if(lostShown){lostShown=false;if(online()){render();toast('Di nuovo collegati')}}
+    else if(!was&&online()) render();
+  }
+  function bad(){
+    if(!lostShown&&live()&&!linkOk()){lostShown=true;render();toast('Connessione persa: riconnessione…')}
+  }
+  /* il tavolo non c'è più: l'altro ha lasciato la partita */
+  function gone(){
+    const name=oppName(),was=live(),had=!!(ses&&(ses.opp||ses.gid||ses.role==='guest'));
+    stop();ses=null;keep();
+    if(inv){inv=null;typeof Cloud!=='undefined'&&Cloud.liveCancel()}
+    if(had) toast(name+' ha lasciato la partita',true);
+    if(was) setTimeout(()=>App.defaultGame(),1500);
+    if($('net').classList.contains('open')){view='menu';setMsg(had?'':'La partita non c\'è più: creane una nuova.')}
   }
 
   /* ---------- chi crea la partita ---------- */
-  async function host(resume){
-    try{await lib()}catch(_){return setMsg('Non riesco a caricare il gioco online. Controlla la connessione e riprova.')}
-    kill();
-    if(!resume){ses={role:'host',code:rnd(4),token:rnd(10),opp:null,gid:0,me:0,log:[],mode:sel.mode,legs:sel.legs};keep()}
-    const p=newPeer(pid(ses.code));
-    p.on('open',()=>{if(!resume){view='wait';setMsg('In attesa del tuo amico…')}});
-    p.on('connection',c=>{c.on('data',m=>onData(c,m));c.on('close',()=>{if(conn===c){conn=null;lost()}})});
-    p.on('error',e=>{
-      if(e.type==='unavailable-id'){
-        if(resume||ses.gid){retryT=setTimeout(()=>host(true),4000);return} // dopo un ricaricamento il vecchio collegamento si libera da solo
-        ses.code=rnd(4);keep();return host(true);
-      }
-      if(live()){retryT=setTimeout(()=>host(true),4000);return}
-      setMsg(ERR[e.type]||'Qualcosa non va con il collegamento. Riprova.');
-    });
+  async function host(){
+    stop();
+    const s={v:PROTO,role:'host',code:'',opp:null,gid:0,me:0,log:[],mode:sel.mode,legs:sel.legs,tx:[],rx:0};ses=s;
+    let err=null;
+    for(let i=0;i<6&&!s.code;i++){
+      const c=rnd(4);
+      try{await Cloud.room.create(c);s.code=c}
+      catch(e){err=e;if(e.status!==409&&e.status!==403) break} // codice già usato: se ne prova un altro
+    }
+    if(ses!==s) return;
+    if(!s.code){ses=null;keep();view=inv?'menu':'create';return setMsg(errTxt(err))}
+    keep();view='wait';setMsg('In attesa del tuo amico…');start();
   }
   function startGame(){
     if(!ses||ses.role!=='host'||!ses.opp) return;
     const gid=(ses.gid||0)+1,hi=(gid-1)%2; // a ogni rivincita si alterna chi inizia
     const names=[],darts=[],flags=[];names[hi]=SET.me;darts[hi]=Screens.myDart();flags[hi]=myFlag();names[1-hi]=ses.opp.name;darts[1-hi]=ses.opp.dart;flags[1-hi]=ses.opp.fl||'';
-    const m={t:'start',gid,token:ses.token,mode:ses.mode,legs:ses.legs,names,darts,flags,hi};
+    const m={t:'start',gid,mode:ses.mode,legs:ses.legs,names,darts,flags,hi};
     ses.start=m;send(m);begin(m);
   }
 
   /* ---------- chi entra con il codice ---------- */
-  async function join(code,resume){
+  async function join(code){
     code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
     if(code.length!==4) return setMsg('Il codice ha 4 caratteri.');
-    try{await lib()}catch(_){return setMsg('Non riesco a caricare il gioco online. Controlla la connessione e riprova.')}
-    kill();
-    if(!resume){ses={role:'guest',code,token:null,opp:null,gid:0,me:1,log:[]};keep();setMsg('Mi collego…')}
-    const p=newPeer();
-    p.on('open',()=>connect());
-    p.on('error',e=>{
-      if(live()||(resume&&ses)){retryT=setTimeout(()=>join(ses.code,true),4000);return}
-      clearTimeout(joinT);setMsg(ERR[e.type]||'Qualcosa non va con il collegamento. Riprova.');
-    });
-  }
-  function connect(){
-    if(!peer||peer.destroyed||!ses) return;
-    const c=peer.connect(pid(ses.code),{reliable:true});
-    c.on('open',()=>{bind(c);send({t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),fl:myFlag(),token:ses.token})});
-    c.on('data',m=>onData(c,m));
-    c.on('close',()=>{if(conn===c){conn=null;lost()}});
-    clearTimeout(joinT);
-    joinT=setTimeout(()=>{if(conn!==c){try{c.close()}catch(_){}if(live()) retry();else setMsg('Non riesco a collegarmi al telefono del tuo amico. Provate tutti e due con il Wi-Fi, oppure riprovate.')}},15000);
+    if(ses) leave();
+    setMsg('Mi collego…');
+    const s={v:PROTO,role:'guest',code,opp:null,gid:0,me:1,log:[],tx:[],rx:0};ses=s;
+    try{
+      const d=await Cloud.room.get(code);
+      if(ses!==s) return;
+      const uid=await Cloud.room.uid();
+      if(d.v!==PROTO) throw {txt:'Uno dei due ha una versione vecchia dell\'app: aggiornatela tutti e due e riprovate.'};
+      if(d.h===uid) throw {txt:'Questo è il codice della tua partita: mandalo al tuo amico.'};
+      if(d.g&&d.g!==uid) throw {txt:'Questa partita ha già due giocatori.'};
+      s.tx=[{t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),fl:myFlag()}];
+      if(d.g) await Cloud.room.put(code,'b',s.tx.map(x=>JSON.stringify(x)));
+      else await Cloud.room.join(code,s.tx.map(x=>JSON.stringify(x)));
+      if(ses!==s) return;
+      keep();good();setMsg('Collegato: la partita sta per iniziare…');start();
+    }catch(e){
+      if(ses!==s) return;
+      ses=null;keep();
+      setMsg(e.txt||(e.status===404?'Nessuna partita con questo codice: controlla di averlo scritto giusto e che il tuo amico sia ancora nella schermata del codice.'
+        :e.status===403?'Questa partita ha già due giocatori.':errTxt(e)));
+    }
   }
 
   /* ---------- messaggi ---------- */
-  function bind(c){
-    if(conn&&conn!==c){try{conn.close()}catch(_){}}
-    const again=!conn&&live();conn=c;lastRx=Date.now();clearTimeout(joinT);clearTimeout(retryT);
-    if(again){render();toast('Di nuovo collegati')}
-  }
-  function onData(c,m){
-    if(!m||typeof m!=='object') return;
-    lastRx=Date.now();
-    if(m.t==='hello'){ // arriva a chi ha creato la partita
-      if(m.proto!==PROTO){c.send({t:'old'});return}
-      const back=ses.token&&m.token===ses.token;
-      if(ses.opp&&!back&&live()){c.send({t:'full'});setTimeout(()=>{try{c.close()}catch(_){}},500);return}
-      bind(c);
-      ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna',fl:okFlag(m.fl)};keep();
-      if(back&&ses.start) send({t:'resume',start:ses.start,log:ses.log});
-      else startGame();
-      return;
-    }
-    if(c!==conn) return;
+  function onData(m){
+    if(!m||typeof m!=='object'||!ses) return;
     switch(m.t){
-      case 'start':ses.token=m.token;ses.opp={name:m.names[m.hi],dart:m.darts[m.hi]};begin(m);break;
-      case 'resume':
-        ses.token=m.start.token;ses.opp={name:m.start.names[m.start.hi],dart:m.start.darts[m.start.hi]};
-        if(ses.gid!==m.start.gid||!online()) begin(m.start);
-        merge(m.log);send({t:'sync',g:ses.gid,log:ses.log});toast('Di nuovo collegati');render();break;
-      case 'sync':if(m.g===ses.gid) merge(m.log);break;
+      case 'hello': // arriva a chi ha creato la partita
+        if(ses.role!=='host') return;
+        if(m.proto!==PROTO){send({t:'old'});return}
+        ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna',fl:okFlag(m.fl)};keep();
+        if(!ses.gid) startGame();
+        break;
+      case 'start':
+        if(ses.role!=='guest') return;
+        ses.opp={name:String(m.names[m.hi]||'Amico').slice(0,14),dart:m.darts[m.hi]};begin(m);break;
       case 'd':
         if(m.g!==ses.gid) return;
         if(m.n===ses.log.length){ses.log.push([m.p,m.x,m.y]);keep()}
-        else if(m.n>ses.log.length) send({t:'need'});
         break;
-      case 'need':send({t:'sync',g:ses.gid,log:ses.log});break;
       case 'again':
         if(ses.role==='host'&&(!S||S.done||!online())){toast(oppName()+' vuole la rivincita',true);setTimeout(startGame,900)}
         break;
-      case 'bye':{
-        const was=live();toast(oppName()+' ha lasciato la partita',true);
-        kill();ses=null;keep();
-        if(was) setTimeout(()=>App.defaultGame(),1500);
-        if($('net').classList.contains('open')){view='menu';setMsg('')}
-        break;
-      }
-      case 'full':kill();ses=null;keep();setMsg('Questa partita ha già due giocatori.');break;
-      case 'old':kill();ses=null;keep();setMsg('Uno dei due ha una versione vecchia dell\'app: aggiornatela tutti e due e riprovate.');break;
+      case 'bye':gone();break;
+      case 'old':{const s=ses;stop();ses=null;keep();Cloud.room.del(s.code).catch(()=>{});setMsg('Uno dei due ha una versione vecchia dell\'app: aggiornatela tutti e due e riprovate.');break}
     }
-  }
-  /* registro dell'altro telefono: si aggiungono i tiri che qui mancano */
-  function merge(log){
-    if(!Array.isArray(log)||log.length<=ses.log.length) return;
-    for(let i=0;i<ses.log.length;i++) if(log[i][1]!==ses.log[i][1]||log[i][2]!==ses.log[i][2]) return; // registri diversi: non si tocca nulla
-    ses.log=log.slice();keep();
   }
   function begin(m){
     ses.gid=m.gid;ses.start=m;ses.log=[];ses.me=ses.role==='host'?m.hi:1-m.hi;keep();
@@ -154,7 +161,7 @@ const Net=(()=>{
   }
 
   /* ---------- i tiri ---------- */
-  on('land',({d,x,y})=>{ // un tuo tiro: va nel registro e all'altro telefono
+  on('land',({d,x,y})=>{ // un tuo tiro: va nel registro e sul tavolo
     if(!online()||S.P[d.c].net) return;
     const n=ses.log.length;ses.log.push([d.c,x,y]);keep();
     send({t:'d',g:ses.gid,n,p:d.c,x,y});
@@ -168,61 +175,34 @@ const Net=(()=>{
     fly={x0:W/2,y0:-40,tx:x,ty:y,t0:performance.now(),d:reduce?0:260};
   }
   setInterval(pump,120);
-
-  /* ---------- linea persa e ripresa ---------- */
-  function lost(){
-    if(!online()) return;
-    render();
-    if(!S.done) toast('Connessione persa con '+oppName()+': riconnessione…');
-    retry();
-  }
-  function retry(){
-    clearTimeout(retryT);
-    if(!ses||conn||!online()) return;
-    if(ses.role==='guest'){
-      if(!peer||peer.destroyed) return join(ses.code,true);
-      if(peer.disconnected){try{peer.reconnect()}catch(_){}}
-      connect();
-    }else if(!peer||peer.destroyed) return host(true);
-    else if(peer.disconnected){try{peer.reconnect()}catch(_){}}
-    retryT=setTimeout(retry,5000);
-  }
-  setInterval(()=>{ // battito: se l'altro tace da troppo, la linea è caduta anche se nessuno l'ha detto
-    if(!conn) return;
-    send({t:'ping'});
-    if(Date.now()-lastRx>14000){const c=conn;conn=null;try{c.close()}catch(_){}lost()}
-  },4000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online()&&!conn) retry()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses){start();if(again) flush()}});
+  addEventListener('online',()=>{if(ses){start();flush()}});
   /* all'avvio: una partita online lasciata a metà (app chiusa o ricaricata) riprende da sola */
-  function resume(){
-    if(!live()) return;
-    ses.role==='host'?host(true):join(ses.code,true);
-  }
-  /* lasciare la partita: avvisa l'altro e chiude tutto */
+  function resume(){if(ses&&ses.code){lastOk=Date.now();start()}}
+  /* lasciare la partita: si chiude il tavolo e l'altro lo vede */
   function leave(){
     if(!ses) return;
-    send({t:'bye'});
-    const c=conn;setTimeout(()=>{try{c&&c.close()}catch(_){}try{peer&&peer.destroy()}catch(_){}},300);
-    clearTimeout(retryT);clearTimeout(joinT);conn=null;ses=null;keep();
+    const s=ses;stop();ses=null;keep();
+    Cloud.room.del(s.code).catch(()=>{});
     inv=null;typeof Cloud!=='undefined'&&Cloud.liveCancel();
   }
   on('newgame',s=>{if(ses&&ses.gid&&s.cfg.kind!=='online') leave()}); // un'altra partita chiude quella online
   function rematch(){
-    if(!conn) return toast(oppName()+' non è più collegato');
-    if(ses.role==='host') startGame();
+    if(!ses) return toast(oppName()+' ha lasciato la partita');
+    if(ses.role==='host'){if(ses.opp) startGame()}
     else{send({t:'again'});toast('Rivincita chiesta a '+oppName())}
   }
 
   /* ---------- testi per la partita ---------- */
-  const hint=p=>conn?'<b>'+esc(p.name)+'</b> sta tirando…':'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';
-  const status=()=>ses&&!ses.gid&&peer&&!peer.destroyed?'In attesa: codice '+ses.code:live()?'In corso contro '+oppName():'Contro un amico, ognuno sul suo telefono';
+  const hint=p=>linkOk()?'<b>'+esc(p.name)+'</b> sta tirando…':'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';
+  const status=()=>ses&&!ses.gid&&ses.role==='host'&&ses.code?'In attesa: codice '+ses.code:live()?'In corso contro '+oppName():'Contro un amico, ognuno sul suo telefono';
 
   /* ---------- finestra ---------- */
   function ui(){
     let h='';
     if(view==='menu') h=`<p class="sub">Contro un amico, ognuno sul suo telefono: uno crea la partita, l'altro entra con il codice.</p>
       <div class="col"><button class="btn main" type="button" data-n="create">Crea partita</button><button class="btn" type="button" data-n="joinv">Entra con un codice</button></div>`+
-      (inSandbox?`<p class="note">Dentro claude.ai il gioco online potrebbe non funzionare: usalo dall'app su <b>${PAGES_URL.replace('https://','')}</b>.</p>`:'');
+      '';
     else if(view==='create') h=`<fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="nmode" value="${v}"${sel.mode===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Lunghezza</legend><div class="seg">${LEGS.map(l=>`<label><input type="radio" name="nlegs" value="${l.v}"${sel.legs===l.v?' checked':''}>${l.n}</label>`).join('')}</div></fieldset>
       <div class="col"><button class="btn main" type="button" data-n="host">Crea il codice</button><button class="btn" type="button" data-n="menu">Indietro</button></div>`;
@@ -242,21 +222,21 @@ const Net=(()=>{
     else if(a==='menu'){view='menu';msg='';ui()}
     else if(a==='host'){
       sel.mode=$('netBody').querySelector('[name=nmode]:checked').value;sel.legs=+$('netBody').querySelector('[name=nlegs]:checked').value;
-      setMsg('Creo la partita…');host(false);
+      setMsg('Creo la partita…');host();
     }
-    else if(a==='join'){sel.code=$('nCode').value;join(sel.code,false)}
-    else if(a==='cancel'){leave();kill();view='menu';setMsg('')}
+    else if(a==='join'){sel.code=$('nCode').value;join(sel.code)}
+    else if(a==='cancel'){leave();view='menu';setMsg('')}
     else if(a==='share') shareLink();
   });
   $('netBody').addEventListener('input',e=>{if(e.target.id==='nCode'){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)}});
-  $('netBody').addEventListener('keydown',e=>{if(e.target.id==='nCode'&&e.key==='Enter'){e.preventDefault();sel.code=e.target.value;join(sel.code,false)}});
+  $('netBody').addEventListener('keydown',e=>{if(e.target.id==='nCode'&&e.key==='Enter'){e.preventDefault();sel.code=e.target.value;join(sel.code)}});
   async function shareLink(){
     const url=APP_URL+'#online-'+ses.code,text=SET.me+' ti sfida a Centottanta: entra con il codice '+ses.code;
     try{if(navigator.share){await navigator.share({text,url});return}}catch(_){return}
     try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(_){toast('Codice: '+ses.code)}
   }
   function open(){
-    if(ses&&!ses.gid&&peer&&!peer.destroyed) view='wait';
+    if(ses&&!ses.gid&&ses.code) view=ses.role==='host'?'wait':'join';
     else if(!live()){view='menu';msg=''}
     ui();Screens.open('net');
   }
@@ -266,12 +246,12 @@ const Net=(()=>{
     if(ses) leave();
     sel.mode=mode;sel.legs=legs;inv=name;view='wait';msg='Creo la partita…';
     Screens.closeAll();ui();Screens.open('net');
-    await host(false);
+    await host();
     return ses&&ses.role==='host'?ses.code:null;
   }
   function declined(name){if(ses&&!ses.gid&&inv){setMsg(esc(name)+' non può giocare adesso.')}}
   const legsName=v=>(LEGS.find(l=>l.v===v)||LEGS[0]).n;
   /* link ricevuto: #online-K7Q2 */
-  function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code,false)}
+  function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code)}
   return {open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
 })();

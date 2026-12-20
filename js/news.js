@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    54:['Gioco online più affidabile: ora la partita passa dal nostro servizio online invece che da un collegamento diretto tra i telefoni, così funziona con qualsiasi rete, anche con i dati mobili','Aggiornate l\'app tutti e due prima di giocare: le versioni vecchie non si collegano con quella nuova'],
     53:['Mondiale tutto nuovo: 20 campioni da Inghilterra, Paesi Bassi, Galles, Scozia e Australia, con il loro soprannome (The Comet, The Alien, Big Ben, Glacier…)'],
     52:['Partita live con gli amici: apri il profilo di un amico e tocca «Partita live». A lui arriva subito l\'invito e con un tocco entra in partita, senza codici da mandare'],
     51:['Nuovo: Amici. In Gioca → Amici attivi il tuo codice amico e aggiungi i tuoi amici con il loro','Tocca un amico per vedere il suo profilo con tutte le statistiche e mandargli una sfida: la trova appena apre l\'app','Quando hai una sfida o una richiesta da un amico, sul tasto Gioca compare un pallino giallo'],

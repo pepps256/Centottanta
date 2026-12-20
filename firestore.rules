@@ -35,5 +35,17 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rv', 'rat']);
       allow delete: if signed() && (resource.data.from == me() || resource.data.to == me());
     }
+    // tavolo del gioco online: chi crea scrive solo 'a', chi entra si siede una volta sola e scrive solo 'b'
+    match /rooms/{code} {
+      function only(k) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(k); }
+      allow get: if signed() && (resource == null || resource.data.g == null || resource.data.h == me() || resource.data.g == me());
+      allow create: if signed() && code.matches('^[A-Z0-9]{4}$') && request.resource.data.h == me()
+        && request.resource.data.g == null && request.resource.data.b.size() == 0 && request.resource.data.a.size() == 0;
+      allow update: if signed() && request.resource.data.a.size() < 3000 && request.resource.data.b.size() < 3000 && (
+        (resource.data.h == me() && only(['a']))
+        || (resource.data.g == null && resource.data.h != me() && request.resource.data.g == me() && only(['g', 'b']))
+        || (resource.data.g == me() && only(['b'])));
+      allow delete: if signed() && (resource.data.h == me() || resource.data.g == me());
+    }
   }
 }
