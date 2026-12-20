@@ -144,7 +144,8 @@ const CO=(()=>{
       for(const x of good){
         const g=sig(x.path);if(seen.has(g)) continue;
         if(low(x.path)&&!low(first.path)) continue;
-        if(r<=60&&(x.path.length>1&&x.path[0][0]==='T'||x.path.length>first.path.length||x.path[x.path.length-1]==='Bull')) continue;
+        if(x.path.length>first.path.length) continue; // mai una freccetta in più della consigliata
+        if(r<=60&&(x.path.length>1&&x.path[0][0]==='T'||x.path[x.path.length-1]==='Bull')) continue;
         seen.add(g);alts.push(x);
       }
       cache.set(key,first?[first,...alts]:[]);
@@ -160,6 +161,9 @@ const CO=(()=>{
      (PLAN_TOL), mai un doppio o il Bull per preparare; a parità (QTIE) vince il T20 se si fa solo punteggio, altrimenti il tiro che il calcolo preferisce.
      Il piano è coerente: dopo ogni freccetta il resto è proprio il piano che si consiglierà da lì. */
   const PLAN_TOL=.9,QTIE=.01; // QTIE: differenze sotto l'1% sono pari
+  /* cosa si lascia, come lo vedono i professionisti: un doppio secco (0) è meglio di una chiusura
+     in due freccette o del Bull (1), che è meglio di niente (2) */
+  const cls=l=>l<=40&&l%2===0?0:l<=110&&list(l,2,1).length?1:2;
   const pcache=new Map();
   function plan(r,k){
     if(r>MAX||r<2||k<1) return null;
@@ -168,17 +172,19 @@ const CO=(()=>{
     const co=r<=FIN&&list(r,k,1)[0];
     if(co) res={path:co,left:0,fin:true};
     else{
-      const R=ranked(r,k),top=R[0].v;let bq=-1,bv=-1,bs=false;
+      const R=ranked(r,k),top=R[0].v;let bq=-1,bv=-1,bs=false,bc=9;
       for(const {t,v} of R){
         if(v<top*PLAN_TOL) break;
         if(t.hv.m===2) continue;                    // niente doppi (né Bull) per preparare
         const l=r-t.hv.v;if(l<2) continue;          // e non si sballa apposta
         const sub=k>1?plan(l,k-1):null;
         const c=sub?{path:[t.l,...sub.path],left:sub.left,fin:false,q:sub.q}:{path:[t.l],left:l,fin:false,q:v};
-        const qq=c.q;
+        const qq=c.q,cc=cls(c.left);
+        if(cc>bc) continue;                         // a parità di bontà si lascia il numero più comodo
+        if(cc<bc){bq=qq;bv=v;bs=t.l==='T20';bc=cc;res=c;continue}
         const sc=t.l==='T20'&&!(r-60<=110&&list(r-60,2,1).length); // si fa solo punteggio (il T20 non lascia una chiusura in due): a parità si va sul T20
         const tie=Math.abs(qq-bq)<=bq*QTIE;
-        if(!res||(!tie&&qq>bq)||(tie&&(sc&&!bs||sc===bs&&v>bv))){bq=Math.max(qq,res&&tie?bq:qq);bv=v;bs=sc;res=c}
+        if(!res||(!tie&&qq>bq)||(tie&&(sc&&!bs||sc===bs&&v>bv))){bq=Math.max(qq,res&&tie?bq:qq);bv=v;bs=sc;bc=cc;res=c}
       }
       if(!res){const t=R.find(x=>x.t.hv.m!==2&&r-x.t.hv.v>=2)?.t||R[0].t;res={path:[t.l],left:r-t.hv.v,fin:false,q:0}}
     }

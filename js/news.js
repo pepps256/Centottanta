@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    74:['Consigli di tiro più da professionista: quando non chiudi, a parità si punta a lasciare un doppio secco invece di un numero che chiede altre due freccette (da 82 con una freccetta: T14 e lasci 40, non più 25 e lasci 57)','Le alternative alle chiusure non hanno mai una freccetta in più della consigliata'],
     73:['Barra in alto più chiara: cinque tasti con icona e nome (Gioca, Oggi, Tornei, Profilo, Opzioni). «Oggi» è la sfida del giorno','Sfida del giorno: il tasto Gioca è subito sotto la sfida, i record sono in una tendina','Sotto il tabellone la spiegazione del tiro compare solo nelle prime partite','Testi più corti in Tornei, Amici, Impostazioni e nelle statistiche'],
     72:['Nel profilo, scheda Statistiche: nuova sezione «Chiusure per fascia». Per ogni fascia (2–40, 41–80, 81–120, 121–170) vedi in quanti turni hai chiuso la leg rispetto a quelli in cui potevi farlo, e quale fascia ti conviene allenare. Si riempie dalla prossima partita'],
     71:['Backup automatico: i tuoi dati si salvano online da soli. In Impostazioni trovi il codice di recupero: se cambi telefono lo inserisci e riprendi tutto, amici compresi','Il profilo ora è diviso in schede: Statistiche, Obiettivi, Partite e Profilo (nome, nazionalità e freccette)','«Gioca online con un codice» è dentro «Amici e online»','L\'ingranaggio in alto apre direttamente le Impostazioni'],
