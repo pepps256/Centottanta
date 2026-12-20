@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    57:['In partita i nomi lunghi si rimpiccioliscono un po\' per stare interi nella scheda del giocatore, invece di essere tagliati'],
     56:['Personalizza il mondiale: ora puoi anche incollare una lista scritta da te, una riga per giocatore, come «The Comet = Nome 🇮🇹»'],
     55:['Nuovo: Personalizza il mondiale. In Impostazioni dai il nome e la bandiera che vuoi ai 20 campioni del mondiale; forza e stile restano quelli del personaggio','Con «Esporta» crei un codice con i tuoi nomi da mandare a un amico, che lo usa con «Importa»'],
     54:['Gioco online più affidabile: ora la partita passa dal nostro servizio online invece che da un collegamento diretto tra i telefoni, così funziona con qualsiasi rete, anche con i dati mobili','Aggiornate l\'app tutti e due prima di giocare: le versioni vecchie non si collegano con quella nuova'],

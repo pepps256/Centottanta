@@ -153,6 +153,8 @@ function render(){
     const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
     return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}<span class="nx">${esc(p.name)}</span>${many?sets:`<span class="dn">${D.n}</span>`}</b><strong>${M.big(p,S)}${legs}${nine}</strong><small>${small}</small></button>`;
   }).join('');
+  // nomi lunghi: si rimpiccioliscono un po' per stare interi nella scheda (sotto i 10px si tagliano con …)
+  for(const el of $('players').querySelectorAll('.nx')){let fs=14;while(el.scrollWidth>el.clientWidth+1&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
   const t=S.turn,cells=[0,1,2].map(i=>{
     const d=t[i];
     if(!d) return `<div class="sl${i===t.length&&!S.pause&&!S.done?' next':''}"><small>${i+1}ª</small></div>`;
