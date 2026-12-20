@@ -16,6 +16,7 @@ const Screens=(()=>{
     $('playTiles').innerHTML=tileHTML([
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
+      {id:'tour',b:'Torneo',s:Tour.status()},
       {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
       {id:'daily',b:'Sfida del giorno',s:played?(played.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===today.day?'In corso':'Tentativo usato'):'Fatta: '+fmtScore(tById(played.t)||today.t,played.v))+' · nuova alle '+RESET_H+':00':tName(today.t.id,today.par)+' · 12 freccette, un tentativo',hot:!played}
     ]);
@@ -40,7 +41,7 @@ const Screens=(()=>{
     close('menu');close('gioca');
     ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,
       darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
-      settings,install:App.install,xfer:()=>Transfer.open()})[t]();
+      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open()})[t]();
   };
   $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
 
@@ -70,11 +71,11 @@ const Screens=(()=>{
 
   /* ---------- scelta freccette ---------- */
   let pickCb=null;
-  function pick(cur,who,cb,opt={}){
+  function pick(cur,who,cb){
     pickCb=cb;$('pickFor').textContent='Per '+who+'.';
     const bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;
     $('plist').innerHTML=DARTS.map(D=>{
-      const lock=!opt.cpu&&!Prof.isUnlocked(D.id);
+      const lock=!Prof.isUnlocked(D.id);
       return `<button type="button" class="dc${D.id===cur?' sel':''}${lock?' lock':''}" data-id="${D.id}"${lock?' aria-disabled="true"':''}><h3>${D.n}<span>${lock?'bloccate':D.g+' g'}</span></h3>${dartSVG(D)}<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div><p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p></button>`;
     }).join('');
     open('pick');
@@ -86,8 +87,8 @@ const Screens=(()=>{
   });
   $('players').addEventListener('click',e=>{
     const b=e.target.closest('.pl');if(!b||!S) return;
-    const i=+b.dataset.i,p=S.P[i];
-    pick(p.dart,p.name,id=>{p.dart=id;if(!p.cpu){Prof.get(p.name).dart=id;Prof.save()}render();save();toast(p.name+': '+dById(id).n)},{cpu:p.cpu});
+    const p=S.P[+b.dataset.i];if(p.cpu) return; // le freccette della CPU le sceglie lei
+    pick(p.dart,p.name,id=>{p.dart=id;Prof.get(p.name).dart=id;Prof.save();render();save();toast(p.name+': '+dById(id).n)});
   });
 
   /* ---------- riepilogo di fine partita ---------- */
@@ -97,17 +98,19 @@ const Screens=(()=>{
   function summary(G,rec){
     lastRec=rec;
     const c=G.cfg;let body='',title,sub='';
-    const dots=G.P.flatMap((p,i)=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]})));
+    const dots=G.P.filter(p=>!p.cpu).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]}))); // solo le tue freccette, non quelle della CPU
     if(c.mode==='train'){
       const t=tById(c.sub),p=G.P[0];
       title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.best!=null?'Il tuo record: '+fmtScore(t,rec.best):'';
       body+=`<div class="figs">${fig(fmtScore(t,rec.res),c.kind==='daily'?'risultato di oggi':'risultato',true)}${fig(p.st.darts,'freccette')}${t.rec===false?'':fig(fmtScore(t,rec.best),'record')}</div>`;
+      if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
       if(c.kind==='daily') body+=Social.dailyNote(rec);
     }else{
       const w=G.P[G.winner];
       title=w.name+(G.P.length>1?' vince!':' ha chiuso!');
       if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
+      else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
       else if(c.legs>1||c.sets>1) sub=G.P.map(p=>esc(p.name)+' '+(c.sets>1?p.sets+' set':p.legsTotal||0)).join(' · ')+(c.sets>1?'':' leg');
       for(const [i,p] of G.P.entries()){
         const st=p.st,D=dById(p.dart);
@@ -119,15 +122,21 @@ const Screens=(()=>{
       if(rec.careerUp&&c.opp+1===OPP.length) body+='<p class="note"><b>Hai battuto la Leggenda: la carriera è tua!</b></p>';
       body+=turnTable(G);
     }
+    if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
-    body+='<h3>Dove sono finite le freccette</h3><canvas class="heat" id="sumHeat" width="10" height="10"></canvas>';
+    body+='<h3>Dove sono finite le tue freccette</h3><canvas class="heat" id="sumHeat" width="10" height="10"></canvas>';
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumBody').innerHTML=body;
     $('sumAgain').style.display=c.kind==='daily'?'none':'';
-    $('sumAgain').textContent=c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
+    $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
     open('sum');
     const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
     hc.replaceWith(Object.assign(img,{className:'heat',id:'sumHeat'}));
+  }
+  /* chiusure a caso: com'è andata, punteggio per punteggio e per fascia */
+  function rcTable(res){
+    const band=CO_BANDS.map(b=>{const L=res.filter(x=>coBand(x.r)===b.id);return fig(L.filter(x=>x.ok).length+' su '+L.length,b.n)}).join('');
+    return `<h3>Per fascia</h3><div class="figs b3">${band}</div><h3>Le tue chiusure</h3><div class="lst">${res.map(x=>`<div class="li"><span class="gr"><b>Da ${x.r}</b><span>${checkout(x.r,3).join(' · ')}</span></span><em class="${x.ok?'win':'loss'}">${x.ok?'chiusa':'mancata'}</em></div>`).join('')}</div>`;
   }
   function turnTable(G){
     const n=G.P.length,rows=[];let leg=0,row=null,k=0;
@@ -142,8 +151,10 @@ const Screens=(()=>{
   }
   $('sumAgain').addEventListener('click',()=>{
     const c=S.cfg;
+    if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
     if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
-    newGame(JSON.parse(JSON.stringify(c)));
+    const n=JSON.parse(JSON.stringify(c));if(n.sub==='rc') delete n.par; // chiusure a caso: numeri nuovi a ogni prova
+    newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
   $('sumMenu').addEventListener('click',()=>{close('sum');App.defaultGame()});
@@ -163,6 +174,23 @@ const Screens=(()=>{
       :'doppi centrati'+(da&&g.dAtt?cmp(Math.round(dh/da*100),Math.round(g.dHit/g.dAtt*100),' punti'):'')+(D.length<L.length?`<small>su ${D.length===1?'1 partita':D.length+' partite'}</small>`:'');
     return `<h3>Ultime 5 partite${n}</h3><div class="figs last5">${fig(d?avg.toFixed(1):'–','media 3 freccette'+(d?cmp(avg,ca,''):''))}${fig(D.length?pct(dh,da):'–',dl)}</div>`;
   }
+  /* percentuale sui doppi, uno per uno (partite e allenamenti) */
+  function dblGrid(D){
+    D=D||{};const L=[...Array.from({length:20},(_,i)=>'D'+(i+1)),'Bull'];
+    const ok=L.filter(l=>(D[l]?.[0]||0)>=5),r=l=>D[l][1]/D[l][0];
+    let best=null,worst=null;
+    if(ok.length>=2){best=ok.reduce((a,b)=>r(b)>r(a)||(r(b)===r(a)&&D[b][0]>D[a][0])?b:a);worst=ok.reduce((a,b)=>r(b)<r(a)||(r(b)===r(a)&&D[b][0]>D[a][0])?b:a);if(r(best)===r(worst)) best=worst=null}
+    const tot=L.reduce((s,l)=>s+(D[l]?.[0]||0),0);
+    let h='<h3>Doppi uno per uno</h3>';
+    if(!tot) return h+'<p class="note">Si conta dalla prossima partita: ogni freccetta tirata a un doppio per chiudere, e ogni tiro negli allenamenti sui doppi.</p>';
+    const ln=l=>`<b>${l}</b> ${pct(D[l][1],D[l][0])} (${D[l][1]} su ${D[l][0]})`;
+    h+=best?`<p class="note">Il tuo doppio migliore: ${ln(best)}. Da allenare: ${ln(worst)}.</p>`:'<p class="note">Il migliore e il peggiore compaiono dopo almeno 5 tiri su due doppi diversi.</p>';
+    h+='<div class="dgrid">'+L.map(l=>{
+      const [a,k]=D[l]||[0,0],c=l===best?' best':l===worst?' worst':!a?' none':'';
+      return `<div class="dc${c}" aria-label="${l}: ${a?k+' su '+a:'nessun tiro'}"><span>${l}</span><b>${a?Math.round(k/a*100)+'%':'–'}</b><small>${a?k+'/'+a:''}</small><i style="width:${a?Math.round(k/a*100):0}%"></i></div>`;
+    }).join('')+'</div><p class="note">Conta ogni freccetta tirata a un doppio per chiudere, nelle partite e negli allenamenti.</p>';
+    return h;
+  }
   function statsHTML(P,pre){
     const g=P.g;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
@@ -171,10 +199,13 @@ const Screens=(()=>{
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}${fig(g.bestLeg||'–','miglior leg a 501 (freccette)')}${fig(g.best||'–','miglior turno')}</div>`;
     h+=last5(P,g);
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
+    h+=Ach.html(P);
     h+=`<h3>La tua media, partita per partita</h3>`;
     h+=hist.length>1?`<svg class="chart" id="${pre}Chart" role="img" aria-label="Media 3 freccette nelle ultime ${hist.length} partite"></svg><p class="note" id="${pre}Tip">Tocca il grafico per vedere ogni partita.</p>`:'<p class="note">Il grafico compare dopo due partite a 501 o 301.</p>';
     h+=`<h3>Dove colpisci</h3>`+(heatTot?`<canvas class="heat" id="${pre}Heat" width="10" height="10"></canvas><p class="note">Più è acceso, più spesso colpisci lì. I settori più colpiti: ${esc(top)}.</p>`:'<p class="note">Nessun tiro registrato.</p>');
     h+=`<h3>Allenamenti</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
+    h+=dblGrid(P.dbl);
+    if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
     const dn=Object.values(P.daily).filter(x=>x.v!=null).length;
     h+=`<h3>Sfide del giorno</h3><div class="figs">${fig(dn,'sfide giocate')}${LAMPO.filter(t=>t.rec!==false).map(t=>fig(fmtScore(t,P.train[t.id]??null),'record '+t.n)).join('')}</div>`;
     h+=`<h3>Carriera</h3><div class="figs">${fig(P.career+' / '+OPP.length,'avversari battuti')}</div>`;

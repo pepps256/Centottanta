@@ -5,6 +5,7 @@ const TRAIN=[
   {id:'dbl',n:'Giro dei doppi',d:'Colpisci in ordine i doppi dall\'1 al 20, poi il Bull. Conta le freccette.',better:'lo',unit:'freccette'},
   {id:'ladder',n:'Scala delle chiusure',d:'Chiudi in doppio da 41 con 6 freccette, poi da 51, 61… fino a 170. Al primo errore finisce.',better:'hi',unit:''},
   {id:'bull',n:'Bull',d:'15 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
+  {id:'rc',late:true,n:'Chiusure a caso',d:'10 chiusure a caso da 2 a 170, un turno da 3 freccette per ciascuna, con i suggerimenti. Conta quante ne chiudi.',better:'hi',unit:'su 10'},
   {id:'sprint',n:'501 a cronometro',d:'Un 501 da solo con chiusura in doppio: meno freccette usi, meglio è.',better:'lo',unit:'freccette'}
 ];
 /* sfide del giorno "lampo": sempre 12 freccette (4 turni), con un bersaglio del giorno uguale per tutti */
@@ -24,7 +25,18 @@ function lampoPar(id,dk){
   if(id==='lc') return {c:[int(41,60),int(61,80),int(81,100),int(101,130)]};
   return {};
 }
-const ALLT=[...TRAIN,...LAMPO];
+// l'ordine conta per i codici delle sfide: i nuovi allenamenti (late) vanno in fondo
+const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late)];
+/* fasce delle chiusure a caso */
+const CO_BANDS=[{id:'lo',n:'da 2 a 40',a:2,b:40},{id:'mid',n:'da 41 a 100',a:41,b:100},{id:'hi',n:'da 101 a 170',a:101,b:170}];
+const coBand=r=>CO_BANDS.find(x=>r>=x.a&&r<=x.b).id;
+/* 10 chiusure: 3 basse, 4 medie, 3 alte, in ordine sparso; solo punteggi chiudibili in 3 freccette */
+function randomCheckouts(){
+  const used=new Set(),pick=(a,b)=>{for(;;){const r=a+Math.floor(Math.random()*(b-a+1));if(checkout(r,3)&&!used.has(r)){used.add(r);return r}}};
+  const c=[...Array(3)].map(()=>pick(2,40)).concat([...Array(4)].map(()=>pick(41,100)),[...Array(3)].map(()=>pick(101,170)));
+  for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}
+  return c;
+}
 const tById=id=>ALLT.find(t=>t.id===id);
 const tName=(id,par)=>{const t=tById(id);return t.name&&par?t.name(par):t.n};
 const tDesc=(id,par)=>{const t=tById(id);return t.desc?t.desc(par||{}):t.d};
@@ -83,7 +95,8 @@ const TRAINING={
     },
     big:p=>p.target>21?'✓':p.target===21?'Bull':'D'+p.target,small:p=>p.st.darts+' freccette',
     hint:p=>'Colpisci il <b>'+(p.target===21?'Bull':'doppio '+p.target)+'</b>',
-    glow:p=>p.target<=20?{n:p.target,ring:'d'}:{bull:true},result:p=>p.fail?null:p.st.darts
+    glow:p=>p.target<=20?{n:p.target,ring:'d'}:{bull:true},result:p=>p.fail?null:p.st.darts,
+    dblT:p=>p.target>21?null:p.target===21?'Bull':'D'+p.target
   },
   ladder:{
     initLeg(p,S){p.lv=0;p.best=0;p.att=0;p.score=LADDER[0];S.start=p.score},
@@ -102,6 +115,21 @@ const TRAINING={
     big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+(6-p.att)+' freccette',
     hint(p,S){const k=3-S.turn.length,n=6-p.att;return coHint(p.score,Math.min(k,n))||(n>k&&setupHint(p.score,k))||'Nessuna chiusura possibile: prepara il doppio'},
     glow:()=>null,result:p=>p.best
+  },
+  rc:{
+    initLeg(p,S){if(!S.cfg.par?.c) S.cfg.par={c:randomCheckouts()};p.ci=0;p.hits=0;p.res=[];p.score=S.cfg.par.c[0];S.start=p.score},
+    dart(p,h,d,S){
+      const c=S.cfg.par.c,ns=p.score-h.v,last=S.turn.length===2;
+      const adv=ok=>{p.res.push({r:c[p.ci],ok});if(ok)p.hits++;p.ci++;if(p.ci>=c.length) return true;p.score=c[p.ci];S.start=p.score;return false};
+      if(ns<0||ns===1||(ns===0&&h.m!==2)) return adv(false)?{bust:true,done:true}:{bust:true};
+      p.score=ns;
+      if(ns===0) return adv(true)?{ok:true,done:true}:{ok:true,next:true};
+      if(last) return adv(false)?{done:true}:{msg:'Non chiusa: ora da '+p.score};
+      return {};
+    },
+    big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,10)+' di 10 · chiuse '+p.hits,
+    hint(p,S){return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
+    glow:()=>null,result:p=>p.hits
   },
   /* ---- sfide lampo ---- */
   lt:{
@@ -127,7 +155,8 @@ const TRAINING={
     },
     big:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20],small:p=>p.hits+' doppi · '+(12-p.st.darts)+' freccette',
     hint:(p,S)=>'Colpisci il <b>doppio '+ringFrom(S.cfg.par.s)[p.k%20]+'</b>, poi il successivo in senso orario',
-    glow:(p,S)=>({n:ringFrom(S.cfg.par.s)[p.k%20],ring:'d'}),result:p=>p.hits
+    glow:(p,S)=>({n:ringFrom(S.cfg.par.s)[p.k%20],ring:'d'}),result:p=>p.hits,
+    dblT:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20]
   },
   lc:{
     initLeg(p,S){p.ci=0;p.tot=0;p.score=S.cfg.par.c[0];S.start=p.score},
@@ -173,5 +202,6 @@ function modeLabel(S){
   if(c.kind==='tutorial') return 'Tutorial';
   if(c.mode==='train') return (c.kind==='daily'?'Sfida del giorno · ':c.kind==='challenge'?'Sfida · ':'')+tName(c.sub,c.par);
   const base=c.mode+(c.dout?' · doppio':'');
+  if(c.kind==='tour') return 'Torneo · '+Tour.ROUNDS[c.tour.r].sh;
   return (c.kind==='career'?OPP[c.opp].n+' · ':'')+base;
 }

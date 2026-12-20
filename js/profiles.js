@@ -39,6 +39,8 @@ const Prof=(()=>{
     if(tot>=100) unlock('murano');
     if(tot===180) unlock('dolomiti');
   }
+  /* tiri ai doppi, uno per uno: {D16:[tentativi,centrati]} */
+  function addDbl(P,d){if(!d) return;P.dbl=P.dbl||{};for(const [l,[a,k]] of Object.entries(d)){const e=P.dbl[l]||(P.dbl[l]=[0,0]);e[0]+=a;e[1]+=k}}
   function addHeat(P,labels){for(const l of labels) P.heat[l]=(P.heat[l]||0)+1}
   function rememberDart(P,dart){if(dart) P.dart=dart}
 
@@ -48,6 +50,7 @@ const Prof=(()=>{
   function vsName(q,c){
     if(!q.cpu) return q.name;
     if(c.kind==='career') return q.name+' (carriera)';
+    if(c.kind==='tour') return q.name+' (torneo)';
     const lv='CPU '+(LV[c.lvl??1]||'media');
     return q.name==='CPU'?lv:q.name+' ('+lv+')';
   }
@@ -58,7 +61,7 @@ const Prof=(()=>{
       const P=get(p.name),won=S.winner===i,st=p.st;
       rememberDart(P,p.dart);
       const labels=S.log.filter(l=>l.p===i).flatMap(l=>l.ds);
-      addHeat(P,labels);
+      addHeat(P,labels);addDbl(P,st.dbl);
       {
         const g=P.g;
         g.games++;if(won)g.wins++;
@@ -86,9 +89,14 @@ const Prof=(()=>{
     const p=S.P[0],P=get(p.name),t=tById(S.cfg.sub),out={res,type:t};
     rememberDart(P,p.dart);
     addHeat(P,S.log.flatMap(l=>l.ds));
+    if(S.cfg.diff!==0) addDbl(P,p.st.dbl); // con la mano ferma i doppi non contano
     out.prev=P.train[t.id]??null;
     if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null||res!=null} // niente record dove il bersaglio cambia ogni giorno
     out.best=t.rec===false?null:P.train[t.id]??null;
+    if(t.id==='rc'&&p.res){ // chiusure a caso: tentativi e chiusure per fascia
+      P.co=P.co||{lo:[0,0],mid:[0,0],hi:[0,0]};
+      for(const x of p.res){const b=P.co[coBand(x.r)];b[0]++;if(x.ok)b[1]++}
+    }
     if(S.cfg.kind==='daily'){
       const k=S.cfg.day,prev=P.daily[k];
       out.dailyPrev=prev?.v??null;

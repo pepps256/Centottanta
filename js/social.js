@@ -60,7 +60,7 @@ const Social=(()=>{
     return `sfida-${day?'g':'s'}${ti}-${v==null?'x':v.toString(36)}-${day?(+day).toString(36):'0'}-${hex(SET.me)}`;
   }
   function parse(str){
-    const m=/sfida-([sg])(\d)-([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]*)/.exec(String(str).toLowerCase());
+    const m=/sfida-([sg])(\d+)-([0-9a-z]+)-([0-9a-z]+)-([0-9a-f]*)/.exec(String(str).toLowerCase());
     if(!m||!ALLT[+m[2]]) return null;
     return {daily:m[1]==='g',t:ALLT[+m[2]],v:m[3]==='x'?null:parseInt(m[3],36),day:m[1]==='g'?String(parseInt(m[4],36)):null,name:unhex(m[5])||'Un amico'};
   }
@@ -119,7 +119,7 @@ const Social=(()=>{
     g.fillStyle=cr;g.font='400 58px "Alfa Slab One", Georgia, serif';let y=wrap(g,head,72,270,936,66);
     g.fillStyle=env[2];g.fillRect(72,y+36,936,150);g.fillStyle='#fff';g.font='400 96px "Alfa Slab One", Georgia, serif';g.fillText(big,104,y+146);
     g.fillStyle='#c9b99a';g.font='600 36px Barlow, sans-serif';y=wrap(g,line,72,y+246,936,44);
-    const dots=G.P.flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]})));
+    const dots=G.P.filter(p=>!p.cpu).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]})));
     const sz=Math.min(620,1250-(y+40));g.drawImage(mapCanvas(sz,{dots}),540-sz/2,y+40,sz,sz);
     g.fillStyle='#c9b99a';g.font='600 30px Barlow, sans-serif';g.fillText('Riesci a fare meglio?',72,1310);
     return c;

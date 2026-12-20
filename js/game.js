@@ -4,13 +4,9 @@ function dartOf(i){return dById(S.P[i].dart)||DARTS[i%DARTS.length]}
 
 function newGame(cfg){
   cfg=Object.assign({mode:'501',kind:'quick',dout:true,diff:SET.diff??1,legs:1,sets:1,names:[SET.me],cpu:[],darts:[],ai:[]},cfg);
-  if(cfg.kind==='quick'){ // in partita veloce la CPU pesca ogni volta un set di freccette a caso (diverso dagli altri, se si può)
-    const taken=new Set(cfg.names.map((_,i)=>!cfg.cpu[i]&&cfg.darts[i]).filter(Boolean));
-    cfg.darts=cfg.names.map((_,i)=>{
-      if(!cfg.cpu[i]) return cfg.darts[i];
-      const free=DARTS.filter(D=>!taken.has(D.id)),pool=free.length?free:DARTS,id=pool[Math.floor(Math.random()*pool.length)].id;
-      taken.add(id);return id;
-    });
+  if(cfg.kind==='quick'){ // in partita veloce la CPU pesca ogni volta un set di freccette a caso, diverso dal tuo
+    const pool=DARTS.filter(D=>D.id!==cfg.darts[0]);
+    cfg.darts=[cfg.darts[0],pool[Math.floor(Math.random()*pool.length)].id];
   }
   S={cfg,cur:0,turn:[],start:0,pause:false,done:false,winner:null,round:1,leg:1,legStarter:0,log:[],id:Date.now(),
     P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
@@ -29,19 +25,29 @@ function land(x,y){
   if(!S||S.done) return;
   const M=modeOf(S),h=hit(x,y),p=S.P[S.cur],d={x:+x.toFixed(1),y:+y.toFixed(1),l:h.l,v:h.v,c:S.cur};
   p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
+  const tg=dblTarget(M,p,S);
   const r=M.dart(p,h,d,S);
+  if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++}
   if(r.v!=null) d.v=r.v;
   if(r.ok) d.ok=true;
   if(r.bust) d.bust=true;
   S.turn.push(d);
   Sound.fx.hit(h);
   emit('land',{h,d,r});
-  if(r.bust){toast('Sballato!');Sound.fx.bust();return endTurn(true)}
+  if(r.bust){toast('Sballato!');Sound.fx.bust();return r.done?trainDone(true):endTurn(true)} // sballato all'ultima freccetta dell'allenamento: finisce lì
   if(r.legWon) return legWon();
   if(r.done) return trainDone();
   if(r.next){toast('Chiuso! Ora da '+p.score);return endTurn()}
+  if(r.msg) toast(r.msg);
   if(S.turn.length===3) return endTurn();
   render();save();
+}
+/* il doppio a cui si sta tirando: chiusura con una freccetta, o il doppio di un allenamento sui doppi */
+function dblTarget(M,p,S){
+  if(S.cfg.kind==='tutorial') return null;
+  if(M.dblT) return M.dblT(p,S);
+  const co=S.cfg.mode!=='train'?S.cfg.dout!==false:['ladder','rc','lc','lp','sprint'].includes(S.cfg.sub);
+  return co?fin(p.score)?.l||null:null;
 }
 /* chiude il turno: aggiorna le statistiche del giocatore */
 function closeTurn(bust){
@@ -108,15 +114,18 @@ function matchWon(){
   stopCpu();render();save();
   Sound.fx.win();
   const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
+  if(S.cfg.kind==='tour') rec.tour=Tour.onMatch(S); // il torneo va avanti anche con la mano ferma
+  const me=S.P.find(p=>!p.cpu);if(S.cfg.kind!=='tutorial'&&me) rec.ach=Ach.check(Prof.get(me.name));
   emit('matchend',S);
   if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700);
 }
-function trainDone(){
-  closeTurn(false);
+function trainDone(bust){
+  closeTurn(!!bust);
   S.done=true;S.winner=0;S.pause=false;
   render();save();
   const res=TRAINING[S.cfg.sub].result(S.P[0]);
   const rec=Prof.recordTraining(S,res);
+  rec.ach=Ach.check(Prof.get(S.P[0].name));
   rec.isRecord?Sound.fx.win():Sound.fx.leg();
   setTimeout(()=>Screens.summary(S,rec),600);
 }
@@ -140,9 +149,9 @@ function render(){
     let small=M.small?M.small(p,S):'media '+avg(p);
     if(p.cpu&&p.ai) small+=' · '+p.ai.n;
     const legs=c.legs>1?`<span class="legs" aria-label="${p.legs} leg">${Array.from({length:c.legs},(_,k)=>`<u class="${k<p.legs?'w':''}"></u>`).join('')}</span>`:'';
-    const nine=nineOn(p)?`<span class="nine${S.P.length>2?' sm':''}" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
+    const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
     const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}: cambia freccette"><b><i style="background:${swatch(D)}"></i><span class="nx">${esc(p.name)}</span>${S.P.length<3&&!many?`<span class="dn">${D.n}</span>`:sets}</b>${nine&&S.P.length>2?nine:''}<strong>${M.big(p,S)}${legs}${nine&&S.P.length<3?nine:''}</strong><small>${small}</small></button>`;
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i><span class="nx">${esc(p.name)}</span>${many?sets:`<span class="dn">${D.n}</span>`}</b><strong>${M.big(p,S)}${legs}${nine}</strong><small>${small}</small></button>`;
   }).join('');
   const t=S.turn,cells=[0,1,2].map(i=>{
     const d=t[i];
@@ -157,7 +166,7 @@ function render(){
   const p=S.P[S.cur];let h='';
   if(S.done) h=c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`;
   else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
-  else if(p.st.darts===0&&S.turn.length===0) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia. Tocca il tuo nome per cambiare freccette.';
+  else if(p.st.darts===0&&S.turn.length===0&&!['rc','ladder'].includes(c.sub)) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia. Tocca il tuo nome per cambiare freccette.';
   else h=M.hint(p,S)||'Tieni premuto per mirare, <b>scorri in alto</b> e lascia';
   $('hint').innerHTML=h;
   $('quitBtn').hidden=!canQuit();
