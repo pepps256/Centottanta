@@ -142,16 +142,41 @@ const CO=(()=>{
   }
   /* dove mirare adesso (anche quando non si chiude: prepara il doppio migliore) */
   const aim=(r,k)=>r>MAX||r<2?null:ranked(r,k)[0].t.l;
-  /* quando non si chiude: il tiro migliore e cosa lascia se va dove miri.
-     Con l'ultima freccetta del turno deve lasciare una chiusura per il turno dopo,
-     con più freccette deve almeno riportare sotto 170 entro fine turno. */
-  function setup(r,k){
+  /* quando non si chiude: il piano per tutte le freccette rimaste del turno.
+     Tra i tiri che il calcolo giudica buoni quasi quanto il migliore (PLAN_TOL) si sceglie quello che,
+     se va dove miri, lascia la cosa migliore per il turno dopo, come fanno i professionisti:
+     prima un doppio secco, poi una chiusura in due freccette, poi in tre; a parità, il tiro che il calcolo preferisce.
+     Il piano è coerente: dopo ogni freccetta il resto è proprio il piano che si consiglierà da lì. */
+  const PLAN_TOL=.9;
+  const tier=l=>fin(l)?0:l<=FIN&&list(l,2,1).length?1:l<=FIN&&list(l,3,1).length?2:3;
+  const better=(a,b)=>{for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return a[i]<b[i];return false};
+  const pcache=new Map();
+  function plan(r,k){
     if(r>MAX||r<2||k<1) return null;
-    const R=ranked(r,k),fits=l=>l>=2&&(k===1?list(l,3,1).length>0:l<=FIN+60*(k-1));
-    const t=(R.find(x=>fits(r-x.t.hv.v))||R[0]).t;
-    return {aim:t.l,left:r-t.hv.v};
+    const key=r*4+k;if(pcache.has(key)) return pcache.get(key);
+    let res=null;
+    const co=r<=FIN&&list(r,k,1)[0];
+    if(co) res={path:co,left:0,fin:true};
+    else{
+      const R=ranked(r,k),top=R[0].v;let bs=null;
+      for(const {t,v} of R){
+        if(v<top*PLAN_TOL) break;
+        if(t.hv.m===2&&t.l!=='Bull') continue;     // non si prepara tirando a un doppio
+        const l=r-t.hv.v;if(l<2) continue;          // e non si sballa apposta
+        const sub=k>1?plan(l,k-1):null;
+        const c=sub?{path:[t.l,...sub.path],left:sub.left,fin:sub.fin}:{path:[t.l],left:l,fin:false};
+        const tr=c.fin?-1:tier(c.left),sc=[tr,tr>0?c.left:0,-v]; // senza doppio secco: meglio lasciare meno punti
+        if(!bs||better(sc,bs)){bs=sc;res=c}
+      }
+      if(!res){const t=R[0].t;res={path:[t.l],left:r-t.hv.v,fin:false}}
+    }
+    pcache.set(key,res);return res;
   }
-  return {list,aim,setup,ready};
+  function setup(r,k){
+    const p=plan(r,k);if(!p) return null;
+    return {aim:p.path[0],left:r-labelValue(p.path[0]),path:p.path,end:p.left,fin:p.fin};
+  }
+  return {list,aim,setup,plan,ready};
 })();
 function checkout(r,k){return CO.list(r,k,1)[0]||null}
 /* suggerimento da mostrare in partita: la chiusura consigliata e fino a due alternative */
@@ -160,13 +185,13 @@ function coHint(r,k){
   const f=p=>p.join(' · ');
   return 'Chiusura: <b>'+f(l[0])+'</b>'+(l.length>1?'<span class="alt">oppure '+l.slice(1).map(f).join(' &nbsp;/&nbsp; ')+'</span>':'');
 }
-/* quando con le freccette rimaste non si chiude: dove tirare per preparare il turno dopo */
+/* quando con le freccette rimaste non si chiude: il piano del turno e cosa lascia per il turno dopo */
 function setupHint(r,k){
-  if(r<2||k<1||r>230||(r>170&&k>2)) return '';
   const s=CO.setup(r,k);if(!s) return '';
-  const c=k===1&&checkout(s.left,3);
-  return 'Non chiudi in questo turno: tira <b>'+s.aim+'</b>'+
-    (k===1?'<span class="alt">lasci '+s.left+(c?', al prossimo turno '+c.join(' · '):'')+'</span>':'<span class="alt">lasci '+s.left+'</span>');
+  if(s.fin) return coHint(r,k)||'Chiusura: <b>'+s.path.join(' · ')+'</b>';
+  const c=checkout(s.end,3);
+  return 'Non chiudi in questo turno: tira <b>'+s.path.join(' · ')+'</b>'+
+    '<span class="alt">lasci '+s.end+(c?', al prossimo turno '+c.join(' · '):'')+'</span>';
 }
 /* il calcolo si prepara quando il telefono è libero, così il primo suggerimento è immediato */
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>CO.ready());
