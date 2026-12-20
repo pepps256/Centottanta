@@ -111,7 +111,8 @@ const Tour=(()=>{
     t.res[m.r]=res;
     const st=stats(),out={round:m.r,won};
     if(!won){t.out=true;t.done=true;out.text='Eliminato '+(m.r===2?'in finale':m.r===1?'in semifinale':'ai quarti')+'.'}
-    else if(m.r===2){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!'}
+    else if(m.r===2){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
+      (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc})} // palmares
     else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+(m.r===0?'in semifinale':'in finale')+': ora tocca a '+nameOf(n.o)+'.'}
     if(won&&m.r===1) st.finals++;
     if(won&&m.r===0) st.semis++;
@@ -128,22 +129,36 @@ const Tour=(()=>{
   /* ---------- finestra ---------- */
   let quitArm=0;
   function view(){
-    const t=T(),st=stats();
-    $('tourSt').textContent=st.played?`Tornei giocati: ${st.played} · vinti: ${st.won}`:'';
+    const t=T(),run=t&&!t.done;
+    $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
-      const last=t&&t.done?`<p class="note"><b>${t.champ?'Hai vinto il '+esc(lvl(t).n)+'!':'Ultimo torneo: eliminato '+(t.res[2].length?'in finale':t.res[1].length?'in semifinale':'ai quarti')+'.'}</b></p>`:'';
-      $('tourBody').innerHTML=last+`<p class="sub">Otto giocatori, eliminazione diretta: quarti al meglio di 3 leg, semifinale al meglio di 5, finale a set. Tutto a 501 con chiusura in doppio.</p><h3>Scegli il torneo</h3><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+(t?bracket(t):'');
+      const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${t.champ?'vinto':'eliminato '+(t.res[2].length?'in finale':t.res[1].length?'in semifinale':'ai quarti')}</em></summary>${bracket(t)}</details>`:'';
+      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Otto giocatori, eliminazione diretta: quarti al meglio di 3 leg, semifinale al meglio di 5, finale a set. Tutto a 501 con chiusura in doppio.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
       $('tourPlay').hidden=true;$('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=ROUNDS[m.r];
       const o=opp(m.o);
-      $('tourBody').innerHTML=`<p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
+      $('tourBody').innerHTML=`<h3>Torneo in corso</h3><p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
         (cust(m.o)?`<p class="note">${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
           :`<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
       $('tourPlay').hidden=false;$('tourPlay').textContent='Gioca la '+(m.r===2?'finale':m.r===1?'semifinale':'partita dei quarti');
       $('tourQuit').hidden=false;
     }
     disarm();
+  }
+  /* palmares: una coppa per livello (bar, regionale, mondiale) e l'elenco dei tornei vinti */
+  const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.6a3.4 3.4 0 0 0 3.6 3.4M17 5.5h2.8v1.6a3.4 3.4 0 0 1-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.5v3.6" stroke="currentColor" stroke-width="2.2"/><rect x="7.8" y="17.4" width="8.4" height="3" rx="1.2" fill="currentColor"/></svg>';
+  function palmares(){
+    const st=stats(),L=st.list||[],old=Math.max(0,(st.won||0)-L.length);
+    const cups=LEVELS.map(l=>{const n=L.filter(x=>x.l===l.id).length;
+      return `<div class="cup ${l.id}${n?'':' none'}">${CUP}<b>${n}</b><span>${esc(l.n.replace('Torneo ',''))}</span></div>`}).join('');
+    const dt=d=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+    const won=L.slice().reverse().map(x=>{const o=opp(x.o),nm=o?nameOf(x.o):x.n;
+      return `<div class="li"><span class="gr"><b>${esc(LEVELS.find(l=>l.id===x.l)?.n||'Torneo')}</b><span>Finale contro ${o?flagHTML(flagOf(x.o)):''}${esc(nm)}</span></span><em>${x.s[0]}–${x.s[1]}<small>${dt(x.d)}</small></em></div>`}).join('');
+    const tot=L.length+old;
+    return `<h3>Palmares</h3><div class="cups">${cups}</div>`+
+      `<p class="note">${st.played?`Tornei giocati: ${st.played} · finali: ${st.finals||0} · vinti: ${st.won||0}`:'Ancora nessun torneo giocato: il primo trofeo ti aspetta.'}</p>`+
+      (tot?`<details class="achd"><summary>Tornei vinti <em>${tot}</em></summary><div class="lst">${won}</div>${old?`<p class="note">${old===1?'Un torneo vinto':old+' tornei vinti'} prima che ci fosse il palmares: non ne conosco i dettagli.</p>`:''}</details>`:'');
   }
   function bracket(t){
     return ROUNDS.map((R,r)=>{
@@ -158,7 +173,7 @@ const Tour=(()=>{
     }).join('')+(t.done&&t.res[2].length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[2][0].w))}<b>${esc(nameOf(t.res[2][0].w))}</b></p>`:'');
   }
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
-  function open(){view();Screens.open('tour')}
+  function open(){view();Screens.open('tour');$('tour').querySelector('.sheet').scrollTop=0}
   $('tourBody').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b) return;create(b.dataset.lv);view()});
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{

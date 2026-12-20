@@ -79,7 +79,7 @@ const Cloud=(()=>{
   function snapshot(){
     const P=Prof.get(SET.me),daily={};
     for(const k of Object.keys(P.daily).sort().slice(-14)){const x=P.daily[k];daily[k]={t:x.t,v:x.v??null}}
-    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours||null,
+    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours?{...P.tours,list:undefined}:null,
       hist:P.hist.slice(-10).map(r=>({d:r.d,m:r.m,avg:r.avg,w:r.w,darts:r.darts,pts:r.pts,da:r.da,dh:r.dh,vs:r.vs})),daily};
   }
   let pushT=0;

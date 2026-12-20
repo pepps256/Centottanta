@@ -15,10 +15,9 @@ const Screens=(()=>{
     $('playTiles').innerHTML=tileHTML([
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
-      {id:'tour',b:'Torneo',s:Tour.status()},
+      {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
       {id:'net',b:'Gioca online',s:Net.status()},
-      {id:'amici',b:'Amici',s:Cloud.status(),hot:Cloud.pending()>0},
-      {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'}
+      {id:'amici',b:'Amici',s:Cloud.status(),hot:Cloud.pending()>0}
     ]);
     open('gioca');
   }
@@ -36,6 +35,7 @@ const Screens=(()=>{
   $('playBtn').addEventListener('click',()=>{Sound.init();closeAll();playMenu()});
   $('meBtn').addEventListener('click',()=>{Sound.init();closeAll();myProfile()});
   $('dailyBtn').addEventListener('click',()=>{Sound.init();closeAll();Social.openDaily()});
+  $('tourBtn').addEventListener('click',()=>{Sound.init();closeAll();Tour.open()});
   const onTile=e=>{
     const t=e.target.closest('.tile')?.dataset.t;if(!t) return;
     close('menu');close('gioca');
