@@ -130,6 +130,12 @@ const CO=(()=>{
         const v=labVal(r,k,labs);
         if(v>=top*PRO_TOL){const lab=labs.join(' ');first=all.find(x=>x.path.join(' ')===lab)||{path:labs,v};break}
       }
+      // coerenza: dopo la prima freccetta il resto è proprio la chiusura che si consiglierà da lì,
+      // così mettendo il primo tiro il suggerimento non cambia
+      if(first&&first.path.length>1){
+        const r2=r-labelValue(first.path[0]),rest=list(r2,k-1,1)[0];
+        if(rest&&rest.join(' ')!==first.path.slice(1).join(' ')) first={path:[first.path[0],...rest],v:labVal(r,k,[first.path[0],...rest])};
+      }
       cache.set(key,first?[first,...good.filter(x=>x.path.join(' ')!==first.path.join(' '))]:[]);
     }
     return cache.get(key).slice(0,n).map(x=>x.path);

@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    42:['Chiusure: il percorso suggerito resta lo stesso dopo ogni freccetta (per esempio da 121: T20, T15, D8)'],
     41:['A ogni aggiornamento compare questo avviso con le novità'],
     40:['Torneo: 8 giocatori a eliminazione diretta, su tre livelli','Nuovo allenamento Chiusure a caso: 10 chiusure da 2 a 170','Nel profilo la percentuale su ogni doppio, dal D1 al Bull','Obiettivi: 24 medaglie da sbloccare, le trovi nel profilo'],
     39:['A fine partita la mappa mostra solo le tue freccette'],
