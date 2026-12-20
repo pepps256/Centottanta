@@ -9,7 +9,7 @@ function newGame(cfg){
     cfg.darts=[cfg.darts[0],pool[Math.floor(Math.random()*pool.length)].id];
   }
   S={cfg,cur:0,turn:[],start:0,pause:false,done:false,winner:null,round:1,leg:1,legStarter:0,log:[],id:Date.now(),
-    P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
+    P:cfg.names.map((n,i)=>({name:n,cpu:!!cfg.cpu[i],net:!!(cfg.net&&cfg.net[i]),ai:cfg.ai[i]||null,dart:cfg.darts[i]||DARTS[i%3].id,legs:0,sets:0,legDarts:0,
       st:{darts:0,td:0,pts:0,turns:[],best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0,heat:[],hits:0}}))};
   const M=modeOf(S);
   S.P.forEach(p=>M.initLeg(p,S));
@@ -33,7 +33,7 @@ function land(x,y){
   if(r.bust) d.bust=true;
   S.turn.push(d);
   Sound.fx.hit(h);
-  emit('land',{h,d,r});
+  emit('land',{h,d,r,x,y});
   if(r.bust){toast('Sballato!');Sound.fx.bust();return r.done?trainDone(true):endTurn(true)} // sballato all'ultima freccetta dell'allenamento: finisce lì
   if(r.legWon) return legWon();
   if(r.done) return trainDone();
@@ -56,7 +56,7 @@ function closeTurn(bust){
   if(M.x01){
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
-    if(tot>=100&&!p.cpu&&!easy()) Prof.onBigTurn(p.name,tot);
+    if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
     if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) setTimeout(()=>toast('Centottantaaa!',true),250)}
   }
   S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
@@ -115,7 +115,7 @@ function matchWon(){
   Sound.fx.win();
   const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
   if(S.cfg.kind==='tour') rec.tour=Tour.onMatch(S); // il torneo va avanti anche con la mano ferma
-  const me=S.P.find(p=>!p.cpu);if(S.cfg.kind!=='tutorial'&&me) rec.ach=Ach.check(Prof.get(me.name));
+  const me=S.P.find(p=>!p.cpu&&!p.net);if(S.cfg.kind!=='tutorial'&&me) rec.ach=Ach.check(Prof.get(me.name));
   emit('matchend',S);
   if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700);
 }
@@ -166,7 +166,8 @@ function render(){
   const p=S.P[S.cur];let h='';
   if(S.done) h=c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`;
   else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
-  else if(p.st.darts===0&&S.turn.length===0&&!['rc','ladder'].includes(c.sub)) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia. Tocca il tuo nome per cambiare freccette.';
+  else if(p.net) h=Net.hint(p);
+  else if(p.st.darts===0&&S.turn.length===0&&!['rc','ladder'].includes(c.sub)) h='Tieni premuto per mirare, <b>scorri in alto</b> e lascia.'+(c.kind==='online'?'':' Tocca il tuo nome per cambiare freccette.');
   else h=M.hint(p,S)||'Tieni premuto per mirare, <b>scorri in alto</b> e lascia';
   $('hint').innerHTML=h;
   $('quitBtn').hidden=!canQuit();
@@ -178,8 +179,8 @@ function toast(msg,big){
   clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',big?1300:1400);
 }
 
-/* abbandona: solo in partita veloce contro la CPU; la partita non entra nelle statistiche */
-const canQuit=()=>!!S&&!S.done&&S.cfg.kind==='quick'&&S.P.some(p=>p.cpu);
+/* abbandona: in partita veloce contro la CPU e online; la partita non entra nelle statistiche */
+const canQuit=()=>!!S&&!S.done&&(S.cfg.kind==='quick'&&S.P.some(p=>p.cpu)||S.cfg.kind==='online');
 let quitArm=0;
 function disarmQuit(){clearTimeout(quitArm);quitArm=0;const b=$('quitBtn');b.textContent='Abbandona';b.classList.remove('arm')}
 $('quitBtn').addEventListener('click',()=>{
@@ -187,6 +188,7 @@ $('quitBtn').addEventListener('click',()=>{
   const b=$('quitBtn');
   if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast('Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
   disarmQuit();stopCpu();
+  const net=S.cfg.kind==='online';if(net) Net.leave();
   App.defaultGame();
-  setTimeout(()=>toast('Partita abbandonata: non conta nelle statistiche'),300);
+  setTimeout(()=>toast(net?'Hai lasciato la partita online: non conta nelle statistiche':'Partita abbandonata: non conta nelle statistiche'),300);
 });

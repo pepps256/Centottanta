@@ -37,9 +37,11 @@ const App=(()=>{
   /* un link di sfida aperto da fuori: #sfida-... */
   function readHash(){
     const h=decodeURIComponent(location.hash||'');
-    if(!/sfida-/.test(h)) return;
+    const on=h.match(/online-([A-Za-z0-9]{4})/);
+    if(!on&&!/sfida-/.test(h)) return;
     try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}
-    setTimeout(()=>Social.receive(h),300);
+    if(on) setTimeout(()=>Net.openJoin(on[1].toUpperCase()),400); // link per entrare in una partita online
+    else setTimeout(()=>Social.receive(h),300);
   }
   function start(d){
     if(d&&d.P&&d.cfg) S=d;
@@ -56,7 +58,8 @@ const App=(()=>{
     document.fonts&&document.fonts.ready.then(()=>layout());
     requestAnimationFrame(frame);
     App.lockPortrait();App.wake();
-    const hasChallenge=/sfida-/.test(location.hash);
+    const hasChallenge=/sfida-|online-/.test(location.hash);
+    Net.resume();
     readHash();
     if(!SET.tut&&!hasChallenge) setTimeout(()=>Tutorial.start(),400);
     News.check();

@@ -13,7 +13,7 @@ function sample(t){
 function pos(e){const r=cv.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
 play.addEventListener('pointerdown',e=>{
   Sound.init();
-  if(e.target.closest('button')||!S||S.pause||S.done||fly||S.P[S.cur].cpu) return;
+  if(e.target.closest('button')||!S||S.pause||S.done||fly||S.P[S.cur].cpu||S.P[S.cur].net) return;
   e.preventDefault();
   try{play.setPointerCapture(e.pointerId)}catch(_){}
   pos(e);aiming=true;hist=[];downAt={x:px,y:py};sample(performance.now());

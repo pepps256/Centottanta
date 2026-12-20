@@ -48,6 +48,7 @@ const Prof=(()=>{
   /* come si chiama l'avversario nello storico: per la CPU anche il livello */
   const LV=['principiante','media','esperta'];
   function vsName(q,c){
+    if(q.net) return q.name+' (online)';
     if(!q.cpu) return q.name;
     if(c.kind==='career') return q.name+' (carriera)';
     if(c.kind==='tour') return q.name+' (torneo)';
@@ -57,7 +58,7 @@ const Prof=(()=>{
   function recordMatch(S){
     const out={unlocked:[]},c=S.cfg;
     S.P.forEach((p,i)=>{
-      if(p.cpu) return;
+      if(p.cpu||p.net) return; // CPU e amico online non hanno statistiche su questo telefono
       const P=get(p.name),won=S.winner===i,st=p.st;
       rememberDart(P,p.dart);
       const labels=S.log.filter(l=>l.p===i).flatMap(l=>l.ds);

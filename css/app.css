@@ -229,7 +229,7 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .ac .bar i{display:block;height:100%;background:var(--cream)}
 
 /* avviso di aggiornamento */
-.news{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);margin:0 auto;max-width:440px;z-index:6;background:var(--sheet);border:1px solid #c9a24a;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .35s ease}
+.news{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);margin:0 auto;max-width:440px;z-index:4;background:var(--sheet);border:1px solid #c9a24a;border-radius:16px;padding:14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateY(-140%);transition:transform .35s ease}
 .news.show{transform:none}
 .news b{display:block;font:400 19px/1.2 var(--slab);color:var(--cream);margin-bottom:6px}
 .news ul{margin:0 0 10px;padding-left:20px;font-size:14px;line-height:1.4;color:var(--cream)}
@@ -243,3 +243,8 @@ details.achd summary em{font:600 15px Barlow,sans-serif;font-style:normal;color:
 details.achd summary::after{content:'';width:9px;height:9px;border-right:2.5px solid var(--dim);border-bottom:2.5px solid var(--dim);transform:rotate(45deg);margin:-4px 4px 0 2px;transition:transform .2s}
 details.achd[open] summary::after{transform:rotate(-135deg);margin-top:4px}
 details.achd .ach{margin-top:8px}
+
+/* gioco online */
+#netBody .col{display:grid;gap:8px;margin-top:12px}
+.ncode{font:400 64px/1 var(--slab);letter-spacing:.14em;text-align:center;color:var(--cream);padding:14px 0 10px;user-select:all}
+.ncin{text-transform:uppercase;letter-spacing:.3em;font-size:24px;text-align:center;flex:1;min-width:0}

@@ -17,6 +17,7 @@ const Screens=(()=>{
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
       {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
       {id:'tour',b:'Torneo',s:Tour.status()},
+      {id:'net',b:'Gioca online',s:Net.status()},
       {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
       {id:'daily',b:'Sfida del giorno',s:played?(played.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===today.day?'In corso':'Tentativo usato'):'Fatta: '+fmtScore(tById(played.t)||today.t,played.v))+' · nuova alle '+RESET_H+':00':tName(today.t.id,today.par)+' · 12 freccette, un tentativo',hot:!played}
     ]);
@@ -41,7 +42,7 @@ const Screens=(()=>{
     close('menu');close('gioca');
     ({me:myProfile,quick:setup,career,train,daily:Social.openDaily,friend:Social.openFriend,
       darts:()=>pick(myDart(),SET.me,id=>{me().dart=id;Prof.save();if(S&&!S.done){const i=S.P.findIndex(p=>!p.cpu&&p.name===SET.me);if(i>=0){S.P[i].dart=id;render();save()}}}),
-      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open()})[t]();
+      settings,install:App.install,xfer:()=>Transfer.open(),tour:()=>Tour.open(),net:()=>Net.open()})[t]();
   };
   $('tiles').addEventListener('click',onTile);$('playTiles').addEventListener('click',onTile);
 
@@ -87,7 +88,8 @@ const Screens=(()=>{
   });
   $('players').addEventListener('click',e=>{
     const b=e.target.closest('.pl');if(!b||!S) return;
-    const p=S.P[+b.dataset.i];if(p.cpu) return; // le freccette della CPU le sceglie lei
+    const p=S.P[+b.dataset.i];if(p.cpu||p.net) return; // le freccette della CPU le sceglie lei, quelle dell'amico online lui
+    if(S.cfg.kind==='online'&&!S.done) return toast('In partita online le freccette si scelgono prima di iniziare');
     pick(p.dart,p.name,id=>{p.dart=id;Prof.get(p.name).dart=id;Prof.save();render();save();toast(p.name+': '+dById(id).n)});
   });
 
@@ -98,7 +100,7 @@ const Screens=(()=>{
   function summary(G,rec){
     lastRec=rec;
     const c=G.cfg;let body='',title,sub='';
-    const dots=G.P.filter(p=>!p.cpu).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]}))); // solo le tue freccette, non quelle della CPU
+    const dots=G.P.filter(p=>!p.cpu&&!p.net).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]}))); // solo le tue freccette, non quelle della CPU
     if(c.mode==='train'){
       const t=tById(c.sub),p=G.P[0];
       title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.best!=null?'Il tuo record: '+fmtScore(t,rec.best):'';
@@ -152,12 +154,13 @@ const Screens=(()=>{
   $('sumAgain').addEventListener('click',()=>{
     const c=S.cfg;
     if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
+    if(c.kind==='online') return Net.rematch();
     if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
     const n=JSON.parse(JSON.stringify(c));if(n.sub==='rc') delete n.par; // chiusure a caso: numeri nuovi a ogni prova
     newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
-  $('sumMenu').addEventListener('click',()=>{close('sum');App.defaultGame()});
+  $('sumMenu').addEventListener('click',()=>{close('sum');if(S?.cfg.kind==='online') Net.leave();App.defaultGame()});
   $('sumX').addEventListener('click',()=>$('sumMenu').click());
   $('sumShare').addEventListener('click',()=>Social.shareResult(S,lastRec));
 
