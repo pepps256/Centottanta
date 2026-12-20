@@ -179,16 +179,18 @@ function toast(msg,big){
   clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',big?1300:1400);
 }
 
-/* abbandona: in partita veloce contro la CPU e online; la partita non entra nelle statistiche */
-const canQuit=()=>!!S&&!S.done&&(S.cfg.kind==='quick'&&S.P.some(p=>p.cpu)||S.cfg.kind==='online');
+/* abbandona: in partita veloce contro la CPU, online e negli allenamenti; non entra nelle statistiche */
+const isTrain=()=>S.cfg.mode==='train'&&['train','challenge'].includes(S.cfg.kind);
+const canQuit=()=>!!S&&!S.done&&(S.cfg.kind==='quick'&&S.P.some(p=>p.cpu)||S.cfg.kind==='online'||isTrain());
 let quitArm=0;
 function disarmQuit(){clearTimeout(quitArm);quitArm=0;const b=$('quitBtn');b.textContent='Abbandona';b.classList.remove('arm')}
 $('quitBtn').addEventListener('click',()=>{
   if(!canQuit()) return disarmQuit();
-  const b=$('quitBtn');
-  if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast('Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
+  const b=$('quitBtn'),train=isTrain();
+  if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast(train?'Tocca ancora per abbandonare l\'allenamento':'Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
   disarmQuit();stopCpu();
   const net=S.cfg.kind==='online';if(net) Net.leave();
   App.defaultGame();
+  if(train){Screens.train();setTimeout(()=>toast('Allenamento abbandonato: non conta nelle statistiche'),300);return}
   setTimeout(()=>toast(net?'Hai lasciato la partita online: non conta nelle statistiche':'Partita abbandonata: non conta nelle statistiche'),300);
 });
