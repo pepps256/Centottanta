@@ -284,7 +284,7 @@ const Cloud=(()=>{
     h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="lmode" value="${v}"${(SET.lv?.m||'501')===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${(SET.lv?.l||1)===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
-      <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Non conta nelle statistiche.</p></div>`;
+      <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Conta nelle tue statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
     h+=mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;

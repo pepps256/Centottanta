@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    76:['Corretto un testo sbagliato negli Amici: le partite live contano nelle tue statistiche (quelle lasciate a metà no)'],
     75:['Partita live: risolto il problema per cui, entrando con l\'invito o il link, un tocco in più su «Entra» chiudeva la partita (all\'altro arrivava «ha lasciato la partita»). Ora mentre ti colleghi vedi solo il codice e «Annulla»','Le freccette dell\'avversario online arrivano dal basso, come le tue e quelle della CPU'],
     74:['Consigli di tiro più da professionista: quando non chiudi, a parità si punta a lasciare un doppio secco invece di un numero che chiede altre due freccette (da 82 con una freccetta: T14 e lasci 40, non più 25 e lasci 57)','Le alternative alle chiusure non hanno mai una freccetta in più della consigliata'],
     73:['Barra in alto più chiara: cinque tasti con icona e nome (Gioca, Oggi, Tornei, Profilo, Opzioni). «Oggi» è la sfida del giorno','Sfida del giorno: il tasto Gioca è subito sotto la sfida, i record sono in una tendina','Sotto il tabellone la spiegazione del tiro compare solo nelle prime partite','Testi più corti in Tornei, Amici, Impostazioni e nelle statistiche'],
