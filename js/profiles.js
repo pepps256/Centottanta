@@ -19,7 +19,7 @@ const Prof=(()=>{
     const L=t.list||[],run=P.tour&&!P.tour.done?1:0; // un torneo in corso resta tra i giocati
     P.tours={played:L.length+run,won:L.length,finals:L.length,semis:L.length,best:Math.max(0,...L.map(x=>['bar','reg','mondo'].indexOf(x.l)+1)),list:L,pv:1}}}
   persist();
-  const DV=1,TOUR_DART={bar:'etna',reg:'barolo',mondo:'corona'};
+  const DV=2,TOUR_DART={bar:'etna',reg:'barolo',naz:'azzurra',mondo:'corona'}; // DV 2: le Azzurra a chi ha già vinto il nazionale
   if((SET.dv||0)<DV) addEventListener('DOMContentLoaded',()=>{ // dopo tutti gli script (serve Social)
     const got=[],add=id=>{if(id&&!unl.includes(id)){unl.push(id);got.push(dById(id).n)}};
     for(const P of Object.values(all)){

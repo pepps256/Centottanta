@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    91:['Freccette nuove: Azzurra, 25 g con una presa fitta. Si sbloccano vincendo il Torneo nazionale; se lo hai già vinto sono già tue'],
     90:['Tornei più equilibrati, ognuno comincia dove finisce quello prima','Torneo del bar: la Leggenda del Bar Sport non c\'è più, gli avversari vanno da 37 a 84 di media','Torneo nazionale più forte: medie da 88 a 106, il Duca di Roma è il più forte','Regionale (68–91) e Mondiale (96–120) restano come sono'],
     89:['Mondiale più difficile: tutti i 127 avversari tirano più forte, in proporzione. Il più forte ora gira a 120 di media, il più debole a 96'],
     88:['Il Torneo regionale ora è tutto ligure: dieci personaggi da Genova, Camogli, Savona, Sanremo, Imperia, Portovenere, Cinque Terre, Varazze e Rapallo. La forza è la stessa di prima'],
