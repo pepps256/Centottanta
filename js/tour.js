@@ -1,13 +1,19 @@
-/* Torneo a eliminazione diretta: 8 giocatori (tu e 7 personaggi), quarti, semifinale e finale.
+/* Tornei a eliminazione diretta: tu contro personaggi inventati.
+   Bar e regionale: 8 giocatori. Nazionale: 16, dagli ottavi. Mondiale: 128 e sette turni, come quello vero.
    Le tue partite si giocano davvero; le altre si decidono con un calcolo sulla bravura dei due. */
 const Tour=(()=>{
   const LEVELS=[
-    {id:'bar',n:'Torneo del bar',d:'Avversari più morbidi del solito',k:1.25},
-    {id:'reg',n:'Torneo regionale',d:'I migliori del circuito regionale',k:1},
-    {id:'mondo',n:'Mondiale',d:'I campioni di tutto il mondo: serve una media alta',k:.82}
+    {id:'bar',n:'Torneo del bar',d:'Otto giocatori, avversari più morbidi del solito',k:1.25,size:8},
+    {id:'reg',n:'Torneo regionale',d:'Otto giocatori dal circuito regionale',k:1,size:8},
+    {id:'naz',n:'Torneo nazionale',d:'I 15 più forti d\'Italia, sempre loro: si parte dagli ottavi',k:1,size:16},
+    {id:'mondo',n:'Mondiale',d:'128 giocatori e sette turni, come quello vero',k:.82,size:128}
   ];
-  /* personaggi inventati per i due tornei maggiori (il torneo del bar usa quelli della carriera).
-     sig come in cpu.js (più è basso, più è preciso), tarato con partite simulate perché la media a 3 freccette sia circa avg */
+  const BEST={bar:1,reg:2,naz:2,mondo:3}; // livello più alto vinto (per gli obiettivi il Mondiale resta 3)
+  /* personaggi inventati per i tornei maggiori (il torneo del bar usa quelli della carriera).
+     reg: sig come in cpu.js (più è basso, più è preciso), tarato con partite simulate perché la media a 3 freccette sia circa avg.
+     naz e mondo: e è la mira tarata allo stesso modo, prima di scegliere le freccette.
+     Il Mondiale ha sempre gli stessi 127 avversari, in ordine di forza: nazionalità e forza vengono dai partecipanti
+     del Mondiale vero 2025/26 (media delle loro partite), i nomi sono tutti inventati */
   const ROSTER={
     reg:[
       {id:'r_mirko',n:'Mirko «Trattore» Bonetti',from:'Emilia',sig:12.5,dbl:1.1,pref:20,speed:1.1,dart:'vesuvio',avg:68,bio:'Lavora nei campi all\'alba e la sera spinge sul 20 come sull\'acceleratore.'},
@@ -21,37 +27,159 @@ const Tour=(()=>{
       {id:'r_nico',f:1,n:'Nicoletta la Ciclista',from:'Liguria',sig:7.2,dbl:.95,pref:20,speed:.8,dart:'scirocco',avg:89,bio:'Arriva in bici, scalda il braccio in salita e non si ferma più.'},
       {id:'r_salvo',n:'Zio Salvo da Palermo',from:'Sicilia',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione regionale in carica. Ne ha viste di tutti i colori.'}
     ],
+    naz:[
+      {id:'n_marta',f:1,n:'Marta «Mirino» Ferrandi',from:'Piemonte',e:7.7,dbl:0.85,pref:20,speed:1.15,avg:92,bio:'Ex tiratrice a segno: per lei il bersaglio è sempre troppo grande.'},
+      {id:'n_tano',n:'Tano «Peperoncino» Arena',from:'Calabria',e:7.02,dbl:1.05,pref:20,speed:0.75,avg:93,bio:'Piccante come la sua terra: quando si scalda non lo ferma nessuno.'},
+      {id:'n_ugo',n:'Ugo «Frico» Zanin',from:'Friuli',e:6.8,dbl:0.9,pref:19,speed:1.25,avg:94,bio:'Scende dalla montagna una volta al mese e torna sempre con una coppa.'},
+      {id:'n_vale',f:1,n:'Valentina «Ventaglio» Morbidelli',from:'Marche',e:7.11,dbl:0.9,pref:20,speed:0.95,avg:95,bio:'Le sue freccette si aprono a ventaglio sul 20 e ci restano tutte.'},
+      {id:'n_duca',n:'Il Duca di Roma',from:'Lazio',e:6.96,dbl:0.85,pref:20,speed:1.1,avg:97,bio:'Il campione d\'Italia in carica: da anni l\'unico a tenere testa agli stranieri.'}
+    ],
     mondo:[
-      {id:'w_comet',n:'The Comet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:4.8,dbl:0.85,pref:20,speed:1,dart:'limoncello',avg:115,bio:'Ha 18 anni ed è il campione del mondo in carica: il più giovane di sempre.'},
-      {id:'w_alien',n:'The Alien',from:'Paesi Bassi',fl:'🇳🇱',sig:5.1,dbl:0.85,pref:20,speed:0.8,dart:'laguna',avg:114,bio:'Velocissimo e implacabile: dicono che venga da un altro pianeta.'},
-      {id:'w_bigben',n:'Big Ben',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.8,pref:20,speed:1.2,dart:'mezzanotte',avg:113,bio:'La leggenda: sedici titoli mondiali e ancora la mano più ferma del circuito.'},
-      {id:'w_glacier',n:'Glacier',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',sig:5.8,dbl:0.8,pref:20,speed:1.1,dart:'dolomiti',avg:112,bio:'Impassibile: non sorride mai in pedana, nemmeno dopo un 180.'},
-      {id:'w_silent',n:'Silent Night',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.85,pref:20,speed:1.1,dart:'mezzanotte',avg:111,bio:'Calmo, silenzioso, e quando arriva al doppio chiude quasi sempre.'},
-      {id:'w_windmill',n:'The Windmill',from:'Paesi Bassi',fl:'🇳🇱',sig:5.0,dbl:0.9,pref:20,speed:0.7,dart:'scirocco',avg:110,bio:'Il braccio non si ferma mai: tre freccette in un attimo.'},
-      {id:'w_lochness',n:'Loch Ness',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:5.3,dbl:0.9,pref:19,speed:1,dart:'dolomiti',avg:109,bio:'Sparisce per un set intero, poi spunta dal nulla nei momenti decisivi.'},
-      {id:'w_daffodil',n:'Daffodil',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',sig:5.2,dbl:1,pref:20,speed:0.8,dart:'limoncello',avg:108,bio:'Sfacciato e veloce, gioca sempre all\'attacco.'},
-      {id:'w_jukebox',n:'Jukebox',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.4,dbl:0.9,pref:20,speed:1,dart:'vesuvio',avg:107,bio:'Entra in pedana cantando e trascina tutto il pubblico.'},
-      {id:'w_tulip',n:'Tulip',from:'Paesi Bassi',fl:'🇳🇱',sig:6.0,dbl:0.95,pref:20,speed:0.9,dart:'murano',avg:106,bio:'La giovane promessa olandese: ogni anno un turno più avanti.'},
-      {id:'w_decker',n:'Double Decker',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.2,dbl:0.85,pref:20,speed:1,dart:'tricolore',avg:105,bio:'Due doppi di fila, sempre: la sua specialità sono le chiusure.'},
-      {id:'w_boomerang',n:'Boomerang',from:'Australia',fl:'🇦🇺',sig:5.4,dbl:1,pref:20,speed:0.9,dart:'scirocco',avg:104,bio:'Perde una leg e torna più forte di prima.'},
-      {id:'w_locksmith',n:'The Locksmith',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.4,dbl:0.85,pref:20,speed:1.1,dart:'murano',avg:103,bio:'Non c\'è chiusura che non sappia aprire.'},
-      {id:'w_storm',n:'Orange Storm',from:'Paesi Bassi',fl:'🇳🇱',sig:6.7,dbl:1.1,pref:20,speed:0.8,dart:'vesuvio',avg:102,bio:'Tutto attacco: tanti 180, qualche doppio di troppo sbagliato.'},
-      {id:'w_bagpipe',n:'Bagpipe',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',sig:6.4,dbl:1,pref:20,speed:1,dart:'tricolore',avg:101,bio:'Rumoroso e simpatico, il pubblico lo adora.'},
-      {id:'w_marmalade',n:'Marmalade',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:0.8,pref:20,speed:1.3,dart:'limoncello',avg:100,bio:'Lento come la colazione della domenica, ma dolcissimo sui doppi.'},
-      {id:'w_roast',n:'Sunday Roast',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:7.4,dbl:1,pref:20,speed:1.2,dart:'vesuvio',avg:99,bio:'Gioca solo nel fine settimana, ma non lo dite agli avversari.'},
-      {id:'w_bicycle',n:'The Bicycle',from:'Paesi Bassi',fl:'🇳🇱',sig:6.6,dbl:0.95,pref:20,speed:1,dart:'laguna',avg:98,bio:'Costante: pedala, pedala e non si ferma mai.'},
-      {id:'w_teacup',n:'Teacup',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:7.1,dbl:0.95,pref:20,speed:1.1,dart:'murano',avg:97,bio:'Mano delicata, mignolo alzato: ogni freccetta è una carezza.'},
-      {id:'w_plumber',n:'The Plumber',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',sig:6.3,dbl:1,pref:20,speed:1,dart:'scirocco',avg:96,bio:'Di giorno ripara tubi, la sera ripara ogni leg storta.'}
+      {id:'w_comet',n:'The Comet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:6.24,dbl:0.84,pref:20,speed:1.14,avg:102,bio:'Giovanissimo e campione in carica: passa come una cometa e lascia tutti a guardare.'},
+      {id:'w_tulip',n:'Tulip',from:'Paesi Bassi',fl:'🇳🇱',e:6.57,dbl:0.83,pref:20,speed:1.03,avg:101,bio:'La giovane promessa olandese: ogni anno un turno più avanti.'},
+      {id:'w_bigben',n:'Big Ben',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:6.69,dbl:0.81,pref:20,speed:0.78,avg:100,bio:'Puntuale come l\'orologio di Londra: un turno dopo l\'altro, sempre oltre i cento.'},
+      {id:'w_lochness',n:'Loch Ness',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:6.62,dbl:0.84,pref:20,speed:0.77,avg:100,bio:'Sparisce per un set intero, poi spunta dal nulla nei momenti decisivi.'},
+      {id:'w_windmill',n:'The Windmill',from:'Paesi Bassi',fl:'🇳🇱',e:6.58,dbl:0.91,pref:20,speed:1.01,avg:99,bio:'Il braccio non si ferma mai: tre freccette in un attimo.'},
+      {id:'w_alien',n:'The Alien',from:'Paesi Bassi',fl:'🇳🇱',e:6.55,dbl:1.01,pref:20,speed:0.78,avg:98,bio:'Velocissimo e implacabile: dicono che venga da un altro pianeta.'},
+      {id:'w_glacier',n:'Glacier',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',e:6.14,dbl:1.02,pref:19,speed:0.74,avg:97,bio:'Impassibile: non sorride mai in pedana, nemmeno dopo un 180.'},
+      {id:'w_causeway',n:'Causeway',from:'Irlanda del Nord',fl:'🇬🇧',e:6.86,dbl:0.97,pref:20,speed:1.28,avg:97,bio:'Gradino dopo gradino, come le colonne di basalto.'},
+      {id:'w_silent',n:'Silent Night',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:6.8,dbl:0.94,pref:20,speed:1.07,avg:97,bio:'Calmo, silenzioso, e quando arriva al doppio chiude quasi sempre.'},
+      {id:'w_jukebox',n:'Jukebox',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.02,dbl:0.88,pref:20,speed:0.75,avg:96,bio:'Entra in pedana cantando e trascina tutto il pubblico.'},
+      {id:'w_decker',n:'Double Decker',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.02,dbl:0.86,pref:20,speed:0.93,avg:96,bio:'Due doppi di fila, sempre: la sua specialità sono le chiusure.'},
+      {id:'w_locksmith',n:'The Locksmith',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:6.89,dbl:1,pref:20,speed:0.85,avg:96,bio:'Non c\'è chiusura che non sappia aprire.'},
+      {id:'w_marmalade',n:'Marmalade',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.2,dbl:0.81,pref:20,speed:1.15,avg:96,bio:'Lento come la colazione della domenica, ma dolcissimo sui doppi.'},
+      {id:'w_daffodil',n:'Daffodil',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',e:6.79,dbl:1.06,pref:20,speed:0.96,avg:96,bio:'Sfacciato e veloce, gioca sempre all\'attacco.'},
+      {id:'w_roast',n:'Sunday Roast',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.07,dbl:0.91,pref:20,speed:0.9,avg:96,bio:'Gioca solo nel fine settimana, ma non lo dite agli avversari.'},
+      {id:'w_pretzel',n:'Pretzel',from:'Germania',fl:'🇩🇪',e:7.03,dbl:0.94,pref:20,speed:1.28,avg:96,bio:'Le sue traiettorie sono intrecciate, ma arrivano sempre.'},
+      {id:'w_teacup',n:'Teacup',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.06,dbl:0.95,pref:20,speed:0.89,avg:95,bio:'Mano delicata, mignolo alzato: ogni freccetta è una carezza.'},
+      {id:'w_pierogi',n:'Pierogi',from:'Polonia',fl:'🇵🇱',e:6.94,dbl:1.07,pref:20,speed:0.87,avg:94,bio:'Ripieno di sorprese: non sai mai cosa ti aspetta.'},
+      {id:'w_plumber',n:'The Plumber',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.08,dbl:0.93,pref:20,speed:1.33,avg:94,bio:'Di giorno ripara tubi, la sera ripara ogni leg storta.'},
+      {id:'w_lamp',n:'The Lamplighter',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.23,dbl:0.9,pref:20,speed:0.9,avg:94,bio:'Accende la serata con il primo 180 e non la spegne più.'},
+      {id:'w_storm',n:'Orange Storm',from:'Paesi Bassi',fl:'🇳🇱',e:6.86,dbl:0.86,pref:19,speed:1.26,avg:94,bio:'Tutto attacco: tanti 180, qualche doppio di troppo sbagliato.'},
+      {id:'w_bicycle',n:'The Bicycle',from:'Paesi Bassi',fl:'🇳🇱',e:7.21,dbl:0.98,pref:20,speed:1.18,avg:94,bio:'Costante: pedala, pedala e non si ferma mai.'},
+      {id:'w_stroop',n:'Stroopwafel',from:'Paesi Bassi',fl:'🇳🇱',e:7.01,dbl:1.05,pref:20,speed:0.75,avg:94,bio:'Due strati di precisione con il caramello in mezzo.'},
+      {id:'w_soda',n:'Soda Bread',from:'Irlanda',fl:'🇮🇪',e:7.44,dbl:0.82,pref:20,speed:1.27,avg:94,bio:'Semplice, genuino, sempre al suo posto.'},
+      {id:'w_boomerang',n:'Boomerang',from:'Australia',fl:'🇦🇺',e:7.34,dbl:0.82,pref:20,speed:1.31,avg:93,bio:'Perde una leg e torna più forte di prima.'},
+      {id:'w_gouda',n:'Gouda',from:'Paesi Bassi',fl:'🇳🇱',e:7.07,dbl:0.92,pref:19,speed:1.05,avg:93,bio:'Stagionato al punto giusto: più passano gli anni, più è forte.'},
+      {id:'w_linen',n:'Linen',from:'Irlanda del Nord',fl:'🇬🇧',e:7.24,dbl:1.06,pref:20,speed:1.23,avg:93,bio:'Liscio e senza una piega: nessun errore di troppo.'},
+      {id:'w_bagpipe',n:'Bagpipe',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:7.57,dbl:0.81,pref:20,speed:0.88,avg:93,bio:'Rumoroso e simpatico, il pubblico lo adora.'},
+      {id:'w_milkman',n:'The Milkman',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.45,dbl:0.91,pref:20,speed:0.92,avg:93,bio:'Si alza alle quattro da trent\'anni: la stanchezza non sa cosa sia.'},
+      {id:'w_cab',n:'Black Cab',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.52,dbl:0.91,pref:20,speed:0.85,avg:92,bio:'Conosce ogni strada del bersaglio, anche le scorciatoie.'},
+      {id:'w_toffee',n:'Toffee Apple',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.6,dbl:0.87,pref:20,speed:1.13,avg:92,bio:'Dolce fuori, durissimo dentro.'},
+      {id:'w_bowler',n:'Bowler Hat',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.28,dbl:1.06,pref:20,speed:0.93,avg:92,bio:'Elegantissimo: non si toglie il cappello nemmeno per tirare.'},
+      {id:'w_sweep',n:'Chimney Sweep',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.36,dbl:0.97,pref:20,speed:0.93,avg:92,bio:'Pulisce il 20 come una canna fumaria: niente resta in piedi.'},
+      {id:'w_polder',n:'Polder',from:'Paesi Bassi',fl:'🇳🇱',e:7.59,dbl:0.9,pref:20,speed:0.88,avg:92,bio:'Piatto e regolare come la sua terra: mai un turno storto.'},
+      {id:'w_forest',n:'Black Forest',from:'Germania',fl:'🇩🇪',e:7.7,dbl:0.81,pref:20,speed:1.31,avg:92,bio:'Scuro e silenzioso come i boschi da cui arriva.'},
+      {id:'w_herring',n:'Herring',from:'Paesi Bassi',fl:'🇳🇱',e:7.56,dbl:0.95,pref:20,speed:1.12,avg:92,bio:'Si mangia l\'avversario in un boccone, alla olandese.'},
+      {id:'w_phonebox',n:'Red Phonebox',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.62,dbl:0.81,pref:20,speed:0.81,avg:92,bio:'Sempre lì, al solito posto: non si sposta per nessuno.'},
+      {id:'w_pigeon',n:'The Pigeon',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.46,dbl:0.95,pref:20,speed:1.2,avg:92,bio:'Gira per tutti i pub di Londra e in ognuno ha lasciato un record.'},
+      {id:'w_praline',n:'Praline',from:'Belgio',fl:'🇧🇪',e:7.48,dbl:0.9,pref:20,speed:1.04,avg:91,bio:'Un ripieno di doppi dentro un guscio di cioccolato.'},
+      {id:'w_ceili',n:'Céilí',from:'Irlanda',fl:'🇮🇪',e:7.32,dbl:1.01,pref:20,speed:0.71,avg:91,bio:'Balla tra un turno e l\'altro: il pubblico impazzisce.'},
+      {id:'w_crumpet',n:'Crumpet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.63,dbl:0.94,pref:20,speed:1,avg:91,bio:'Burro e marmellata prima di ogni partita, guai a chi glieli tocca.'},
+      {id:'w_lollipop',n:'Lollipop Man',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.51,dbl:0.98,pref:20,speed:0.74,avg:91,bio:'Fa attraversare le freccette una alla volta, con ordine.'},
+      {id:'w_cepelinai',n:'Cepelinai',from:'Lituania',fl:'🇱🇹',e:7.71,dbl:0.85,pref:20,speed:0.97,avg:91,bio:'Pesante come i suoi canederli, e altrettanto sazio di vittorie.'},
+      {id:'w_haggis',n:'Haggis',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:7.98,dbl:0.8,pref:20,speed:0.92,avg:91,bio:'Nessuno sa cosa ci sia dentro, ma funziona.'},
+      {id:'w_brass',n:'Brass Band',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.35,dbl:1.04,pref:20,speed:1.03,avg:91,bio:'Quando segna, il pubblico canta a tempo.'},
+      {id:'w_balsam',n:'Black Balsam',from:'Lettonia',fl:'🇱🇻',e:7.06,dbl:0.91,pref:19,speed:1.08,avg:91,bio:'Forte e amaro per chi lo affronta.'},
+      {id:'w_allot',n:'Allotment',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.05,dbl:0.82,pref:20,speed:1.31,avg:90,bio:'Coltiva pomodori e doppi da 16 con la stessa pazienza.'},
+      {id:'w_kite',n:'Red Kite',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',e:7.86,dbl:0.85,pref:20,speed:1.08,avg:90,bio:'Volteggia sopra il bersaglio e piomba sul 20.'},
+      {id:'w_autobahn',n:'Autobahn',from:'Germania',fl:'🇩🇪',e:7.4,dbl:1.07,pref:20,speed:1.29,avg:90,bio:'Senza limiti di velocità: tira prima che tu ti sia girato.'},
+      {id:'w_houseboat',n:'Houseboat',from:'Paesi Bassi',fl:'🇳🇱',e:7.6,dbl:0.9,pref:20,speed:1.25,avg:90,bio:'Vive su una barca e ha la mano ferma anche col mare mosso.'},
+      {id:'w_delft',n:'Delft Blue',from:'Paesi Bassi',fl:'🇳🇱',e:8.19,dbl:0.81,pref:20,speed:1.11,avg:90,bio:'Raffinato come una ceramica, ma non si rompe.'},
+      {id:'w_strudel',n:'Strudel',from:'Austria',fl:'🇦🇹',e:7.46,dbl:1.05,pref:20,speed:0.99,avg:90,bio:'Strato dopo strato, avvolge l\'avversario.'},
+      {id:'w_mist',n:'Highland Mist',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:7.7,dbl:0.99,pref:20,speed:1.06,avg:90,bio:'Arriva nella nebbia e quando si alza ha già vinto.'},
+      {id:'w_meatball',n:'Meatball',from:'Svezia',fl:'🇸🇪',e:7.91,dbl:0.87,pref:20,speed:1.05,avg:90,bio:'Rotondo, regolare, sempre uguale.'},
+      {id:'w_tuesday',n:'Rainy Tuesday',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.19,dbl:0.83,pref:20,speed:1.02,avg:90,bio:'Grigio e senza fretta, ma alla fine ti bagna.'},
+      {id:'w_pilsner',n:'Pilsner',from:'Repubblica Ceca',fl:'🇨🇿',e:7.9,dbl:0.85,pref:20,speed:1.22,avg:90,bio:'Fresco e limpido, con la schiuma giusta.'},
+      {id:'w_mountie',n:'Mountie',from:'Canada',fl:'🇨🇦',e:7.74,dbl:0.96,pref:20,speed:1.29,avg:90,bio:'Arriva sempre dove deve arrivare.'},
+      {id:'w_waffle',n:'Waffle',from:'Belgio',fl:'🇧🇪',e:7.61,dbl:0.99,pref:20,speed:0.77,avg:90,bio:'A quadretti, ordinato, ogni freccetta nella sua casella.'},
+      {id:'w_tube',n:'Tube Driver',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.92,dbl:0.91,pref:20,speed:1.09,avg:89,bio:'Parte puntuale, si ferma solo al capolinea.'},
+      {id:'w_scone',n:'Scone',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.62,dbl:1.06,pref:20,speed:0.99,avg:89,bio:'Morbido nei primi turni, croccante sulla chiusura.'},
+      {id:'w_bingo',n:'Bingo Caller',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.99,dbl:0.88,pref:20,speed:1.03,avg:89,bio:'Chiama il numero prima di tirarlo. E spesso lo prende.'},
+      {id:'w_brat',n:'Bratwurst',from:'Germania',fl:'🇩🇪',e:7.69,dbl:1.01,pref:20,speed:0.97,avg:89,bio:'Senape e triplo 20, la ricetta di famiglia.'},
+      {id:'w_shipyard',n:'Shipyard',from:'Irlanda del Nord',fl:'🇬🇧',e:8.03,dbl:0.89,pref:20,speed:1.3,avg:89,bio:'Braccio da cantiere navale, freccette pesanti.'},
+      {id:'w_cuckoo',n:'Cuckoo Clock',from:'Germania',fl:'🇩🇪',e:7.77,dbl:0.99,pref:20,speed:0.82,avg:89,bio:'Preciso come un orologio della Foresta Nera.'},
+      {id:'w_paella',n:'Paella',from:'Spagna',fl:'🇪🇸',e:7.87,dbl:0.98,pref:20,speed:0.95,avg:89,bio:'Ci mette il suo tempo, ma poi è pronta per tutti.'},
+      {id:'w_jeepney',n:'Jeepney',from:'Filippine',fl:'🇵🇭',e:7.88,dbl:0.95,pref:20,speed:1.28,avg:89,bio:'Colorato, rumoroso e sempre pieno di energia.'},
+      {id:'w_brew',n:'The Brewmaster',from:'Germania',fl:'🇩🇪',e:7.81,dbl:1,pref:20,speed:0.91,avg:89,bio:'Fa la birra per mestiere e le leg per passione.'},
+      {id:'w_atomium',n:'Atomium',from:'Belgio',fl:'🇧🇪',e:8.24,dbl:0.8,pref:20,speed:0.84,avg:89,bio:'Nove sfere d\'acciaio, nove freccette perfette: almeno ci prova.'},
+      {id:'w_pier',n:'The Pier',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.9,dbl:0.96,pref:20,speed:1.34,avg:88,bio:'Viene dal mare e porta il vento in pedana.'},
+      {id:'w_kettle',n:'Kettle',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.73,dbl:1.04,pref:20,speed:1.03,avg:88,bio:'Ci mette un po\' a scaldarsi, poi fischia.'},
+      {id:'w_fika',n:'Fika',from:'Svezia',fl:'🇸🇪',e:7.63,dbl:0.91,pref:19,speed:1,avg:88,bio:'Pausa caffè tra un set e l\'altro, poi riparte.'},
+      {id:'w_zeppelin',n:'Zeppelin',from:'Germania',fl:'🇩🇪',e:8.24,dbl:0.84,pref:20,speed:0.72,avg:88,bio:'Lento a decollare, poi vola sopra tutti.'},
+      {id:'w_amber',n:'Amber',from:'Polonia',fl:'🇵🇱',e:7.82,dbl:1.03,pref:20,speed:0.81,avg:88,bio:'Caldo come l\'ambra del Baltico, duro come la pietra.'},
+      {id:'w_yellow',n:'Double Yellow',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.17,dbl:0.83,pref:20,speed:0.72,avg:88,bio:'Sui doppi non si parcheggia: o lo prendi o vai via.'},
+      {id:'w_porkpie',n:'Pork Pie',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.18,dbl:0.82,pref:20,speed:1.04,avg:88,bio:'Robusto, semplice, sempre uguale.'},
+      {id:'w_frites',n:'Frites',from:'Belgio',fl:'🇧🇪',e:8.13,dbl:0.87,pref:20,speed:1.07,avg:88,bio:'Due volte fritte, come le sue chiusure: croccanti.'},
+      {id:'w_slate',n:'Slate',from:'Galles',fl:'🏴󠁧󠁢󠁷󠁬󠁳󠁿',e:7.7,dbl:0.89,pref:19,speed:0.78,avg:88,bio:'Duro come l\'ardesia delle cave da cui viene.'},
+      {id:'w_bitterbal',n:'Bitterbal',from:'Paesi Bassi',fl:'🇳🇱',e:8.12,dbl:0.93,pref:20,speed:1.28,avg:88,bio:'Piccolo, caldo, e scotta chi lo prende sotto gamba.'},
+      {id:'w_dalmatian',n:'Dalmatian',from:'Croazia',fl:'🇭🇷',e:7.98,dbl:1.03,pref:20,speed:1.24,avg:88,bio:'A pois sul bersaglio: tutti intorno al 20.'},
+      {id:'w_butler',n:'The Butler',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.88,dbl:1.06,pref:20,speed:0.8,avg:88,bio:'Serve le chiusure su un vassoio d\'argento.'},
+      {id:'w_poutine',n:'Poutine',from:'Canada',fl:'🇨🇦',e:7.56,dbl:1.01,pref:19,speed:0.92,avg:88,bio:'Patatine, formaggio e un sacco di 100.'},
+      {id:'w_carillon',n:'Carillon',from:'Belgio',fl:'🇧🇪',e:7.92,dbl:1.03,pref:20,speed:0.85,avg:88,bio:'Ogni volta che chiude suonano le campane.'},
+      {id:'w_fondue',n:'Fondue',from:'Svizzera',fl:'🇨🇭',e:8.24,dbl:0.89,pref:20,speed:1.27,avg:87,bio:'Tutti intorno al tavolo a guardarlo tirare.'},
+      {id:'w_peat',n:'Peat Fire',from:'Irlanda',fl:'🇮🇪',e:7.89,dbl:1.03,pref:20,speed:1.05,avg:87,bio:'Brucia piano ma non si spegne mai.'},
+      {id:'w_route66',n:'Route 66',from:'Stati Uniti',fl:'🇺🇸',e:7.83,dbl:1.04,pref:20,speed:1.32,avg:87,bio:'Ha fatto tutta la strada da Chicago per essere qui.'},
+      {id:'w_seagull',n:'Seagull',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.11,dbl:0.92,pref:20,speed:1.28,avg:87,bio:'Ruba le leg agli altri quando meno se lo aspettano.'},
+      {id:'w_bitter',n:'Pint of Bitter',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:7.96,dbl:1,pref:20,speed:1.29,avg:87,bio:'Allenamento al pub, ogni sera, da sempre.'},
+      {id:'w_mango',n:'Mango',from:'Filippine',fl:'🇵🇭',e:8.02,dbl:1.04,pref:20,speed:0.84,avg:87,bio:'Dolcissimo quando è maturo: e adesso lo è.'},
+      {id:'w_fry',n:'Ulster Fry',from:'Irlanda del Nord',fl:'🇬🇧',e:7.9,dbl:1.05,pref:20,speed:0.85,avg:87,bio:'Colazione abbondante e partita lunga.'},
+      {id:'w_baguette',n:'Baguette',from:'Francia',fl:'🇫🇷',e:8.19,dbl:0.99,pref:20,speed:0.92,avg:87,bio:'Lunga, dritta e croccante: come le sue traiettorie.'},
+      {id:'w_coconut',n:'Coconut',from:'Filippine',fl:'🇵🇭',e:8.02,dbl:1.01,pref:20,speed:0.89,avg:87,bio:'Guscio durissimo da rompere.'},
+      {id:'w_shortbread',n:'Shortbread',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:8.44,dbl:0.86,pref:20,speed:1.07,avg:87,bio:'Burroso e friabile, ma al doppio non si sbriciola.'},
+      {id:'w_fado',n:'Fado',from:'Portogallo',fl:'🇵🇹',e:7.56,dbl:1.07,pref:19,speed:0.92,avg:87,bio:'Malinconico in pedana, felice quando chiude.'},
+      {id:'w_fjord',n:'Fjord',from:'Norvegia',fl:'🇳🇴',e:7.55,dbl:1.06,pref:19,speed:1.18,avg:87,bio:'Profondo e calmo come le acque di casa.'},
+      {id:'w_conductor',n:'Bus Conductor',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.04,dbl:0.84,pref:19,speed:1.08,avg:87,bio:'Biglietti, prego: chi non chiude scende alla prossima.'},
+      {id:'w_lederhosen',n:'Lederhosen',from:'Germania',fl:'🇩🇪',e:8.19,dbl:1.04,pref:20,speed:1.12,avg:87,bio:'Gioca in calzoni di cuoio anche a dicembre.'},
+      {id:'w_pavlova',n:'Pavlova',from:'Nuova Zelanda',fl:'🇳🇿',e:8.16,dbl:1.05,pref:20,speed:0.88,avg:86,bio:'Leggera come una meringa, ma che dolce la chiusura.'},
+      {id:'w_dimsum',n:'Dim Sum',from:'Hong Kong',fl:'🇭🇰',e:8.45,dbl:0.85,pref:20,speed:1.33,avg:86,bio:'Tanti piccoli colpi, uno dopo l\'altro.'},
+      {id:'w_hagel',n:'Hagelslag',from:'Paesi Bassi',fl:'🇳🇱',e:8.5,dbl:0.83,pref:20,speed:0.79,avg:86,bio:'Una pioggia di freccette sul 20, come sulla colazione.'},
+      {id:'w_bonsai',n:'Bonsai',from:'Giappone',fl:'🇯🇵',e:8.11,dbl:0.99,pref:20,speed:1.29,avg:86,bio:'Pazienza infinita: pota ogni leg fino alla perfezione.'},
+      {id:'w_kooka',n:'Kookaburra',from:'Australia',fl:'🇦🇺',e:7.85,dbl:1.02,pref:19,speed:0.92,avg:86,bio:'Ride dopo ogni 180, e ne fa parecchi.'},
+      {id:'w_outback',n:'Outback',from:'Australia',fl:'🇦🇺',e:8.4,dbl:0.9,pref:20,speed:1.26,avg:86,bio:'Abituato al caldo: la pressione non lo tocca.'},
+      {id:'w_rodeo',n:'Rodeo',from:'Stati Uniti',fl:'🇺🇸',e:8.43,dbl:0.84,pref:20,speed:1.26,avg:86,bio:'Resta in sella anche quando la leg scalcia.'},
+      {id:'w_hotdog',n:'Hot Dog',from:'Stati Uniti',fl:'🇺🇸',e:7.93,dbl:1.08,pref:20,speed:1.1,avg:86,bio:'Gioca con la senape sulle dita: non chiedete.'},
+      {id:'w_hedgehog',n:'Hedgehog',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.17,dbl:0.97,pref:20,speed:0.94,avg:86,bio:'Piccolo e pieno di punte: difficile da prendere.'},
+      {id:'w_fern',n:'Silver Fern',from:'Nuova Zelanda',fl:'🇳🇿',e:8.46,dbl:0.89,pref:20,speed:0.75,avg:86,bio:'Il simbolo del suo paese ricamato sulla maglia.'},
+      {id:'w_vicar',n:'The Vicar',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.56,dbl:0.89,pref:20,speed:0.84,avg:86,bio:'Prega prima di ogni doppio. A volte funziona.'},
+      {id:'w_merlion',n:'Merlion',from:'Singapore',fl:'🇸🇬',e:8.47,dbl:0.94,pref:20,speed:1.3,avg:85,bio:'Metà leone e metà pesce: imprevedibile.'},
+      {id:'w_vegemite',n:'Vegemite',from:'Australia',fl:'🇦🇺',e:8.4,dbl:0.97,pref:20,speed:0.79,avg:85,bio:'O lo ami o lo odi. Gli avversari lo odiano.'},
+      {id:'w_custard',n:'Custard',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.23,dbl:0.84,pref:19,speed:1.09,avg:85,bio:'Morbido e caldo, ma non lasciatevi ingannare.'},
+      {id:'w_bison',n:'Bison',from:'Polonia',fl:'🇵🇱',e:8.19,dbl:0.99,pref:19,speed:1.01,avg:85,bio:'Avanza a testa bassa e non si ferma.'},
+      {id:'w_goulash',n:'Goulash',from:'Ungheria',fl:'🇭🇺',e:8.51,dbl:1.02,pref:20,speed:1.31,avg:85,bio:'Piccante: chi lo sottovaluta si brucia.'},
+      {id:'w_morris',n:'Morris Dancer',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.04,dbl:0.97,pref:19,speed:1.09,avg:85,bio:'Saltella in pedana tra un turno e l\'altro.'},
+      {id:'w_dumpling',n:'Dumpling',from:'Cina',fl:'🇨🇳',e:8.38,dbl:1.01,pref:20,speed:1.12,avg:85,bio:'Piccolo e pieno di sorprese.'},
+      {id:'w_shinkansen',n:'Shinkansen',from:'Giappone',fl:'🇯🇵',e:8.72,dbl:0.84,pref:20,speed:0.8,avg:85,bio:'Puntuale al secondo e velocissimo.'},
+      {id:'w_paperfold',n:'Origami',from:'Giappone',fl:'🇯🇵',e:8.25,dbl:1.04,pref:20,speed:1.29,avg:85,bio:'Piega ogni punteggio fino a farlo diventare una chiusura.'},
+      {id:'w_liberty',n:'Liberty',from:'Stati Uniti',fl:'🇺🇸',e:8.61,dbl:0.95,pref:20,speed:1.13,avg:84,bio:'Fiaccola in mano, tira dritto verso il 20.'},
+      {id:'w_dike',n:'Dike Keeper',from:'Paesi Bassi',fl:'🇳🇱',e:8.58,dbl:0.92,pref:20,speed:0.91,avg:84,bio:'Tiene la diga: da lui non passa nessuno.'},
+      {id:'w_sauna',n:'Sauna',from:'Finlandia',fl:'🇫🇮',e:8.44,dbl:1.03,pref:20,speed:1.15,avg:84,bio:'Il caldo della pedana per lui è niente.'},
+      {id:'w_skater',n:'Speed Skater',from:'Paesi Bassi',fl:'🇳🇱',e:8.54,dbl:1.07,pref:20,speed:0.98,avg:84,bio:'Pattina sul bersaglio a tutta velocità.'},
+      {id:'w_landlord',n:'The Landlord',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:9.03,dbl:0.8,pref:20,speed:1.03,avg:84,bio:'Gestisce un pub: la pedana è casa sua.'},
+      {id:'w_safari',n:'Safari',from:'Kenya',fl:'🇰🇪',e:8.78,dbl:0.92,pref:20,speed:0.72,avg:84,bio:'Primo keniano a conquistarsi un posto qui: niente da perdere.'},
+      {id:'w_drizzle',n:'Drizzle',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:8.85,dbl:0.87,pref:20,speed:1.06,avg:84,bio:'Non fa mai rumore, ma alla fine sei bagnato.'},
+      {id:'w_milonga',n:'Tango',from:'Argentina',fl:'🇦🇷',e:8.06,dbl:1.03,pref:19,speed:0.74,avg:84,bio:'Passo dopo passo, con eleganza, fino al doppio.'},
+      {id:'w_moose',n:'Moose',from:'Svezia',fl:'🇸🇪',e:8.79,dbl:1.02,pref:20,speed:0.74,avg:83,bio:'Grosso, tranquillo, ma non mettetevi sulla sua strada.'},
+      {id:'w_chai',n:'Chai',from:'India',fl:'🇮🇳',e:8.46,dbl:1.05,pref:20,speed:0.71,avg:83,bio:'Speziato e bollente: si scalda turno dopo turno.'},
+      {id:'w_puppet',n:'The Puppeteer',from:'Repubblica Ceca',fl:'🇨🇿',e:8.67,dbl:0.93,pref:20,speed:1.24,avg:83,bio:'Muove le freccette come marionette appese a un filo.'}
     ]
   };
-  for(const o of [...ROSTER.reg,...ROSTER.mondo]) fitDart(o); // freccette adatte al loro stile (cpu.js)
-  const ALL=[...OPP,...ROSTER.reg,...ROSTER.mondo];
-  const own=new Set([...ROSTER.reg,...ROSTER.mondo].map(o=>o.id));
-  const ROUNDS=[
-    {n:'Quarti di finale',sh:'quarti',legs:2,sets:1,f:'al meglio di 3 leg'},
-    {n:'Semifinale',sh:'semifinale',legs:3,sets:1,f:'al meglio di 5 leg'},
-    {n:'Finale',sh:'finale',legs:2,sets:2,f:'al meglio di 3 set (set al meglio di 3 leg)'}
-  ];
+  for(const o of ROSTER.reg) fitDart(o); // freccette adatte al loro stile (cpu.js)
+  for(const o of [...ROSTER.naz,...ROSTER.mondo]){o.dart='laguna';o.sig=o.e/(1.2-.4*CAL_GRIP.laguna);fitDart(o)}
+  const FIELD={naz:[...ROSTER.reg,...ROSTER.naz],mondo:ROSTER.mondo}; // partecipanti fissi: cambia solo il tabellone
+  const ALL=[...OPP,...ROSTER.reg,...ROSTER.naz,...ROSTER.mondo];
+  const own=new Set(ALL.slice(OPP.length).map(o=>o.id));
+  /* turni per numero di giocatori: leg brevi all'inizio, set nelle partite che contano */
+  const fmt=(legs,sets)=>sets>1?`al meglio di ${2*sets-1} set (set al meglio di ${2*legs-1} leg)`:`al meglio di ${2*legs-1} leg`;
+  const RD=(n,sh,a,legs,sets=1)=>({n,sh,a,legs,sets,f:fmt(legs,sets)});
+  const ROUNDS={
+    8:[RD('Quarti di finale','quarti','ai quarti',2),RD('Semifinale','semifinale','in semifinale',3),RD('Finale','finale','in finale',2,2)],
+    16:[RD('Ottavi di finale','ottavi','agli ottavi',2),RD('Quarti di finale','quarti','ai quarti',3),RD('Semifinale','semifinale','in semifinale',4),RD('Finale','finale','in finale',3,2)],
+    128:[RD('Primo turno','primo turno','al primo turno',2),RD('Secondo turno','secondo turno','al secondo turno',2),RD('Terzo turno','terzo turno','al terzo turno',3),
+      RD('Ottavi di finale','ottavi','agli ottavi',4),RD('Quarti di finale','quarti','ai quarti',2,2),RD('Semifinale','semifinale','in semifinale',2,3),RD('Finale','finale','in finale',2,4)]
+  };
+  const rounds=t=>ROUNDS[t.draw.length]||ROUNDS[8];
+  const playIt=R=>'Gioca '+R.a.replace(/^al /,'il ').replace(/^agli /,'gli ').replace(/^ai /,'i ').replace(/^in /,'la ');
   const ME='me';
   const P=()=>Prof.get(SET.me);
   /* i campioni del mondiale sono cambiati: un torneo già iniziato continua con i nuovi, di forza simile */
@@ -72,6 +200,7 @@ const Tour=(()=>{
   const flagOf=id=>id===ME?myFlag():okFlag(cust(id)?.fl)||opp(id).fl||'🇮🇹';
   // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
   const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
+  const aim=(id,t)=>{const o=ai(id,t);return o.sig*feel(dById(o.dart)).sm}; // mira con le sue freccette
   const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0,pv:1}};
 
   /* chi gioca in ogni turno: la prima colonna è il sorteggio, le altre i vincitori */
@@ -85,23 +214,41 @@ const Tour=(()=>{
     const f=field(t,t.round),i=f.indexOf(ME);
     return {r:t.round,i:i>>1,o:f[i^1]};
   }
-  /* partite degli altri: vince di più chi ha la mira più ferma */
+  /* partite degli altri, leg per leg: vince più spesso chi ha la mira più ferma, e nelle partite lunghe la sorpresa è più rara */
   function sim(a,b,t,r){
-    const sa=ai(a,t).sig,sb=ai(b,t).sig,pa=1/(1+Math.pow(sa/sb,4));
-    const R=ROUNDS[r],need=R.sets>1?R.sets:R.legs,aw=Math.random()<pa;
-    const close=Math.min(pa,1-pa)*2,lose=Math.min(need-1,Math.floor(Math.random()*need*(.4+close)));
-    return {w:aw?a:b,s:aw?[need,lose]:[lose,need]};
+    const R=rounds(t)[r],p=1/(1+Math.pow(aim(a,t)/aim(b,t),3.5)),leg=()=>Math.random()<p;
+    const set=()=>{let x=0,y=0;while(x<R.legs&&y<R.legs) leg()?x++:y++;return x>y};
+    const need=R.sets>1?R.sets:R.legs;let x=0,y=0;
+    while(x<need&&y<need) (R.sets>1?set():leg())?x++:y++;
+    return {w:x>y?a:b,s:[x,y]};
+  }
+  const simRound=(t,r)=>{const f=field(t,r);t.res[r]=[];for(let i=0;i<f.length;i+=2) t.res[r].push(sim(f[i],f[i+1],t,r))};
+  /* tabellone con teste di serie (un quarto dei partecipanti): i più forti non si incontrano subito,
+     e dentro ogni fascia (1-2, 3-4, 5-8, 9-16, 17-32) il posto cambia a ogni torneo */
+  function seeded(ids,size){
+    let ord=[1,2];while(ord.length<size){const n=ord.length*2;ord=ord.flatMap(x=>[x,n+1-x])}
+    const S=size/4,mix=a=>a.sort(()=>Math.random()-.5),sd=[];
+    for(let a=0,b=2;a<S;a=b,b*=2) sd.push(...mix(ids.slice(a,Math.min(b,S))));
+    const rest=mix([...ids.slice(S),ME]);
+    return ord.map(k=>k<=S?sd[k-1]:rest.pop());
   }
   function create(level){
-    const pool=(ROSTER[level]||OPP).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,7);
-    const draw=[ME,...pool].sort(()=>Math.random()-.5);
-    P().tour={lvl:level,draw,round:0,res:[[],[],[]],out:false,done:false,start:Date.now()};
+    const L=LEVELS.find(l=>l.id===level)||LEVELS[1],fix=FIELD[level],sd={};let draw;
+    if(fix){
+      const ids=fix.slice().sort((a,b)=>b.avg-a.avg).map(o=>o.id);
+      draw=seeded(ids,L.size);ids.slice(0,L.size/4).forEach((id,i)=>sd[id]=i+1);
+    }else{
+      const pool=(ROSTER[level]||OPP).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
+      draw=[ME,...pool].sort(()=>Math.random()-.5);
+    }
+    P().tour={lvl:level,draw,sd,round:0,res:rounds({draw}).map(()=>[]),out:false,done:false,start:Date.now()};
     stats().played++;Prof.save();
   }
-  /* fine di una tua partita: risultato, poi si completano gli altri incontri del turno */
+  /* fine di una tua partita: risultato, poi si completano gli altri incontri del turno
+     (se sei fuori, il torneo va avanti senza di te fino al vincitore) */
   function onMatch(G){
     const t=T(),m=t&&myMatch(t);if(!m||G.cfg.tour?.r!==m.r) return null;
-    const won=!G.P[G.winner].cpu,R=ROUNDS[m.r],me=G.P[0],op=G.P[1];
+    const RS=rounds(t),last=RS.length-1,won=!G.P[G.winner].cpu,R=RS[m.r],me=G.P[0],op=G.P[1];
     const sc=R.sets>1?[me.sets,op.sets]:[me.legsTotal||0,op.legsTotal||0];
     const f=field(t,m.r),res=[];
     for(let i=0;i<f.length;i+=2){
@@ -110,23 +257,30 @@ const Tour=(()=>{
     }
     t.res[m.r]=res;
     const st=stats(),out={round:m.r,won};
-    if(!won){t.out=true;t.done=true;st.row=0;out.text='Eliminato '+(m.r===2?'in finale':m.r===1?'in semifinale':'ai quarti')+'.'}
-    else if(m.r===2){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
+    if(!won){t.out=true;t.done=true;st.row=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
+    else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
       (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc}); // palmares
       st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
-      if(G.cfg.diff!==0) Prof.unlock(Prof.TOUR_DART[t.lvl])} // con la mano ferma niente freccette
-    else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+(m.r===0?'in semifinale':'in finale')+': ora tocca a '+nameOf(n.o)+'.'}
-    if(won&&m.r===1) st.finals++;
-    if(won&&m.r===0) st.semis++;
-    if(out.champ) st.best=Math.max(st.best||0,LEVELS.findIndex(l=>l.id===t.lvl)+1);
+      const d=Prof.TOUR_DART[t.lvl];if(d&&G.cfg.diff!==0) Prof.unlock(d)} // con la mano ferma niente freccette
+    else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+RS[m.r+1].a+': ora tocca a '+nameOf(n.o)+'.'}
+    if(won&&m.r===last-1) st.finals++;
+    if(won&&m.r===last-2) st.semis++;
+    if(out.champ) st.best=Math.max(st.best||0,BEST[t.lvl]||0);
     Prof.save();
     return out;
   }
   function play(){
     const t=T(),m=t&&myMatch(t);if(!m) return;
-    const R=ROUNDS[m.r],o=opp(m.o);
-    newGame({mode:'501',kind:'tour',tour:{r:m.r},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
+    const R=rounds(t)[m.r],o=opp(m.o);
+    newGame({mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
     setTimeout(()=>toast(R.n+' contro '+nameOf(m.o)),1400);
+  }
+  /* come è finito un torneo concluso */
+  function fate(t){
+    if(t.champ) return 'vinto';
+    const RS=rounds(t);let r=0;
+    while(r<RS.length-1&&t.res[r]?.some(m=>m.w===ME)) r++;
+    return t.res[r]?.length&&field(t,r).includes(ME)?'eliminato '+RS[r].a:'ritirato';
   }
   /* ---------- finestra ---------- */
   let quitArm=0;
@@ -134,21 +288,21 @@ const Tour=(()=>{
     const t=T(),run=t&&!t.done;
     $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
-      const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${t.champ?'vinto':'eliminato '+(t.res[2].length?'in finale':t.res[1].length?'in semifinale':'ai quarti')}</em></summary>${bracket(t)}</details>`:'';
-      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">8 giocatori, eliminazione diretta a 501. Quarti al meglio di 3 leg, semifinale di 5, finale a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
+      const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${esc(lvl(t).n.replace('Torneo ',''))} · ${fate(t)}</em></summary>${bracket(t)}</details>`:'';
+      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: leg brevi nei primi turni, la finale si gioca a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
       $('tourPlay').hidden=true;$('tourQuit').hidden=true;
     }else{
-      const m=myMatch(t),R=ROUNDS[m.r];
-      const o=opp(m.o);
+      const m=myMatch(t),R=rounds(t)[m.r];
+      const o=opp(m.o),sd=t.sd?.[m.o]?'testa di serie n. '+t.sd[m.o]+' · ':'';
       $('tourBody').innerHTML=`<h3>Torneo in corso</h3><p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
-        (cust(m.o)?`<p class="note">${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
-          :`<p class="note">${o.from?esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
-      $('tourPlay').hidden=false;$('tourPlay').textContent='Gioca la '+(m.r===2?'finale':m.r===1?'semifinale':'partita dei quarti');
+        (cust(m.o)?`<p class="note">${sd}${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
+          :`<p class="note">${o.from?sd+esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
+      $('tourPlay').hidden=false;$('tourPlay').textContent=playIt(R);
       $('tourQuit').hidden=false;
     }
     disarm();
   }
-  /* palmares: una coppa per livello (bar, regionale, mondiale) e l'elenco dei tornei vinti */
+  /* palmares: una coppa per livello (bar, regionale, nazionale, mondiale) e l'elenco dei tornei vinti */
   const CUP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.6a3.4 3.4 0 0 0 3.6 3.4M17 5.5h2.8v1.6a3.4 3.4 0 0 1-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.5v3.6" stroke="currentColor" stroke-width="2.2"/><rect x="7.8" y="17.4" width="8.4" height="3" rx="1.2" fill="currentColor"/></svg>';
   function palmares(){
     const st=stats(),L=st.list||[];
@@ -161,17 +315,22 @@ const Tour=(()=>{
       `<p class="note">${st.played?`Tornei giocati: ${st.played} · finali: ${st.finals||0} · vinti: ${L.length}`:'Ancora nessun torneo giocato: il primo trofeo ti aspetta.'}</p>`+
       (L.length?`<details class="achd"><summary>Tornei vinti <em>${L.length}</em></summary><div class="lst">${won}</div></details>`:'');
   }
+  /* tabellone: con 8 o 16 giocatori tutto; al Mondiale la tua partita in evidenza e gli altri incontri a scomparsa */
   function bracket(t){
-    return ROUNDS.map((R,r)=>{
-      if(r>0&&!t.res[r-1].length) return `<h3>${R.n}</h3><p class="note">Da giocare</p>`;
-      const pl=r===0?t.draw:t.res[r-1].map(m=>m.w),rows=[];
-      for(let i=0;i<pl.length;i+=2){
-        const res=t.res[r][i>>1],a=pl[i],b=pl[i+1];
-        const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}</span>${res?' <em>'+res.s[k]+'</em>':''}</span>`;
-        rows.push(`<div class="tm">${nm(a,0)}${nm(b,1)}</div>`);
-      }
-      return `<h3>${R.n}</h3><div class="tb">${rows.join('')}</div>`;
-    }).join('')+(t.done&&t.res[2].length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[2][0].w))}<b>${esc(nameOf(t.res[2][0].w))}</b></p>`:'');
+    const RS=rounds(t),big=t.draw.length>16;
+    const sd=id=>t.sd?.[id]?`<small class="sd">${t.sd[id]}</small>`:'';
+    const tm=(res,a,b)=>{const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}${sd(id)}</span>${res?' <em>'+res.s[k]+'</em>':''}</span>`;
+      return `<div class="tm">${nm(a,0)}${nm(b,1)}</div>`};
+    const next=RS.findIndex((R,r)=>r>0&&!t.res[r-1].length); // primo turno non ancora sorteggiato
+    return RS.map((R,r)=>{
+      if(r>0&&!t.res[r-1].length) return !big?`<h3>${R.n}</h3><p class="note">Da giocare</p>`:
+        r===next?`<h3>Poi</h3><p class="note">${RS.slice(next).map(R=>R.n).join(' · ')}</p>`:'';
+      const pl=field(t,r),rows=[];let mine='';
+      for(let i=0;i<pl.length;i+=2){const x=tm(t.res[r][i>>1],pl[i],pl[i+1]);rows.push(x);if(pl[i]===ME||pl[i+1]===ME) mine=x}
+      if(!big) return `<h3>${R.n}</h3><div class="tb">${rows.join('')}</div>`;
+      return `<h3>${R.n}</h3>`+(mine?`<div class="tb">${mine}</div>`:'')+
+        `<details class="achd sm tdet"><summary>${t.res[r].length?'Tutti i risultati':'Tutti gli incontri'} <em>${rows.length}</em></summary><div class="tb">${rows.join('')}</div></details>`;
+    }).join('')+(t.done&&t.res[RS.length-1]?.length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[RS.length-1][0].w))}<b>${esc(nameOf(t.res[RS.length-1][0].w))}</b></p>`:'');
   }
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
   function open(){view();Screens.open('tour');$('tour').querySelector('.sheet').scrollTop=0}
@@ -183,7 +342,7 @@ const Tour=(()=>{
     if(S&&!S.done&&S.cfg.kind==='tour') App.defaultGame();
     view();
   });
-  const status=()=>{const t=T(),m=t&&myMatch(t);return m?'In corso: '+ROUNDS[m.r].sh+' contro '+nameOf(m.o):'Otto giocatori, eliminazione diretta'};
+  const status=()=>{const t=T(),m=t&&myMatch(t);return m?'In corso: '+rounds(t)[m.r].sh+' contro '+nameOf(m.o):'Dal bar al Mondiale, a eliminazione diretta'};
   /* ---------- personalizza il mondiale: nomi e bandiere scelti dall'utente, con esporta e importa ---------- */
   const W=()=>ROSTER.mondo;
   const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
@@ -233,7 +392,7 @@ const Tour=(()=>{
     if(!d&&!/C180M/.test(raw)) return importList(raw);
     if(!d||d.v!==1||!Array.isArray(d.p)) return $('wcmMsg').textContent='Questo codice non va: controlla di averlo incollato tutto (inizia con C180M).';
     const list={};
-    for(const x of d.p.slice(0,40)){if(!Array.isArray(x)) continue;const id='w_'+String(x[0]);if(W().some(o=>o.id===id)) list[id]={n:x[1],fl:x[2]}}
+    for(const x of d.p.slice(0,200)){if(!Array.isArray(x)) continue;const id='w_'+String(x[0]);if(W().some(o=>o.id===id)) list[id]={n:x[1],fl:x[2]}}
     const n=setAll(list);custom();
     $('wcmMsg').textContent=n?`Importati ${n} ${n===1?'nome':'nomi'}.`:'Nel codice non c\'erano nomi da importare.';
   }
@@ -267,5 +426,6 @@ const Tour=(()=>{
   $('wcmExp').addEventListener('click',exportCode);
   $('wcmImp').addEventListener('click',importCode);
 
-  return {open,play,onMatch,status,stats,custom,ROUNDS,LEVELS};
+  const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
+  return {open,play,onMatch,status,stats,custom,rsh,LEVELS,ROSTER};
 })();

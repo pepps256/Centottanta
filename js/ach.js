@@ -6,7 +6,7 @@ const Ach=(()=>{
   /* p: [a che punto sei, traguardo]; con traguardo 1 è un sì o no */
   const yes=b=>[b?1:0,1];
   const x=(P,k)=>P.x?.[k]||0,T=P=>P.tours||{};
-  const cups=P=>T(P).lv??new Set((T(P).list||[]).map(c=>c.l)).size; // livelli di torneo vinti (bar, regionale, mondiale)
+  const cups=P=>T(P).lv??new Set((T(P).list||[]).map(c=>c.l)).size; // livelli di torneo vinti (bar, regionale, nazionale, mondiale)
   const nDarts=P=>P.nd??DARTS.filter(d=>Prof.isUnlocked(d.id)).length;
   const LIST=[
     {id:'win1',n:'Prima vittoria',d:'Vinci una partita a 501 o 301.',p:P=>[g(P).wins,1]},
@@ -42,7 +42,7 @@ const Ach=(()=>{
     {id:'tour1',n:'Primo trofeo',d:'Vinci un torneo.',p:P=>[P.tours?.won||0,1]},
     {id:'tour3',n:'Campione del mondo',d:'Vinci il torneo al livello Mondiale.',p:P=>yes((P.tours?.best||0)>=3)},
     {id:'tourrow',n:'Bis',d:'Vinci due tornei di fila.',p:P=>[T(P).bestRow||0,2]},
-    {id:'tourlv',n:'Tris di coppe',d:'Vinci un torneo per ogni livello: bar, regionale e Mondiale.',p:P=>[cups(P),3]},
+    {id:'tourlv',n:'Poker di coppe',d:'Vinci un torneo per ogni livello: bar, regionale, nazionale e Mondiale.',p:P=>[cups(P),4]},
     {id:'tour10',n:'Bacheca piena',d:'Vinci 10 tornei.',p:P=>[T(P).won||0,10]},
     {id:'alldarts',n:'Collezionista',d:'Sblocca tutte le freccette.',p:P=>[nDarts(P),DARTS.length]}
   ];

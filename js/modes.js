@@ -231,7 +231,7 @@ function modeLabel(S){
   if(c.kind==='tutorial') return 'Tutorial';
   if(c.mode==='train') return (c.kind==='daily'?'Sfida del giorno · ':c.kind==='challenge'?'Sfida · ':'')+tName(c.sub,c.par);
   const base=c.mode+(c.dout?' · doppio':'');
-  if(c.kind==='tour') return 'Torneo · '+Tour.ROUNDS[c.tour.r].sh;
+  if(c.kind==='tour') return 'Torneo · '+Tour.rsh(c.tour);
   if(c.kind==='online') return 'Online · '+base;
   return (c.kind==='career'?OPP[c.opp].n+' · ':'')+base;
 }

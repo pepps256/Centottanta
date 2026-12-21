@@ -215,6 +215,7 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .tp+.tp{border-top:1px solid var(--line)}
 .tp.w{color:var(--cream);font-weight:700}.tp.me{box-shadow:inset 4px 0 0 var(--accent)}
 .tp em{font-style:normal;font-family:var(--slab)}
+.tp .sd{font-size:11px;color:var(--dim);font-weight:400;margin-left:5px;vertical-align:1px}
 
 /* doppi uno per uno */
 .dgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 6px}
@@ -288,9 +289,9 @@ details.achd h3{font-size:16px;margin-top:14px}
 .v180 span{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .v180 em{font:400 15px/1 var(--slab);font-style:normal;color:#24170f;background:var(--cream);padding:6px 8px;border-radius:8px;flex:none}
 .h2h em{background:none;color:var(--dim);font-size:28px;padding:0}.li .gr b.win{color:var(--win)}.li .gr b.loss{color:var(--loss)}
-.cups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 8px}
+.cups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px}
 .cup{display:flex;flex-direction:column;align-items:center;padding:10px 6px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center}
-.cup svg{width:34px;height:34px}.cup.bar svg{color:#c98a4b}.cup.reg svg{color:#c9ced4}.cup.mondo svg{color:#f5c542}
+.cup svg{width:34px;height:34px}.cup.bar svg{color:#c98a4b}.cup.reg svg{color:#c9ced4}.cup.naz svg{color:#5fbf86}.cup.mondo svg{color:#f5c542}
 .cup b{font:400 26px/1.05 var(--slab);color:var(--cream);margin-top:4px}.cup span{font-size:12px;color:var(--dim);line-height:1.2}
 .cup.none svg{opacity:.28}.cup.none b{color:var(--dim)}
 #tour .lst em small{display:block;font:500 11px/1.3 Barlow,system-ui,sans-serif;color:var(--dim);text-align:right}
@@ -324,3 +325,4 @@ details.achd h3{font-size:16px;margin-top:14px}
 .bycode{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:18px}
 .bycode>span{display:grid;gap:2px;min-width:0}.bycode b{font:400 17px/1.15 var(--slab);color:var(--cream)}.bycode small{font-size:13px;color:var(--dim)}
 .bycode.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+details.tdet{margin:8px 0 4px}
