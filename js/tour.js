@@ -3,14 +3,14 @@
    Le tue partite si giocano davvero; le altre si decidono con un calcolo sulla bravura dei due. */
 const Tour=(()=>{
   const LEVELS=[
-    {id:'bar',n:'Torneo del bar',d:'Otto giocatori, avversari più morbidi del solito',k:1.25,size:8},
+    {id:'bar',n:'Torneo del bar',d:'I personaggi della carriera, più morbidi del solito (la Leggenda non c\'è)',k:1.25,size:8},
     {id:'reg',n:'Torneo regionale',d:'Otto giocatori, tutti liguri',k:1,size:8},
     {id:'naz',n:'Torneo nazionale',d:'I 15 più forti d\'Italia, sempre loro: si parte dagli ottavi',k:1,size:16},
     {id:'mondo',n:'Mondiale',d:'128 giocatori e sette turni, come quello vero',k:.82,size:128}
   ];
   const BEST={bar:1,reg:2,naz:2,mondo:3}; // livello più alto vinto (per gli obiettivi il Mondiale resta 3)
   /* personaggi inventati per i tornei maggiori (il torneo del bar usa quelli della carriera).
-     Il nazionale ha 15 italiani tutti suoi, più forti di quelli del regionale.
+     Il nazionale ha 15 italiani tutti suoi, più forti di quelli del regionale (medie da 88 a 106).
      reg: sig come in cpu.js (più è basso, più è preciso), tarato con partite simulate perché la media a 3 freccette sia circa avg.
      naz e mondo: e è la mira tarata allo stesso modo, prima di scegliere le freccette.
      Il Mondiale ha sempre gli stessi 127 avversari, in ordine di forza: nazionalità e forza vengono dai partecipanti
@@ -31,21 +31,21 @@ const Tour=(()=>{
       {id:'l_comandante',n:'Il Comandante del Golfo',from:'Rapallo',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione ligure in carica: ha girato tutti i porti del Mediterraneo e ha vinto in ognuno.'}
     ],
     naz:[
-      {id:'n_bepi',n:'Bepi «Speck» Oberhofer',from:'Trentino',e:8.49,dbl:0.95,pref:20,speed:1.3,avg:85,bio:'Scende dalle malghe con le freccette in tasca e il pane nero nello zaino.'},
-      {id:'n_rosaria',f:1,n:'Rosaria «Arrosticino» Di Biase',from:'Abruzzo',e:8.17,dbl:1,pref:20,speed:0.8,avg:86,bio:'Infilza il 20 come gli spiedini della sagra: uno dopo l\'altro.'},
-      {id:'n_fabri',n:'Fabrizio «Norcino» Bartoccini',from:'Umbria',e:8.31,dbl:0.9,pref:20,speed:1.2,avg:87,bio:'Pazienza da artigiano: lavora la leg piano piano, fino all\'ultimo doppio.'},
-      {id:'n_cosimo',n:'Cosimo «Sasso» Lorusso',from:'Basilicata',e:7.59,dbl:0.95,pref:19,speed:1,avg:88,bio:'Duro come i Sassi di Matera: non si scalfisce.'},
-      {id:'n_irene',f:1,n:'Irene «Funivia» Vallet',from:'Valle d\'Aosta',e:8.25,dbl:0.85,pref:20,speed:1.1,avg:88,bio:'Sale piano, ma quando è in cima vede tutti dall\'alto.'},
-      {id:'n_gennaro',n:'Gennaro «Babà» Capasso',from:'Campania',e:7.61,dbl:1.05,pref:20,speed:0.75,avg:89,bio:'Morbido e allegro, ma sui doppi non perdona.'},
-      {id:'n_bruno',n:'Bruno «Marmo» Tonelli',from:'Toscana',e:7.75,dbl:0.9,pref:20,speed:1.25,avg:90,bio:'Viene dalle cave: braccio di pietra e freccette che non tremano.'},
-      {id:'n_ada',f:1,n:'Ada «Cannolo» Saporito',from:'Sicilia',e:8.19,dbl:0.85,pref:20,speed:0.9,avg:90,bio:'Croccante fuori, dolce solo con il pubblico.'},
-      {id:'n_efisio',n:'Efisio «Nuraghe» Pinna',from:'Sardegna',e:7.81,dbl:0.9,pref:20,speed:1.15,avg:91,bio:'Antico e solido come le torri di pietra della sua isola.'},
-      {id:'n_marta',f:1,n:'Marta «Mirino» Ferrandi',from:'Piemonte',e:7.73,dbl:0.85,pref:20,speed:1.15,avg:92,bio:'Ex tiratrice a segno: per lei il bersaglio è sempre troppo grande.'},
-      {id:'n_gabri',n:'Gabriele «Risotto» Brambilla',from:'Lombardia',e:7.36,dbl:0.95,pref:20,speed:1,avg:93,bio:'Mescola, mescola, e la leg è sempre pronta al punto giusto.'},
-      {id:'n_tano',n:'Tano «Peperoncino» Arena',from:'Calabria',e:7.12,dbl:1.05,pref:20,speed:0.75,avg:93,bio:'Piccante come la sua terra: quando si scalda non lo ferma nessuno.'},
-      {id:'n_ugo',n:'Ugo «Frico» Zanin',from:'Friuli',e:6.76,dbl:0.9,pref:19,speed:1.25,avg:94,bio:'Scende dalla montagna una volta al mese e torna sempre con una coppa.'},
-      {id:'n_vale',f:1,n:'Valentina «Ventaglio» Morbidelli',from:'Marche',e:7.23,dbl:0.9,pref:20,speed:0.95,avg:95,bio:'Le sue freccette si aprono a ventaglio sul 20 e ci restano tutte.'},
-      {id:'n_duca',n:'Il Duca di Roma',from:'Lazio',e:6.92,dbl:0.85,pref:20,speed:1.1,avg:97,bio:'Il campione d\'Italia in carica: da anni l\'unico a tenere testa agli stranieri.'}
+      {id:'n_bepi',n:'Bepi «Speck» Oberhofer',from:'Trentino',e:8.04,dbl:0.95,pref:20,speed:1.3,avg:88,bio:'Scende dalle malghe con le freccette in tasca e il pane nero nello zaino.'},
+      {id:'n_rosaria',f:1,n:'Rosaria «Arrosticino» Di Biase',from:'Abruzzo',e:7.71,dbl:1,pref:20,speed:0.8,avg:90,bio:'Infilza il 20 come gli spiedini della sagra: uno dopo l\'altro.'},
+      {id:'n_fabri',n:'Fabrizio «Norcino» Bartoccini',from:'Umbria',e:7.6,dbl:0.9,pref:20,speed:1.2,avg:91,bio:'Pazienza da artigiano: lavora la leg piano piano, fino all\'ultimo doppio.'},
+      {id:'n_cosimo',n:'Cosimo «Sasso» Lorusso',from:'Basilicata',e:6.96,dbl:0.95,pref:19,speed:1,avg:92,bio:'Duro come i Sassi di Matera: non si scalfisce.'},
+      {id:'n_irene',f:1,n:'Irene «Funivia» Vallet',from:'Valle d\'Aosta',e:7.59,dbl:0.85,pref:20,speed:1.1,avg:92,bio:'Sale piano, ma quando è in cima vede tutti dall\'alto.'},
+      {id:'n_gennaro',n:'Gennaro «Babà» Capasso',from:'Campania',e:6.89,dbl:1.05,pref:20,speed:0.75,avg:94,bio:'Morbido e allegro, ma sui doppi non perdona.'},
+      {id:'n_bruno',n:'Bruno «Marmo» Tonelli',from:'Toscana',e:7.06,dbl:0.9,pref:20,speed:1.25,avg:96,bio:'Viene dalle cave: braccio di pietra e freccette che non tremano.'},
+      {id:'n_ada',f:1,n:'Ada «Cannolo» Saporito',from:'Sicilia',e:7.21,dbl:0.85,pref:20,speed:0.9,avg:96,bio:'Croccante fuori, dolce solo con il pubblico.'},
+      {id:'n_efisio',n:'Efisio «Nuraghe» Pinna',from:'Sardegna',e:6.89,dbl:0.9,pref:20,speed:1.15,avg:97,bio:'Antico e solido come le torri di pietra della sua isola.'},
+      {id:'n_marta',f:1,n:'Marta «Mirino» Ferrandi',from:'Piemonte',e:6.77,dbl:0.85,pref:20,speed:1.15,avg:98,bio:'Ex tiratrice a segno: per lei il bersaglio è sempre troppo grande.'},
+      {id:'n_gabri',n:'Gabriele «Risotto» Brambilla',from:'Lombardia',e:6.46,dbl:0.95,pref:20,speed:1,avg:100,bio:'Mescola, mescola, e la leg è sempre pronta al punto giusto.'},
+      {id:'n_tano',n:'Tano «Peperoncino» Arena',from:'Calabria',e:6.21,dbl:1.05,pref:20,speed:0.75,avg:100,bio:'Piccante come la sua terra: quando si scalda non lo ferma nessuno.'},
+      {id:'n_ugo',n:'Ugo «Frico» Zanin',from:'Friuli',e:5.85,dbl:0.9,pref:19,speed:1.25,avg:102,bio:'Scende dalla montagna una volta al mese e torna sempre con una coppa.'},
+      {id:'n_vale',f:1,n:'Valentina «Ventaglio» Morbidelli',from:'Marche',e:6.17,dbl:0.9,pref:20,speed:0.95,avg:103,bio:'Le sue freccette si aprono a ventaglio sul 20 e ci restano tutte.'},
+      {id:'n_duca',n:'Il Duca di Roma',from:'Lazio',e:5.86,dbl:0.85,pref:20,speed:1.1,avg:106,bio:'Il campione d\'Italia in carica: da anni l\'unico a tenere testa agli stranieri.'}
     ],
     mondo:[
       {id:'w_comet',n:'The Comet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:4.59,dbl:0.84,pref:20,speed:1.14,avg:120,bio:'Giovanissimo e campione in carica: passa come una cometa e lascia tutti a guardare.'},
@@ -252,7 +252,8 @@ const Tour=(()=>{
       const ids=fix.slice().sort((a,b)=>b.avg-a.avg).map(o=>o.id);
       draw=seeded(ids,L.size);ids.slice(0,L.size/4).forEach((id,i)=>sd[id]=i+1);
     }else{
-      const pool=(ROSTER[level]||OPP).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
+      // al bar tutti i personaggi della carriera tranne la Leggenda, troppo forte per questo livello
+      const pool=(ROSTER[level]||OPP.filter(o=>o.id!=='leggenda')).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
       draw=[ME,...pool].sort(()=>Math.random()-.5);
     }
     P().tour={lvl:level,draw,sd,round:0,res:rounds({draw}).map(()=>[]),out:false,done:false,start:Date.now()};
