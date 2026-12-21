@@ -194,6 +194,14 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .fig small{display:block;font-size:12px;line-height:1.35;margin-top:3px;opacity:.85}
 .figs.last5{grid-template-columns:1fr 1fr}
 .pl,.pl strong{position:relative}
+.pl strong{display:flex;align-items:center;gap:6px}
+.pl b .nine{position:static;transform:none;flex:none;margin-left:auto;width:22px;height:22px;font-size:15px;border-radius:6px;border-width:1.5px;box-shadow:0 0 8px rgba(170,100,255,.8);animation:none} /* nella riga del nome */
+.pl b .dn+.nine{margin-left:4px}
+.pl .cnt{margin-left:auto;display:grid;gap:4px;font:700 10px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.pl .cnt span{display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.pl .cnt em{font-style:normal;opacity:.75;margin-right:2px}
+.pl .cnt u{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;display:block;opacity:.7}
+.pl .cnt u.w{background:#ffd27a;border-color:#ffd27a;opacity:1}
 .nine{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#b06cff,#6a2bd9);border:2px solid #e2c8ff;color:#fff;font:400 22px/1 var(--slab);box-shadow:0 0 0 3px rgba(150,80,255,.35),0 0 14px rgba(160,90,255,.7);animation:ninep 1.6s ease-in-out infinite}
 @keyframes ninep{50%{box-shadow:0 0 0 5px rgba(150,80,255,.2),0 0 22px rgba(170,100,255,.9)}}
 @media (prefers-reduced-motion:reduce){.nine{animation:none}}

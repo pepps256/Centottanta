@@ -22,6 +22,7 @@ function newGame(cfg){
   emit('newgame',S);
 }
 function save(){store.set('game',S)}
+const dartsFree=()=>!S||S.done||(!S.log.length&&!S.turn.length); // le freccette si cambiano prima del primo tiro o a partita finita
 /* partite di carriera e torneo lasciate a metà per giocare ad altro: restano da parte e si riprendono da dove erano */
 const Susp=(()=>{
   const all=()=>store.get('susp',null)||{},put=a=>store.set('susp',a);
@@ -189,15 +190,19 @@ const MIND=(()=>{
 const nineOn=p=>S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts>=3&&p.score>1&&MIND[p.score]<=9-p.legDarts;
 function render(){
   const M=modeOf(S),c=S.cfg,many=c.legs>1||c.sets>1;
-  $('mode').innerHTML='<span>'+esc(modeLabel(S))+'</span><span>'+(many?'leg '+S.leg+' · ':'')+'turno '+S.round+'</span>';
+  // in alto cosa serve per vincere; nelle schede i set e le leg vinti (pieni) su quelli che servono
+  const goal=c.sets>1?c.sets+' set per vincere · set a '+c.legs+' leg':c.legs>1?c.legs+' leg per vincere':'turno '+S.round;
+  const lab=c.kind==='tour'?Tour.rsh(c.tour).replace(/^./,m=>m.toUpperCase()):c.kind==='career'?'Carriera':modeLabel(S); // corto: il resto della riga serve per i set
+  $('mode').innerHTML='<span>'+esc(lab)+'</span><span>'+goal+'</span>';
+  const dots=(n,w)=>Array.from({length:n},(_,k)=>`<u class="${k<w?'w':''}"></u>`).join('');
   $('players').innerHTML=S.P.map((p,i)=>{
     const D=dartOf(i);
     let small=M.small?M.small(p,S):'media '+avg(p);
     if(p.cpu&&p.ai&&c.kind==='quick') small+=' · '+p.ai.n; // solo il livello della CPU in partita veloce: in carriera e nei tornei il nome è già sopra
-    const legs=c.legs>1?`<span class="legs" aria-label="${p.legs} leg">${Array.from({length:c.legs},(_,k)=>`<u class="${k<p.legs?'w':''}"></u>`).join('')}</span>`:'';
+    const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${c.legs}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(c.legs,p.legs)}</span>`:''}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
-    const sets=c.sets>1?` <span class="dn">set ${p.sets}</span>`:'';
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}<span class="nx">${esc(p.name)}</span>${many?sets:`<span class="dn">${D.n}</span>`}</b><strong>${M.big(p,S)}${legs}${nine}</strong><small>${small}</small></button>`;
+
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}<span class="nx">${esc(p.name)}</span>${many?'':`<span class="dn">${D.n}</span>`}${nine}</b><strong><span>${M.big(p,S)}</span>${legs}</strong><small>${small}</small></button>`;
   }).join('');
   // nomi lunghi: si rimpiccioliscono un po' per stare interi nella scheda; se non basta vanno su due righe
   for(const el of $('players').querySelectorAll('.nx')){
@@ -215,7 +220,11 @@ function render(){
   cells.push(`<div class="sl tot"><em>${tot}</em><small>${c.sub==='dbl'||c.sub==='ld'?'centri':'turno'}</small></div>`);
   $('slots').innerHTML=cells.join('');
   const p=S.P[S.cur];let h='';
-  if(S.done) h=c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`;
+  if(S.done){
+    const sp=Susp.all(),q=sp.tour||sp.career; // a partita finita si resta qui: dove si va dopo
+    h=(c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`)+
+      (q?` Contro ${esc(q.P[1].name)} sei in pausa: riprendi da ${q.cfg.kind==='tour'?'Tornei':'Carriera'}.`:' Per un\'altra partita tocca <b>Gioca</b>.');
+  }
   else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
   else if(p.net) h=Net.hint(p);
   else h=M.hint(p,S)||(newbie()?'Tieni premuto per mirare, <b>scorri in alto</b> e lascia.':''); // la spiegazione del tiro solo nelle prime partite

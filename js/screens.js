@@ -84,6 +84,7 @@ const Screens=(()=>{
     const b=e.target.closest('.pl');if(!b||!S) return;
     const p=S.P[+b.dataset.i];if(p.cpu||p.net) return; // le freccette della CPU le sceglie lei, quelle dell'amico online lui
     if(S.cfg.kind==='online'&&!S.done) return toast('In partita online le freccette si scelgono prima di iniziare');
+    if(!dartsFree()) return toast('A partita iniziata non si cambiano le freccette');
     pick(p.dart,p.name,id=>{p.dart=id;Prof.get(p.name).dart=id;Prof.save();render();save();toast(p.name+': '+dById(id).n)});
   });
 
@@ -171,7 +172,7 @@ const Screens=(()=>{
     newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
-  $('sumMenu').addEventListener('click',()=>{close('sum');if(S?.cfg.kind==='online') Net.leave();App.defaultGame()});
+  $('sumMenu').addEventListener('click',()=>{close('sum');if(S?.cfg.kind==='online') Net.leave();render()}); // si resta sul bersaglio della partita finita
   $('sumX').addEventListener('click',()=>$('sumMenu').click());
   $('sumShare').addEventListener('click',()=>Social.shareResult(S,lastRec));
 

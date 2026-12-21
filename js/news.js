@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    100:['Punteggio più chiaro: in alto quanti set o leg servono per vincere, nelle schede i set e le leg vinti','Le freccette si cambiano solo prima del primo tiro (o a partita finita)','Finita una partita resti sul bersaglio con le ultime freccette: per giocarne un\'altra tocca Gioca'],
     99:['Allenamenti e sfida del giorno: la prima volta non dice più «Nuovo record», ma che ora hai un record da battere'],
     98:['Personalizza il mondiale: «Copia elenco» ti dà i 127 giocatori pronti da completare dopo l\'uguale, poi li incolli e tocchi Importa'],
     97:['Mondiale personalizzato: chi ha solo la bandiera cambiata tiene la sua descrizione'],
