@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    97:['Mondiale personalizzato: chi ha solo la bandiera cambiata tiene la sua descrizione'],
     96:['Se lasci a metà una partita di carriera o di torneo per giocare ad altro (per esempio la sfida del giorno), resta in pausa: la riprendi da dove eri, dal tasto in Tornei o in Carriera, oppure torna da sola quando esci dall\'altra partita'],
     95:['Il doppio da colpire negli allenamenti torna come prima, senza lampeggiare'],
     94:['I primi obiettivi della prima partita ora vengono festeggiati come gli altri','Tutorial aggiornato con i nuovi pulsanti','Sui telefoni piccoli: schede del profilo, carriera, sfida del giorno e scelte della partita si leggono meglio','All\'inizio di un match del torneo l\'avviso dice chi inizia e non copre più il 20'],

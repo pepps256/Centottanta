@@ -318,8 +318,8 @@ const Tour=(()=>{
       const m=myMatch(t),R=rounds(t)[m.r];
       const o=opp(m.o),sd=t.sd?.[m.o]?'testa di serie n. '+t.sd[m.o]+' · ':'';
       $('tourBody').innerHTML=`<h3>Torneo in corso</h3><p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
-        (cust(m.o)?`<p class="note">${sd}${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
-          :`<p class="note">${o.from?sd+esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
+        (cust(m.o)?.n?`<p class="note">${sd}${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>` // rinominato: la descrizione del personaggio non c'entra
+          :`<p class="note">${o.from?sd+esc(cust(m.o)?.fl?(FLAGS.find(x=>x[0]===flagOf(m.o))||[,o.from])[1]:o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
       const c=cfgOf(t,m);$('tourPlay').hidden=false;$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
     }
