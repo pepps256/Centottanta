@@ -91,14 +91,18 @@ function dartSVG(D){
 const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
 const saveSet=()=>store.set('set',SET);
 /* nazionalità: solo bandiere di questa lista (anche quelle che arrivano da un avversario online) */
-const FLAGS=[['🇮🇹','Italia'],['🇦🇱','Albania'],['🇦🇷','Argentina'],['🇦🇺','Australia'],['🇦🇹','Austria'],['🇧🇪','Belgio'],['🇧🇷','Brasile'],['🇨🇦','Canada'],['🇨🇳','Cina'],['🇭🇷','Croazia'],['🇩🇰','Danimarca'],['🇪🇪','Estonia'],['🇵🇭','Filippine'],['🇫🇮','Finlandia'],['🇫🇷','Francia'],['🏴󠁧󠁢󠁷󠁬󠁳󠁿','Galles'],['🇩🇪','Germania'],['🇯🇵','Giappone'],['🇬🇷','Grecia'],['🇭🇰','Hong Kong'],['🇮🇳','India'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿','Inghilterra'],['🇮🇪','Irlanda'],['🇰🇪','Kenya'],['🇱🇻','Lettonia'],['🇱🇹','Lituania'],['🇲🇴','Macao'],['🇲🇦','Marocco'],['🇳🇴','Norvegia'],['🇳🇿','Nuova Zelanda'],['🇳🇱','Paesi Bassi'],['🇵🇱','Polonia'],['🇵🇹','Portogallo'],['🇬🇧','Regno Unito'],['🇨🇿','Repubblica Ceca'],['🇷🇴','Romania'],['🇸🇲','San Marino'],['🏴󠁧󠁢󠁳󠁣󠁴󠁿','Scozia'],['🇸🇬','Singapore'],['🇪🇸','Spagna'],['🇺🇸','Stati Uniti'],['🇿🇦','Sudafrica'],['🇸🇪','Svezia'],['🇨🇭','Svizzera'],['🇹🇷','Turchia'],['🇺🇦','Ucraina'],['🇭🇺','Ungheria']];
+/* l'Irlanda del Nord non ha un'emoji: si salva come sequenza di tag (🏴 + gbnir) e si disegna in SVG */
+const NIR='\u{1F3F4}\u{E0067}\u{E0062}\u{E006E}\u{E0069}\u{E0072}\u{E007F}';
+const FLAGS=[['🇮🇹','Italia'],['🇦🇱','Albania'],['🇦🇷','Argentina'],['🇦🇺','Australia'],['🇦🇹','Austria'],['🇧🇪','Belgio'],['🇧🇷','Brasile'],['🇨🇦','Canada'],['🇨🇳','Cina'],['🇭🇷','Croazia'],['🇩🇰','Danimarca'],['🇪🇪','Estonia'],['🇵🇭','Filippine'],['🇫🇮','Finlandia'],['🇫🇷','Francia'],['🏴󠁧󠁢󠁷󠁬󠁳󠁿','Galles'],['🇩🇪','Germania'],['🇯🇵','Giappone'],['🇬🇷','Grecia'],['🇭🇰','Hong Kong'],['🇮🇳','India'],['🏴󠁧󠁢󠁥󠁮󠁧󠁿','Inghilterra'],['🇮🇪','Irlanda'],[NIR,'Irlanda del Nord'],['🇰🇪','Kenya'],['🇱🇻','Lettonia'],['🇱🇹','Lituania'],['🇲🇴','Macao'],['🇲🇦','Marocco'],['🇳🇴','Norvegia'],['🇳🇿','Nuova Zelanda'],['🇳🇱','Paesi Bassi'],['🇵🇱','Polonia'],['🇵🇹','Portogallo'],['🇬🇧','Regno Unito'],['🇨🇿','Repubblica Ceca'],['🇷🇴','Romania'],['🇸🇲','San Marino'],['🏴󠁧󠁢󠁳󠁣󠁴󠁿','Scozia'],['🇸🇬','Singapore'],['🇪🇸','Spagna'],['🇺🇸','Stati Uniti'],['🇿🇦','Sudafrica'],['🇸🇪','Svezia'],['🇨🇭','Svizzera'],['🇹🇷','Turchia'],['🇺🇦','Ucraina'],['🇭🇺','Ungheria']];
 const okFlag=f=>FLAGS.some(x=>x[0]===f)?f:'';
 const myFlag=()=>okFlag(SET.fl)||'🇮🇹';
-const flagHTML=f=>f?`<span class="fl" aria-hidden="true">${f}</span>`:'';
+const NIR_SVG='<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M12 0h6v20h-6zM0 7h30v6H0z" fill="#cf142b"/><path d="M15 4.6l4.7 8.1h-9.4zM15 15.4l-4.7-8.1h9.4z" fill="#fff"/><path d="M13.9 8.4h2.2v3.6h-2.2z" fill="#cf142b"/><path d="M12.9 3.9h4.2l.5-2.3-1.2.9-1.4-1.6-1.4 1.6-1.2-.9z" fill="#f6c343"/><rect width="30" height="20" fill="none" stroke="rgba(0,0,0,.25)"/></svg>';
+const flagHTML=f=>!f?'':f===NIR?`<span class="fl svgf" aria-hidden="true">${NIR_SVG}</span>`:`<span class="fl" aria-hidden="true">${f}</span>`;
+const flagOpt=([f,n])=>`<option value="${f}">${f===NIR?'Nord Irlanda':f+' '+n}</option>`; // nei menu a tendina un SVG non si può mettere, e «Irlanda…» tagliato si confonderebbe con l'Irlanda
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=101; // stesso numero della cache in sw.js
+const APP_VER=102; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

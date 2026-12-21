@@ -266,7 +266,7 @@ const Screens=(()=>{
     if(S){S.P.forEach(p=>{if(!p.cpu&&p.name===old)p.name=v});if(S.cfg.names)S.cfg.names=S.cfg.names.map(n=>n===old?v:n);render();save()}
     myProfile('pr');toast('Ora ti chiami '+v);Cloud.touch();
   }
-  $('meFlag').innerHTML=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
+  $('meFlag').innerHTML=FLAGS.map(flagOpt).join('');
   $('meFlag').addEventListener('change',e=>{
     SET.fl=okFlag(e.target.value)||'🇮🇹';saveSet();
     if(S){S.P.forEach(p=>{if(!p.cpu&&!p.net&&p.name===SET.me)p.flag=SET.fl});render();save()}

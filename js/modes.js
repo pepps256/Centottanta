@@ -105,7 +105,7 @@ const TRAINING={
     },
     big:p=>p.target>21?'✓':p.target===21?'Bull':'D'+p.target,small:p=>p.st.darts+' freccette',
     hint:p=>'Colpisci il <b>'+(p.target===21?'Bull':'doppio '+p.target)+'</b>',
-    glow:p=>p.target<=20?{n:p.target,ring:'d'}:{bull:true},result:p=>p.fail?null:p.st.darts,
+    glow:()=>null,result:p=>p.fail?null:p.st.darts, // niente evidenziato: il doppio da colpire è scritto nella scheda
     dblT:p=>p.target>21?null:p.target===21?'Bull':'D'+p.target
   },
   ladder:{

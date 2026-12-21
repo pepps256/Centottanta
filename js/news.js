@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    102:['Giro dei doppi: sul bersaglio non si accende più niente, come all\'inizio (il doppio da colpire è scritto nella scheda)','Arriva la bandiera dell\'Irlanda del Nord: nel profilo, in «Personalizza il mondiale» e nell\'elenco da incollare (scrivi «Irlanda del Nord» o «Nord Irlanda»)','Elenco incollato: un paese che l\'app non conosce non finisce più dentro il nome'],
     101:['Nomi interi nelle schede: il «9» del 9 darter va nell\'angolo e i nomi lunghi dei personaggi non vengono più tagliati'],
     100:['Punteggio più chiaro: in alto quanti set o leg servono per vincere, nelle schede i set e le leg vinti','Le freccette si cambiano solo prima del primo tiro (o a partita finita)','Finita una partita resti sul bersaglio con le ultime freccette: per giocarne un\'altra tocca Gioca'],
     99:['Allenamenti e sfida del giorno: la prima volta non dice più «Nuovo record», ma che ora hai un record da battere'],

@@ -65,7 +65,7 @@ const Tour=(()=>{
       {id:'w_bicycle',n:'The Bicycle',from:'Paesi Bassi',fl:'🇳🇱',e:5.02,dbl:0.91,pref:20,speed:0.9,avg:113,bio:'Costante: pedala, pedala e non si ferma mai.'},
       {id:'w_pierogi',n:'Pierogi',from:'Polonia',fl:'🇵🇱',e:5,dbl:0.94,pref:20,speed:1.28,avg:113,bio:'Ripieno di sorprese: non sai mai cosa ti aspetta.'},
       {id:'w_marmalade',n:'Marmalade',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:5.07,dbl:0.95,pref:20,speed:0.89,avg:113,bio:'Lento come la colazione della domenica, ma dolcissimo sui doppi.'},
-      {id:'w_causeway',n:'Causeway',from:'Irlanda del Nord',fl:'🇬🇧',e:4.95,dbl:1.07,pref:20,speed:0.87,avg:112,bio:'Gradino dopo gradino, come le colonne di basalto.'},
+      {id:'w_causeway',n:'Causeway',from:'Irlanda del Nord',fl:NIR,e:4.95,dbl:1.07,pref:20,speed:0.87,avg:112,bio:'Gradino dopo gradino, come le colonne di basalto.'},
       {id:'w_soda',n:'Soda Bread',from:'Irlanda',fl:'🇮🇪',e:5.09,dbl:0.93,pref:20,speed:1.33,avg:112,bio:'Semplice, genuino, sempre al suo posto.'},
       {id:'w_bagpipe',n:'Bagpipe',from:'Scozia',fl:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',e:5.16,dbl:0.9,pref:20,speed:0.9,avg:112,bio:'Rumoroso e simpatico, il pubblico lo adora.'},
       {id:'w_roast',n:'Sunday Roast',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:4.83,dbl:0.86,pref:19,speed:1.26,avg:112,bio:'Gioca solo nel fine settimana, ma non lo dite agli avversari.'},
@@ -90,7 +90,7 @@ const Tour=(()=>{
       {id:'w_phonebox',n:'Red Phonebox',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:5.52,dbl:1.01,pref:20,speed:0.71,avg:108,bio:'Sempre lì, al solito posto: non si sposta per nessuno.'},
       {id:'w_pigeon',n:'The Pigeon',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:5.5,dbl:0.94,pref:20,speed:1,avg:108,bio:'Gira per tutti i pub di Londra e in ognuno ha lasciato un record.'},
       {id:'w_strudel',n:'Strudel',from:'Austria',fl:'🇦🇹',e:5.37,dbl:0.98,pref:20,speed:0.74,avg:108,bio:'Strato dopo strato, avvolge l\'avversario.'},
-      {id:'w_linen',n:'Linen',from:'Irlanda del Nord',fl:'🇬🇧',e:5.64,dbl:0.85,pref:20,speed:0.97,avg:108,bio:'Liscio e senza una piega: nessun errore di troppo.'},
+      {id:'w_linen',n:'Linen',from:'Irlanda del Nord',fl:NIR,e:5.64,dbl:0.85,pref:20,speed:0.97,avg:108,bio:'Liscio e senza una piega: nessun errore di troppo.'},
       {id:'w_amber',n:'Amber',from:'Polonia',fl:'🇵🇱',e:5.7,dbl:0.8,pref:20,speed:0.92,avg:108,bio:'Caldo come l\'ambra del Baltico, duro come la pietra.'},
       {id:'w_crumpet',n:'Crumpet',from:'Inghilterra',fl:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',e:5.38,dbl:1.04,pref:20,speed:1.03,avg:108,bio:'Burro e marmellata prima di ogni partita, guai a chi glieli tocca.'},
       {id:'w_waffle',n:'Waffle',from:'Belgio',fl:'🇧🇪',e:5.14,dbl:0.91,pref:19,speed:1.08,avg:108,bio:'A quadretti, ordinato, ogni freccetta nella sua casella.'},
@@ -369,7 +369,7 @@ const Tour=(()=>{
   /* ---------- personalizza il mondiale: nomi e bandiere scelti dall'utente, con esporta e importa ---------- */
   const W=()=>ROSTER.mondo;
   const cleanName=n=>String(n||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,40);
-  const flagOpts=FLAGS.map(([f,n])=>`<option value="${f}">${f} ${n}</option>`).join('');
+  const flagOpts=FLAGS.map(flagOpt).join('');
   function custom(){
     $('wcmList').innerHTML=W().map(o=>{const c=cust(o.id)||{};
       return `<div class="wcr"><small>${flagHTML(o.fl)}${esc(o.n)} · media ${o.avg}</small><div class="wci">`+
@@ -422,11 +422,16 @@ const Tour=(()=>{
   /* lista scritta a mano, una riga per giocatore: «The Comet = Nome 🇮🇹» oppure «The Comet = Nome (Italia)» */
   const key=t=>String(t).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
   const FL_BY_LEN=[...FLAGS].sort((a,b)=>b[0].length-a[0].length);
+  const ALIAS={nordirlanda:NIR,irlandadelnord:NIR,northernireland:NIR,ulster:NIR,inghilterra:FLAGS.find(x=>x[1]==='Inghilterra')[0],england:FLAGS.find(x=>x[1]==='Inghilterra')[0],
+    scotland:FLAGS.find(x=>x[1]==='Scozia')[0],wales:FLAGS.find(x=>x[1]==='Galles')[0],olanda:FLAGS.find(x=>x[1]==='Paesi Bassi')[0],netherlands:FLAGS.find(x=>x[1]==='Paesi Bassi')[0],
+    belgium:FLAGS.find(x=>x[1]==='Belgio')[0],germany:FLAGS.find(x=>x[1]==='Germania')[0],ireland:FLAGS.find(x=>x[1]==='Irlanda')[0],usa:FLAGS.find(x=>x[1]==='Stati Uniti')[0],
+    uk:FLAGS.find(x=>x[1]==='Regno Unito')[0],granbretagna:FLAGS.find(x=>x[1]==='Regno Unito')[0]};
+  const country=t=>{const k=key(t);return (FLAGS.find(([,cn])=>key(cn)===k)||[])[0]||ALIAS[k]||''};
   function importList(raw){
     const lines=raw.split(/\n/).map(l=>l.trim()).filter(Boolean);
     if(!lines.length) return $('wcmMsg').textContent='Incolla qui il codice o la lista dei nomi.';
     const cur={};for(const o of W()) cur[o.id]={n:cust(o.id)?.n||'',fl:cust(o.id)?.fl||''}; // si cambiano solo i giocatori nella lista
-    let n=0;const bad=[];
+    let n=0;const bad=[],unk=[];
     for(const l of lines){
       const m=l.replace(/^[-•*\s]+|^\d+[.)]\s*/,'').match(/^(.+?)\s*(?:=|→|->|:)\s*(.*)$/);
       const left=m&&m[1].replace(/\s*\([^)]*\)\s*$/,''); // l'elenco completo ha «(Inghilterra, media 120)» dopo il nome
@@ -436,14 +441,17 @@ const Tour=(()=>{
       let name=m[2].trim(),fl='';
       const f=FL_BY_LEN.find(([e])=>name.endsWith(e));
       if(f){fl=f[0];name=name.slice(0,-f[0].length).trim()}
-      else{const c=name.match(/[(,]\s*([^(),]+?)\s*\)?$/),k=c&&FLAGS.find(([,cn])=>key(cn)===key(c[1]));if(k){fl=k[0];name=name.slice(0,c.index).trim()}}
+      else{const c=name.match(/[(,]\s*([^(),]+?)\s*\)?$/),k=c&&country(c[1]);
+        if(k){fl=k;name=name.slice(0,c.index).trim()}
+        else if(c&&c[0][0]==='('){unk.push(c[1]);name=name.slice(0,c.index).trim()}} // paese tra parentesi che non conosco: non finisce nel nome
       const f2=!fl&&FL_BY_LEN.find(([e])=>name.startsWith(e));if(f2){fl=f2[0];name=name.slice(f2[0].length).trim()}
       cur[o.id]={n:name||cur[o.id].n,fl:fl||cur[o.id].fl};n++;
     }
     if(n) setAll(cur);
     custom();
     $('wcmMsg').textContent=(n?`Cambiati ${n} ${n===1?'giocatore':'giocatori'}.`:'Non ho trovato nessun giocatore da cambiare.')+
-      (bad.length?` Righe non riconosciute: ${bad.map(b=>'«'+b+'»').join(', ')}. Scrivi a sinistra il nome originale, come «The Comet = Nome».`:'');
+      (bad.length?` Righe non riconosciute: ${bad.map(b=>'«'+b+'»').join(', ')}. Scrivi a sinistra il nome originale, come «The Comet = Nome».`:'')+
+      (unk.length?` Paesi che non conosco: ${[...new Set(unk)].map(u=>'«'+u+'»').join(', ')} (lì è rimasta la bandiera di prima: scegli quella giusta dal menu).`:'');
     if(!n) $('wcmCode').value=raw;
   }
   $('wcmSave').addEventListener('click',()=>{const n=setAll(readForm());Screens.close('wcm');toast(n?'Nomi del mondiale salvati':'Mondiale con i nomi originali')});
