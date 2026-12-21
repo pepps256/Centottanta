@@ -45,7 +45,7 @@ const Sound=(()=>{
     tone(150*k,.09,.55,'sine',.003,82*k);             // il pannello che assorbe il colpo
     tone(255*k,.055,.12,'triangle',.008,210*k);       // il fusto che vibra un attimo
   }
-  function vib(p){try{SET.vib&&navigator.vibrate&&navigator.vibrate(p)}catch(_){}}
+  function vib(p){try{SET.vib&&navigator.vibrate&&navigator.userActivation?.hasBeenActive!==false&&navigator.vibrate(p)}catch(_){}} // prima del primo tocco il telefono non vibra comunque
 
   const fx={
     hit(h){
