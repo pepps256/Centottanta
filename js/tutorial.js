@@ -2,9 +2,9 @@
 const Tutorial=(()=>{
   let step=-1,lands=0,lastMsg='';
   const hand=$('hand');
-  function coach(t,s,btns=[]){
+  function coach(t,s,btns=[],last){
     $('coach').classList.add('on');$('coachT').textContent=t;$('coachS').textContent=s||'';
-    btns=[...btns,['Salta',end,true]];
+    if(!last) btns=[...btns,['Salta',end,true]];
     $('coachB').innerHTML=btns.map((b,i)=>`<button type="button" class="btn${b[2]?' ghost':''}" data-i="${i}">${b[0]}</button>`).join('');
     $('coachB').onclick=e=>{const b=e.target.closest('button');if(b) btns[+b.dataset.i][1]()};
   }
@@ -24,7 +24,7 @@ const Tutorial=(()=>{
       coach(d.l==='Fuori'?'Fuori bersaglio, capita!':'Preso: '+d.l+'!',fb+' Tira le altre freccette del turno.');
     }
     if(n===5) coach('Ogni turno sono 3 freccette.','Tocca il tuo nome in alto per cambiare freccette. Se alzi il dito senza scorrere in alto, la freccetta non parte.',[['Avanti',()=>go(6)]]);
-    if(n===6) coach('Con «Gioca» trovi partita veloce, carriera, allenamenti e sfida del giorno. Nel menu ☰ sfide con gli amici e impostazioni.','Buon divertimento!',[['Gioca',end]]);
+    if(n===6) coach('In «Gioca» trovi partita veloce, carriera, allenamenti e amici. In «Oggi» la sfida del giorno, in «Tornei» si va dal bar al Mondiale.','Buon divertimento!',[['Gioca',end]],true);
   }
   on('aimstart',()=>{if(step===1) go(2)});
   on('aimmove',()=>{if(step===2) go(3)});

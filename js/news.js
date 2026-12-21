@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    94:['I primi obiettivi della prima partita ora vengono festeggiati come gli altri','Tutorial aggiornato con i nuovi pulsanti','Sui telefoni piccoli: schede del profilo, carriera, sfida del giorno e scelte della partita si leggono meglio','Il doppio da colpire negli allenamenti ora lampeggia ed è ben visibile','All\'inizio di un match del torneo l\'avviso dice chi inizia e non copre più il 20'],
     93:['Mezzanotte ora si sblocca battendo Il Barone in carriera (chi le ha già se le tiene)','Bis e Bacheca piena contano solo i tornei dal regionale in su','Nuovi obiettivi: Campione d\'Italia, Bed & breakfast, Shanghai, Tre nel letto e Madhouse'],
     92:['Freccette Azzurra ribilanciate: 25 g ma con meno presa, ora stanno tra le Barolo e le Maestrale (fare un Big Fish è più difficile che vincere il nazionale)'],
     91:['Freccette nuove: Azzurra, 25 g con una presa fitta. Si sbloccano vincendo il Torneo nazionale; se lo hai già vinto sono già tue'],

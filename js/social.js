@@ -42,7 +42,7 @@ const Social=(()=>{
     const res=old?fmtScore(mt,mine0.v):!mine?null:mine.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day?'in corso':'abbandonata'):fmtScore(t,mine.v);
     const rec=t.rec===false?null:P.train[t.id]??null;
     $('dailyTop').innerHTML=`<p class="sub">Nuova sfida ${when} alle ${RESET_H}:00 · tra ${hh?hh+' h ':''}${mm} min</p>
-      <div class="figs"><div class="fig big"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
+      <div class="figs"><div class="fig big dch"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
       ${res!=null?`<div class="fig"><b>${res}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>`:''}
       ${rec!=null?`<div class="fig"><b>${fmtScore(t,rec)}</b><span>il tuo record</span></div>`:''}</div>`;
     $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}

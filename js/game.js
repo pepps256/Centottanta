@@ -198,9 +198,10 @@ function render(){
   cpuTick();
 }
 let tt=0;
-function toast(msg,big){
+function toast(msg,big,small){
   const e=$('toast');e.textContent=msg;e.className='show'+(big?' big':'');
-  clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',big?1300:1400);
+  if(small){const s=document.createElement('small');s.textContent=small;e.append(s)} // riga piccola sotto il titolo
+  clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',big?Math.max(1300,(msg+(small||'')).length*40):1400);
 }
 
 /* abbandona: in partita veloce contro la CPU, online e negli allenamenti; non entra nelle statistiche */

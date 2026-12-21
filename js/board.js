@@ -107,8 +107,10 @@ function frame(t){
   const p=S.P[S.cur],gl=S.done?null:modeOf(S).glow(p,S);
   if(gl){
     ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.fillStyle='rgba(255,214,90,.4)';
-    if(gl.bull){ctx.beginPath();ctx.arc(0,0,15.9,0,7);ctx.fill()}
-    else if(gl.ring==='d'){wedge(ctx,SEG.indexOf(gl.n),160,172);ctx.fill()}
+    // bersagli piccoli (doppio, Bull): pieno che pulsa e bordo acceso, se no non si vedono
+    const hot=()=>{ctx.fillStyle=`rgba(255,214,90,${.55+.3*Math.sin(t/220)})`;ctx.fill();ctx.strokeStyle='#ffe08a';ctx.lineWidth=2.5/sc;ctx.stroke()};
+    if(gl.bull){ctx.beginPath();ctx.arc(0,0,15.9,0,7);hot()}
+    else if(gl.ring==='d'){wedge(ctx,SEG.indexOf(gl.n),160,172);hot()}
     else{wedge(ctx,SEG.indexOf(gl.n),15.9,170);ctx.fill()}
     ctx.restore();
   }

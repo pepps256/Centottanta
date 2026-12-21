@@ -289,7 +289,7 @@ const Tour=(()=>{
     const t=T(),m=t&&myMatch(t);if(!m) return;
     const R=rounds(t)[m.r],o=opp(m.o);
     newGame({mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
-    setTimeout(()=>toast(R.n+' contro '+nameOf(m.o)),1400);
+    toast(R.n,true,'contro '+nameOf(m.o)+' · inizia '+S.P[S.cur].name); // al posto di «Inizia…», al centro e senza coprire il 20
   }
   /* come è finito un torneo concluso */
   function fate(t){

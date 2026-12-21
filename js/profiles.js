@@ -35,7 +35,7 @@ const Prof=(()=>{
     const k=key(name);
     if(!all[k]&&create) all[k]={name:String(name).trim(),created:Date.now(),dart:null,
       g:{games:0,wins:0,legs:0,legsWon:0,darts:0,pts:0,best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0},
-      train:{},daily:{},career:0,cv:CV,heat:{},hist:[]};
+      train:{},daily:{},career:0,cv:CV,heat:{},hist:[],ach:{}};
     return all[k];
   }
   function list(){return Object.values(all).sort((a,b)=>(b.hist.at(-1)?.d||b.created)-(a.hist.at(-1)?.d||a.created))}

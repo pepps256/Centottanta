@@ -294,7 +294,7 @@ const Screens=(()=>{
     const done=me().career;$('carReset').style.display=done?'':'none';
     $('oppList').innerHTML=OPP.map((o,i)=>{
       const st=i<done?'done':i===done?'next':'lock';
-      return `<button type="button" class="opp ${st}" data-i="${i}"${st==='lock'?' disabled':''}><span class="av" style="background:${o.col}">${o.n.replace(/^(Il|La|Nonno) /,'')[0]}</span><span><b>${esc(o.n)}</b><span>${st==='lock'?'Batti prima '+esc(OPP[i-1].n):esc(o.bio)}</span></span><span class="lv">${st==='done'?(o.f?'battuta':'battuto'):'media '+o.avg}<br>al meglio di ${2*o.legs-1}</span></button>`;
+      return `<button type="button" class="opp ${st}" data-i="${i}"${st==='lock'?' disabled':''}><span class="av" style="background:${o.col}">${o.n.replace(/^(Il|La|Nonno) /,'')[0]}</span><span><b>${esc(o.n)}</b><span>${st==='lock'?'Batti prima '+esc(OPP[i-1].n):esc(o.bio)}</span><span class="lv">${st==='done'?(o.f?'battuta':'battuto'):'media '+o.avg} · al meglio di ${2*o.legs-1}</span></span></button>`;
     }).join('');
     open('career');
   }
