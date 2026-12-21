@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    88:['Il Torneo regionale ora è tutto ligure: dieci personaggi da Genova, Camogli, Savona, Sanremo, Imperia, Portovenere, Cinque Terre, Varazze e Rapallo. La forza è la stessa di prima'],
     87:['Mondiale aggiornato a quello in corso: i 127 avversari hanno nazionalità e forza dei partecipanti veri del Mondiale 2026/27, calcolate con il ranking e le medie del 2026 (non con i risultati di questo Mondiale). I nomi restano inventati','Nuove bandiere: Macao e Turchia'],
     86:['Torneo nazionale con 15 personaggi tutti nuovi, diversi da quelli del regionale e più forti: medie da 85 a 97, il più forte è Il Duca di Roma'],
     85:['Nuovo Torneo nazionale: tu e i 15 più forti d\'Italia, sempre gli stessi, dagli ottavi alla finale','Il Mondiale ora è come quello vero: 128 giocatori e sette turni, con le teste di serie. I partecipanti sono sempre gli stessi 127 personaggi, a ogni Mondiale cambia solo il tabellone','Forza e nazionalità dei personaggi del Mondiale vengono dai partecipanti del Mondiale vero; i nomi sono inventati','Leg brevi nei primi turni, set dai quarti in poi. Se vieni eliminato il torneo va avanti fino al vincitore','Obiettivo Tris di coppe diventa Poker di coppe: vinci un torneo per ogni livello'],

@@ -4,7 +4,7 @@
 const Tour=(()=>{
   const LEVELS=[
     {id:'bar',n:'Torneo del bar',d:'Otto giocatori, avversari più morbidi del solito',k:1.25,size:8},
-    {id:'reg',n:'Torneo regionale',d:'Otto giocatori dal circuito regionale',k:1,size:8},
+    {id:'reg',n:'Torneo regionale',d:'Otto giocatori, tutti liguri',k:1,size:8},
     {id:'naz',n:'Torneo nazionale',d:'I 15 più forti d\'Italia, sempre loro: si parte dagli ottavi',k:1,size:16},
     {id:'mondo',n:'Mondiale',d:'128 giocatori e sette turni, come quello vero',k:.82,size:128}
   ];
@@ -18,16 +18,16 @@ const Tour=(()=>{
      i nomi sono tutti inventati */
   const ROSTER={
     reg:[
-      {id:'r_mirko',n:'Mirko «Trattore» Bonetti',from:'Emilia',sig:12.5,dbl:1.1,pref:20,speed:1.1,dart:'vesuvio',avg:68,bio:'Lavora nei campi all\'alba e la sera spinge sul 20 come sull\'acceleratore.'},
-      {id:'r_lucia',f:1,n:'Lucia la Sarta',from:'Toscana',sig:10.7,dbl:.8,pref:20,speed:1.2,dart:'laguna',avg:74,bio:'Mano ferma da ago e filo: sui doppi non trema.'},
-      {id:'r_comm',n:'Il Commendatore',from:'Lombardia',sig:11.2,dbl:1,pref:20,speed:1.3,dart:'mezzanotte',avg:78,bio:'Arriva in giacca e cravatta e tira come se firmasse un contratto.'},
-      {id:'r_peppe',n:'Peppe «Scugnizzo» Esposito',from:'Campania',sig:9.9,dbl:1.2,pref:20,speed:.7,dart:'vesuvio',avg:80,bio:'Velocissimo e sfrontato: a volte esagera.'},
-      {id:'r_franca',f:1,n:'Franca dei Navigli',from:'Milano',sig:8.3,dbl:.9,pref:19,speed:1,dart:'limoncello',avg:82,bio:'Preferisce il 19 e non cambia idea per nessuno.'},
-      {id:'r_gigi',n:'Gigi «Polenta» Bortolin',from:'Veneto',sig:9.2,dbl:1,pref:20,speed:1.4,dart:'dolomiti',avg:84,bio:'Lento come la polenta sul fuoco, ma alla fine è sempre pronto.'},
-      {id:'r_sardo',n:'Il Sardo Silenzioso',from:'Sardegna',sig:8.7,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:86,bio:'Non ha mai detto una parola in pedana. Parlano le freccette.'},
-      {id:'r_rocco',n:'Rocco «Trullo» Lattanzio',from:'Puglia',sig:7.5,dbl:1,pref:20,speed:.9,dart:'scirocco',avg:87,bio:'Solido come i muri di casa sua.'},
-      {id:'r_nico',f:1,n:'Nicoletta la Ciclista',from:'Liguria',sig:7.2,dbl:.95,pref:20,speed:.8,dart:'scirocco',avg:89,bio:'Arriva in bici, scalda il braccio in salita e non si ferma più.'},
-      {id:'r_salvo',n:'Zio Salvo da Palermo',from:'Sicilia',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione regionale in carica. Ne ha viste di tutti i colori.'}
+      {id:'l_baciccia',n:'Baciccia «Pesto» Parodi',from:'Genova',sig:12.5,dbl:1.1,pref:20,speed:1.1,dart:'vesuvio',avg:68,bio:'Al bar del porto tira tra una focaccia e l\'altra, con il basilico sempre in tasca.'},
+      {id:'l_marinella',f:1,n:'Marinella la Pescatrice',from:'Camogli',sig:10.7,dbl:.8,pref:20,speed:1.2,dart:'laguna',avg:74,bio:'Si alza prima dell\'alba per tirare su le reti: la mano non le trema mai.'},
+      {id:'l_armatore',n:'L\'Armatore',from:'Genova',sig:11.2,dbl:1,pref:20,speed:1.3,dart:'mezzanotte',avg:78,bio:'Ha tre navi e una sola passione: il triplo 20, trattato come un affare da chiudere.'},
+      {id:'l_ciccio',n:'Ciccio «Fainà» Ferrari',from:'Savona',sig:9.9,dbl:1.2,pref:20,speed:.7,dart:'vesuvio',avg:80,bio:'Veloce e bollente come la farinata appena uscita dal forno: a volte si scotta.'},
+      {id:'l_rosetta',f:1,n:'Rosetta dei Fiori',from:'Sanremo',sig:8.3,dbl:.9,pref:19,speed:1,dart:'limoncello',avg:82,bio:'Fa la fiorista: preferisce il 19 come le rose rosse, e non cambia idea per nessuno.'},
+      {id:'l_gianni',n:'Gianni «Carruggio» Lanteri',from:'Imperia',sig:9.2,dbl:1,pref:20,speed:1.4,dart:'dolomiti',avg:84,bio:'Lento come chi sale per i vicoli in salita, ma in cima ci arriva sempre.'},
+      {id:'l_faro',n:'Il Guardiano del Faro',from:'Portovenere',sig:8.7,dbl:.85,pref:20,speed:1.1,dart:'laguna',avg:86,bio:'Passa le notti da solo sul promontorio: in pedana non dice una parola.'},
+      {id:'l_tino',n:'Tino «Muretto» Bisso',from:'Cinque Terre',sig:7.5,dbl:1,pref:20,speed:.9,dart:'scirocco',avg:87,bio:'Solido come i muretti a secco delle sue vigne a picco sul mare.'},
+      {id:'r_nico',f:1,n:'Nicoletta la Ciclista',from:'Varazze',sig:7.2,dbl:.95,pref:20,speed:.8,dart:'scirocco',avg:89,bio:'Arriva in bici, scalda il braccio in salita e non si ferma più.'},
+      {id:'l_comandante',n:'Il Comandante del Golfo',from:'Rapallo',sig:8.3,dbl:.8,pref:20,speed:1.2,dart:'murano',avg:91,bio:'Il campione ligure in carica: ha girato tutti i porti del Mediterraneo e ha vinto in ognuno.'}
     ],
     naz:[
       {id:'n_bepi',n:'Bepi «Speck» Oberhofer',from:'Trentino',e:8.49,dbl:0.95,pref:20,speed:1.3,avg:85,bio:'Scende dalle malghe con le freccette in tasca e il pane nero nello zaino.'},
@@ -194,9 +194,10 @@ const Tour=(()=>{
   const playIt=R=>'Gioca '+R.a.replace(/^al /,'il ').replace(/^agli /,'gli ').replace(/^ai /,'i ').replace(/^in /,'la ');
   const ME='me';
   const P=()=>Prof.get(SET.me);
-  /* i campioni del mondiale sono cambiati: un torneo già iniziato continua con i nuovi, di forza simile */
+  /* i personaggi del mondiale e del regionale sono cambiati: un torneo già iniziato continua con i nuovi, di forza simile */
   const OLD={w_faro:'w_roast',w_mulino:'w_marmalade',w_origami:'w_storm',w_tango:'w_locksmith',w_fiordo:'w_boomerang',w_canguro:'w_decker',
-    w_ambra:'w_tulip',w_metronomo:'w_daffodil',w_postino:'w_lochness',w_orologiaio:'w_silent',w_trifoglio:'w_glacier',w_onda:'w_alien'};
+    w_ambra:'w_tulip',w_metronomo:'w_daffodil',w_postino:'w_lochness',w_orologiaio:'w_silent',w_trifoglio:'w_glacier',w_onda:'w_alien',
+    r_mirko:'l_baciccia',r_lucia:'l_marinella',r_comm:'l_armatore',r_peppe:'l_ciccio',r_franca:'l_rosetta',r_gigi:'l_gianni',r_sardo:'l_faro',r_rocco:'l_tino',r_salvo:'l_comandante'}; // il regionale è diventato ligure
   function migrate(t){
     if(!t||!t.draw.some(id=>OLD[id])) return t;
     const m=id=>OLD[id]||id;
