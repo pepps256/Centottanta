@@ -202,12 +202,18 @@ function render(){
     const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${c.legs}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(c.legs,p.legs)}</span>`:''}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
 
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}<span class="nx">${esc(p.name)}</span>${many?'':`<span class="dn">${D.n}</span>`}${nine}</b><strong><span>${M.big(p,S)}</span>${legs}</strong><small>${small}</small></button>`;
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${many?'':`<span class="dn">${D.n}</span>`}</b>${nine}<strong><span>${M.big(p,S)}</span>${legs}</strong><small>${small}</small></button>`;
   }).join('');
-  // nomi lunghi: si rimpiccioliscono un po' per stare interi nella scheda; se non basta vanno su due righe
-  for(const el of $('players').querySelectorAll('.nx')){
-    let fs=14;while(el.scrollWidth>el.clientWidth+1&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}
-    if(el.scrollWidth>el.clientWidth+1){el.classList.add('two');fs=13;el.style.fontSize=fs+'px';while(el.scrollHeight>el.clientHeight+1&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
+  // nomi lunghi: prima sparisce il nome delle freccette (in tutte le schede), poi il nome si rimpicciolisce,
+  // poi va a capo su due righe e solo come ultima cosa si spezza una parola
+  const nxs=[...$('players').querySelectorAll('.nx')],wide=el=>{const r=document.createRange();r.selectNodeContents(el);return el.scrollWidth>el.clientWidth||r.getBoundingClientRect().width>el.getBoundingClientRect().width+.3},tall=el=>el.scrollHeight>el.clientHeight+1;
+  if(nxs.some(wide)) for(const d of $('players').querySelectorAll('.dn')) d.hidden=true;
+  for(const el of nxs){
+    let fs=14;while(wide(el)&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}
+    if(!wide(el)) continue;
+    el.classList.add('two');fs=13;el.style.fontSize=fs+'px';
+    while((wide(el)||tall(el))&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}
+    if(wide(el)||tall(el)){el.classList.add('brk');fs=13;el.style.fontSize=fs+'px';while(tall(el)&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
   }
   const t=S.turn,cells=[0,1,2].map(i=>{
     const d=t[i];

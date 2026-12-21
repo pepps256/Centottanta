@@ -46,7 +46,7 @@ h1{font-size:24px}
 .pl{flex:1 1 0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:8px 10px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:background .2s}
 .pl.on{background:var(--accent);border-color:var(--accent)}
 .pl b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
-.pl .nx{overflow:hidden;text-overflow:ellipsis}.pl .nx.two{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.pl .dn{margin-left:auto;flex:none;font-size:13px;font-weight:500;opacity:.8}
+.pl .nx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl .nx i{display:inline-block;vertical-align:.04em;margin-right:6px}.pl .nx .fl{margin-right:5px}.pl .nx.two{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.pl .nx.brk{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}.pl .dn{margin-left:auto;flex:none;font-size:13px;font-weight:500;opacity:.8}
 .pl i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4)}
 .pl strong{display:block;font:400 clamp(26px,8vw,36px)/1.05 var(--slab)}
 .pl small{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl.on small{color:#fff;opacity:.85}
@@ -195,8 +195,7 @@ td.win,.note.win{color:var(--win);font-weight:700}td.loss,.note.loss{color:var(-
 .figs.last5{grid-template-columns:1fr 1fr}
 .pl,.pl strong{position:relative}
 .pl strong{display:flex;align-items:center;gap:6px}
-.pl b .nine{position:static;transform:none;flex:none;margin-left:auto;width:22px;height:22px;font-size:15px;border-radius:6px;border-width:1.5px;box-shadow:0 0 8px rgba(170,100,255,.8);animation:none} /* nella riga del nome */
-.pl b .dn+.nine{margin-left:4px}
+.pl>.nine{top:-9px;right:-7px;transform:none;z-index:2;width:24px;height:24px;font-size:16px;border-radius:7px;border-width:1.5px;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 10px rgba(170,100,255,.8);animation:none} /* nell'angolo della scheda: non ruba spazio al nome */
 .pl .cnt{margin-left:auto;display:grid;gap:4px;font:700 10px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
 .pl .cnt span{display:flex;align-items:center;justify-content:flex-end;gap:3px}
 .pl .cnt em{font-style:normal;opacity:.75;margin-right:2px}
