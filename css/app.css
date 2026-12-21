@@ -298,6 +298,8 @@ details.achd h3{font-size:16px;margin-top:14px}
 .v180{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
 .v180>div{flex:1;min-width:0;text-align:center}.v180 b{display:block;font:400 40px/1 var(--slab);color:var(--dim)}.v180 .top b{color:var(--cream)}
 .v180 span{display:block;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.v180.res{flex-wrap:wrap}.v180 .v180n{flex-basis:100%;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--dim)}
+#sumSub .cl{display:block;margin-top:4px;font-size:14px}
 .v180 em{font:400 15px/1 var(--slab);font-style:normal;color:#24170f;background:var(--cream);padding:6px 8px;border-radius:8px;flex:none}
 .h2h em{background:none;color:var(--dim);font-size:28px;padding:0}.li .gr b.win{color:var(--win)}.li .gr b.loss{color:var(--loss)}
 .cups{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px}

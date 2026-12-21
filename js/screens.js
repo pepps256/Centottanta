@@ -110,11 +110,13 @@ const Screens=(()=>{
       title=w.name+(G.P.length>1?' vince!':' ha chiuso!');
       if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
       else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
-      else if(c.legs>1||c.sets>1) sub=G.P.map(p=>esc(p.name)+' '+(c.sets>1?p.sets+' set':p.legsTotal||0)).join(' · ')+(c.sets>1?'':' leg');
-      if(G.P.length>1){ // i 180 dei due giocatori, uno accanto all'altro, subito in vista
-        const top=Math.max(...G.P.map(p=>p.st.t180));
-        body+=`<div class="v180">${G.P.map((p,i)=>`${i?'<em>180</em>':''}<div class="${top&&p.st.t180===top?'top':''}"><b>${p.st.t180}</b><span>${esc(p.name)}</span></div>`).join('')}</div>`;
+      const cl=closing(G);if(cl) sub+=sub?`<span class="cl">${cl}</span>`:cl; // come si è chiusa: sempre l'ultima riga
+      if(G.P.length>1){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
+        const sets=c.sets>1,val=p=>sets?p.sets:(p.legsTotal||0),t180=G.P.some(p=>p.st.t180);
+        body+=`<div class="v180 res">${G.P.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${i===G.winner?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
+          (t180?`<p class="v180n">180: ${G.P.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
       }
+      if(rec.tour?.recap) body+=tourRecap(rec.tour.recap);
       for(const [i,p] of G.P.entries()){
         const st=p.st,D=dById(p.dart);
         body+=`<div class="pblock"><h3><i style="background:${swatch(D)}"></i>${esc(p.name)}</h3><div class="figs">`;
@@ -136,6 +138,17 @@ const Screens=(()=>{
     open('sum');
     const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
     hc.replaceWith(Object.assign(img,{className:'heat',id:'sumHeat'}));
+  }
+  /* la chiusura della partita: con quanto, con quali freccette e in quante freccette nella leg */
+  function closing(G){
+    const L=G.log.at(-1);if(!L||L.bust||!modeOf(G).x01) return '';
+    const ds=L.ds.filter(l=>l!=='Fuori'),n=G.log.filter(l=>l.p===L.p&&l.leg===L.leg).reduce((a,l)=>a+l.ds.length,0);
+    return (G.leg>1?'Ultima leg chiusa':'Chiusa')+' con '+L.tot+' ('+ds.join(' · ')+') in '+n+' freccette';
+  }
+  /* torneo vinto: il percorso turno per turno e le tue cifre su tutto il torneo */
+  function tourRecap(R){
+    const rows=R.path.map(x=>`<div class="li"><span class="gr"><b>${esc(x.n)}</b><span>${flagHTML(x.fl)}${esc(x.o)}</span></span><em class="win">${x.s[0]}–${x.s[1]}${x.set?' set':''}</em></div>`).join('');
+    return `<h3>Il tuo torneo</h3><div class="figs">${fig(R.avg,R.all?'media del torneo':'media ('+R.n+' partite)')+fig(R.t180,'180')+fig(R.co||'–','chiusura max')+fig(R.darts,'freccette')}</div><div class="lst">${rows}</div>`;
   }
   /* doppi deboli: oggi contro com'eri prima */
   function wdTable(par,D){

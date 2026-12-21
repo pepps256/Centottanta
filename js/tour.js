@@ -272,9 +272,10 @@ const Tour=(()=>{
       else res.push(sim(f[i],f[i+1],t,m.r));
     }
     t.res[m.r]=res;
+    (t.my=t.my||[])[m.r]={pts:me.st.pts,td:me.st.td,t180:me.st.t180,co:me.st.hiCo}; // le tue cifre, per il riepilogo del torneo
     const st=stats(),out={round:m.r,won};
     if(!won){t.out=true;t.done=true;st.row=0;if(t.lvl!=='bar') st.rowUp=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
-    else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
+    else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';out.recap=recap(t);
       (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc}); // palmares
       st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
       if(t.lvl!=='bar'){st.rowUp=(st.rowUp||0)+1;st.bestRowUp=Math.max(st.bestRowUp||0,st.rowUp)} // il bar non conta per Bis
@@ -285,6 +286,17 @@ const Tour=(()=>{
     if(out.champ) st.best=Math.max(st.best||0,BEST[t.lvl]||0);
     Prof.save();
     return out;
+  }
+  /* il percorso del torneo: avversari e punteggi turno per turno, più le tue cifre complessive */
+  function recap(t){
+    const RS=rounds(t),path=[];
+    for(let r=0;r<RS.length&&t.res[r];r++){
+      const f=field(t,r),i=f.indexOf(ME);if(i<0) break;
+      const x=t.res[r][i>>1],o=f[i^1],s=i%2?[x.s[1],x.s[0]]:x.s;
+      path.push({n:RS[r].n,o:nameOf(o),fl:flagOf(o),s,set:RS[r].sets>1});
+    }
+    const my=(t.my||[]).filter(Boolean),sum=k=>my.reduce((a,x)=>a+(x[k]||0),0),td=sum('td');
+    return {path,n:my.length,all:my.length===path.length,avg:td?(sum('pts')/td*3).toFixed(1):'–',t180:sum('t180'),co:Math.max(0,...my.map(x=>x.co||0)),darts:td};
   }
   function cfgOf(t,m){
     const R=rounds(t)[m.r],o=opp(m.o);
