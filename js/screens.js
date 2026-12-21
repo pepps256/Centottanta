@@ -10,13 +10,21 @@ const Screens=(()=>{
   const myDart=()=>{const d=me().dart;return d&&Prof.isUnlocked(d)?d:'tricolore'};
 
   /* ---------- gioca ---------- */
-  const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile${t.hot?' hot':''}" data-t="${t.id}"><b>${t.b}</b><span>${esc(t.s)}</span></button>`).join('');
+  /* icone delle voci di Gioca */
+  const ICO={
+    quick:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+    career:'<path d="M4 20h4v-5h4v-5h4V5h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>',
+    train:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
+    amici:'<circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 20c0-3.8 2.9-6.4 6.5-6.4s6.5 2.6 6.5 6.4z" fill="currentColor"/><circle cx="17" cy="9" r="2.7" fill="currentColor" opacity=".7"/><path d="M16.5 13.8c3 .2 5 2.5 5 5.6h-4.6" fill="currentColor" opacity=".7"/>'
+  };
+  const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile t-${t.id}${t.hot?' hot':''}" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">${ICO[t.id]}</svg></i><b>${t.b}</b><span>${t.s}</span>${t.bar!=null?`<i class="tbar" aria-hidden="true"><i style="width:${Math.round(t.bar*100)}%"></i></i>`:''}${t.hot?'<em class="tdot" aria-label="novità"></em>':''}</button>`).join('');
   function playMenu(){
+    const c=me().career||0,next=OPP[c],tried=TRAIN.filter(t=>me().train[t.id]!=null).length,ns=Net.status();
     $('playTiles').innerHTML=tileHTML([
-      {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU'},
-      {id:'career',b:'Carriera',s:`${me().career} di ${OPP.length} avversari battuti`},
-      {id:'train',b:'Allenamento',s:'Tripli, doppi, chiusure e Bull'},
-      {id:'amici',b:'Amici e online',s:/^In /.test(Net.status())?Net.status():Cloud.status(),hot:Cloud.pending()>0}
+      {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU, subito'},
+      {id:'career',b:'Carriera',s:next?`${c} di ${OPP.length} battuti · prossimo: <b>${esc(next.n)}</b>`:`Tutti gli ${OPP.length} avversari battuti`,bar:c/OPP.length},
+      {id:'train',b:'Allenamento',s:`${TRAIN.length} esercizi · ${tried?tried+' provati':'tripli, doppi, chiusure'}`},
+      {id:'amici',b:'Amici e online',s:esc(/^In /.test(ns)?ns:Cloud.status()),hot:Cloud.pending()>0||/^In /.test(ns)}
     ]);
     open('gioca');
   }

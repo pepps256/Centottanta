@@ -98,6 +98,16 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
 .tile b{font:400 19px/1.1 var(--slab);color:var(--cream)}
 .tile span{font-size:14px;color:var(--dim)}
 .tile.hot{background:var(--accent);border-color:var(--accent)}.tile.hot span,.tile.hot b{color:#fff}
+/* Gioca: partita veloce in evidenza, amici a tutta riga, icone e avanzamento della carriera */
+.ptiles .tile{position:relative}
+.ptiles .t-quick,.ptiles .t-amici{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;align-content:center;min-height:0}
+.ptiles .t-quick .ti,.ptiles .t-amici .ti{grid-row:span 2;margin:0}
+.ptiles .t-quick{background:var(--cream);border-color:var(--cream)}.ptiles .t-quick b{color:#24170f;font-size:22px}.ptiles .t-quick span{color:#6b5638}.ptiles .t-quick .ti{background:#24170f;color:var(--cream)}
+.ptiles .tile span b{font:inherit;color:var(--cream)}
+.ti{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(239,224,187,.08);color:var(--cream);margin-bottom:6px}
+.tbar{display:block;height:5px;border-radius:3px;background:rgba(239,224,187,.1);margin-top:8px;overflow:hidden}.tbar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.ptiles .tile.hot{background:var(--card);border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}.ptiles .tile.hot b{color:var(--cream)}.ptiles .tile.hot span{color:var(--dim)}
+.tdot{position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 
 /* freccette */
 #plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:14px}
@@ -255,8 +265,6 @@ details.achd .ach{margin-top:8px}
 .pl .fl{margin-right:0}
 select.tin{width:100%;appearance:auto}
 .tiles .tile:last-child:nth-child(odd),#tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
-.fcbox{display:grid;justify-items:center;gap:2px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:6px}
-.fcbox>span{color:var(--dim);font-size:14px}.fcbox .ncode{font-size:44px;padding:6px 0 10px}
 .btn.sm{min-height:38px;padding:0 12px;font-size:14px;flex:none;margin-left:6px}
 .lnk{background:none;border:0;padding:0;color:var(--cream);text-decoration:underline;font:inherit;cursor:pointer}
 .li.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
@@ -303,3 +311,16 @@ details.achd h3{font-size:16px;margin-top:14px}
 #chatPick[hidden]{display:none}
 #chatPick .btn{min-height:38px;padding:0 12px;font-size:13px}
 #chatBtn{flex:none}#chatBtn[hidden]{display:none}
+/* Amici e online */
+.feat{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:8px}
+.feat li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent)}
+.feat b{font:400 17px/1.15 var(--slab);color:var(--cream)}.feat span{font-size:14px;color:var(--dim)}
+.btn.wide{width:100%}
+.frb{display:flex;align-items:center;gap:12px}.frb>span{min-width:0}.frb>span b,.frb>span small{display:block;overflow:hidden;text-overflow:ellipsis}
+.av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cream);color:#24170f;font:400 19px/1 var(--slab);font-style:normal}
+.addc{margin-top:6px}
+.mycode{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;margin-top:4px}
+.mycode span{display:grid;font-size:13px;color:var(--dim)}.mycode b{font:400 24px/1.1 var(--slab);letter-spacing:.1em;color:var(--cream);user-select:all}
+.bycode{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:18px}
+.bycode>span{display:grid;gap:2px;min-width:0}.bycode b{font:400 17px/1.15 var(--slab);color:var(--cream)}.bycode small{font-size:13px;color:var(--dim)}
+.bycode.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}

@@ -242,41 +242,52 @@ const Cloud=(()=>{
   function render(){
     const b=$('amiciBody');if(!b) return;
     if(!on()){
-      b.innerHTML=`<p class="sub">Aggiungi gli amici con un codice: vedi il loro profilo, li sfidi e giocate in diretta.</p>
-        <p class="note">Le tue statistiche vengono salvate online e le vedono solo gli amici che accetti. Niente email né password.</p>
-        <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-c="on">Attiva gli amici</button></div>`+byCode();
+      b.innerHTML=`<p class="sub">Gioca con i tuoi amici, ognuno sul suo telefono.</p>
+        <ul class="feat">
+          <li><b>Partite live</b><span>501 o 301 in diretta, con i messaggi rapidi</span></li>
+          <li><b>Sfide</b><span>fai un allenamento: il tuo amico deve batterti</span></li>
+          <li><b>Profili</b><span>le sue statistiche e il vostro testa a testa</span></li>
+        </ul>
+        <button class="btn main wide" type="button" data-c="on">Attiva gli amici</button>
+        <p class="note">Niente email né password: le tue statistiche le vedono solo gli amici che accetti.</p>`+byCode();
       return;
     }
     const fl=f=>flagHTML(f);
-    let h=acc.code?`<div class="fcbox"><span>Il tuo codice amico</span><b class="ncode">${fmtCode(acc.code)}</b><button class="btn" type="button" data-c="share">Manda il codice</button></div>`
-      :`<p class="note">${lastErr?esc(lastErr):'Mi collego…'}</p>`;
-    h+=`<div class="nr" style="margin-top:12px"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Codice amico" aria-label="Codice di un amico"><button class="btn main" type="button" data-c="add">Aggiungi</button></div><p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>`;
-    if(data.inReq.length) h+=`<h3>Richieste di amicizia</h3><div class="lst">${data.inReq.map(r=>`<div class="li"><span class="gr"><b>${fl(r.fl)}${esc(r.name)}</b><small>vuole essere tuo amico</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button><button class="btn sm" type="button" data-rej="${r.id}" aria-label="Rifiuta">No</button></div>`).join('')}</div>`;
+    let h='';
+    if(!acc.code) h+=`<p class="note">${lastErr?esc(lastErr):'Mi collego…'}</p>`;
+    /* prima le novità: richieste, inviti e sfide */
+    if(data.inReq.length) h+=`<h3>Richieste di amicizia</h3><div class="lst">${data.inReq.map(r=>`<div class="li hot"><span class="gr"><b>${fl(r.fl)}${esc(r.name)}</b><small>vuole essere tuo amico</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button><button class="btn sm" type="button" data-rej="${r.id}" aria-label="Rifiuta">No</button></div>`).join('')}</div>`;
     const lv=invites();
     if(lv.length) h+=`<h3>Inviti a giocare</h3><div class="lst">${lv.map(c=>`<div class="li hot"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>partita live · ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button><button class="btn sm" type="button" data-ln="${c.id}" aria-label="Non ora">No</button></div>`).join('')}</div>`;
     const td=todo();
     if(td.length) h+=`<h3>Sfide da giocare</h3><div class="lst">${td.map(c=>`<button type="button" class="li hot" data-play="${c.id}"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>${esc(tName(c.t,c.par))} · da battere: ${fmtScore(tById(c.t),c.v)}</small></span><em>Gioca</em></button>`).join('')}</div>`;
-    h+='<h3>I tuoi amici</h3>';
-    h+=data.friends.length?`<div class="lst">${data.friends.map(f=>{
-        const P=clean(f),a=P.g.darts?(P.g.pts/P.g.darts*3).toFixed(1):'–',n=td.filter(c=>c.from===f.uid).length;
-        return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><b>${fl(f.fl)}${esc(f.name)}</b><small>media ${a} · ${P.g.games} partite${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Gioca una partita live con ${esc(f.name)}">Gioca</button></div>`}).join('')}</div>`
-      :'<p class="note">Ancora nessuno: manda il tuo codice a un amico o scrivi qui sopra il suo.</p>';
-    if(data.outReq.length) h+=`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`;
-    h+=byCode()+`<p class="note">${lastErr?esc(lastErr)+'. ':''}Le tue statistiche le vedono solo i tuoi amici.</p>`;
+    const add=`<div class="addc"><h3>Aggiungi un amico</h3>
+      <div class="nr"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Il suo codice" aria-label="Codice di un amico"><button class="btn main" type="button" data-c="add">Aggiungi</button></div>
+      <p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>
+      ${acc.code?`<div class="mycode"><span>Il tuo codice<b>${fmtCode(acc.code)}</b></span><button class="btn sm" type="button" data-c="share">Mandalo</button></div>`:''}
+      ${data.outReq.length?`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`:''}</div>`;
+    if(data.friends.length){
+      h+=`<h3>I tuoi amici</h3><div class="lst">${data.friends.map(f=>{
+        const P=clean(f),a=P.g.darts?(P.g.pts/P.g.darts*3).toFixed(1):'–',n=td.filter(c=>c.from===f.uid).length,[w,l]=h2hRec(f);
+        return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><i class="av" aria-hidden="true">${esc((f.name||'?')[0].toUpperCase())}</i><span><b>${fl(f.fl)}${esc(f.name)}</b><small>${P.g.games?'media '+a:'nessuna partita'}${w+l?` · tu ${w}–${l}`:''}${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></span></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Partita live con ${esc(f.name)}">Live</button></div>`}).join('')}</div>
+        <p class="note">Tocca un nome per profilo, sfide e testa a testa.</p>`+add;
+    }else h+=add.replace('<h3>Aggiungi un amico</h3>','<h3>Aggiungi il primo amico</h3><p class="note" style="margin-top:0">Scrivi il suo codice qui sotto, oppure mandagli il tuo.</p>');
+    h+=byCode()+(lastErr&&acc.code?`<p class="note">${esc(lastErr)}</p>`:'');
     const v=$('fcIn')?.value||'';b.innerHTML=h;if(v) $('fcIn').value=v;
   }
   /* partita online con un codice da dettare: per chi non è tra gli amici (prima era la voce «Gioca online») */
   function byCode(){
     const ns=Net.status(),busy=/^In /.test(ns);
-    return `<h3>Gioca con un codice</h3><p class="note">${busy?'<b>'+esc(ns)+'</b>':'Per chi non è tra i tuoi amici: uno crea la partita, l\'altro entra con il codice.'}</p>
-      <div class="row" style="margin-top:8px"><button class="btn" type="button" data-c="net">${busy?'Apri la partita':'Crea o entra con un codice'}</button></div>`;
+    return `<div class="bycode${busy?' hot':''}"><span><b>Gioca con un codice</b><small>${busy?esc(ns):'Con chi non è tra i tuoi amici'}</small></span><button class="btn${busy?' main':''} sm" type="button" data-c="net">${busy?'Apri':'Crea o entra'}</button></div>`;
   }
   let cur=null,dropArm=0,msgTxt='';
   /* testa a testa: le partite live con questo amico, dallo storico di questo telefono.
      Dalla v79 si riconosce l'amico dal suo account; prima solo dal nome (« (online)»). */
+  const h2hList=f=>(Prof.get(SET.me).hist||[]).filter(x=>x.ou?x.ou===f.uid:x.vs===f.name+' (online)');
+  const h2hRec=f=>{const H=h2hList(f),w=H.filter(x=>x.w).length;return [w,H.length-w]};
   function h2h(f){
-    const H=(Prof.get(SET.me).hist||[]).filter(x=>x.ou?x.ou===f.uid:x.vs===f.name+' (online)').reverse();
-    if(!H.length) return '<h3>Testa a testa</h3><p class="note">Ancora nessuna partita live tra voi.</p>';
+    const H=h2hList(f).reverse();
+    if(!H.length) return '';
     const w=H.filter(x=>x.w).length,l=H.length-w,mean=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'–';
     const R=H.slice(0,5),oa=R.filter(x=>x.oa!=null).map(x=>x.oa),dt=x=>new Date(x.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
     return `<h3>Testa a testa</h3>
@@ -297,9 +308,10 @@ const Cloud=(()=>{
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
       <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Conta nelle tue statistiche.</p></div>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
-    h+=h2h(f);
-    h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
-    h+=mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;
+    const hh=h2h(f);h+=hh;
+    if(!hh&&!mine.length) h+='<p class="note" style="margin-top:14px">Non avete ancora giocato insieme: inizia con una partita live o una sfida.</p>';
+    else h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
+    h+=!hh&&!mine.length?'':mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;
         return `<div class="li"${c.to===acc.uid&&c.rat==null?` data-play="${c.id}" role="button" tabindex="0"`:''}><span class="gr"><b>${esc(tName(c.t,c.par))}</b><small>${me?'sfida tua':'sfida sua'} · ${new Date(c.at).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}${o.res?' · '+o.res:''}</small></span><em class="${o.cls}">${o.txt}</em></div>`}).join('')}</div>`
       :'<p class="note">Ancora nessuna sfida tra voi.</p>';
     h+=`<h3>Le statistiche di ${esc(f.name)}</h3>`+Screens.statsHTML(P,'fr');
@@ -406,7 +418,7 @@ const Cloud=(()=>{
     setTimeout(()=>{$('fcIn').value=fmtCode(normCode(code));add(code)},300);
   }
   let pendingCode='';
-  const status=()=>!on()?'Partite live, profili e sfide, anche con un codice':pending()?pending()+(pending()===1?' novità':' novità')+' per te':data.friends.length?data.friends.length+(data.friends.length===1?' amico':' amici'):'Aggiungi i tuoi amici';
+  const status=()=>!on()?'Partite live e sfide con i tuoi amici':pending()?pending()+' novità per te':data.friends.length?(data.friends.length===1?'1 amico':data.friends.length+' amici')+' · partite live e sfide':'Aggiungi il primo amico';
   function resume(){if(on()){badge();setTimeout(()=>sync().catch(()=>{}),1500)}}
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});

@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    84:['Gioca rinnovato: Partita veloce in evidenza, icone, il prossimo avversario della carriera con la barra di avanzamento','Amici e online più ordinato: in alto le novità e i tuoi amici (con il testa a testa accanto al nome e il tasto Live), poi Aggiungi un amico con il tuo codice e in fondo Gioca con un codice'],
     83:['Tutte le freccette un po\' meno precise: presa leggermente più bassa e rosa dei tiri un filo più larga. L\'ordine resta lo stesso, dalle tre di partenza fino alle Perla nera'],
     82:['Freccette riequilibrate: più sono difficili da sbloccare, più sono forti. Le tre di partenza si equivalgono, poi si sale fino alle Corona (Mondiale) e alle Perla nera (9 darter). Nella scelta sono in ordine, dalla più facile da avere alla più difficile','Gli avversari CPU hanno la stessa forza di prima'],
     81:['Le Perla nera (quelle del 9 darter) diventano le freccette più forti del gioco: 26 g e il grip più fitto di tutti'],
