@@ -3,6 +3,7 @@ let S=null,timer=0;
 function dartOf(i){return dById(S.P[i].dart)||DARTS[i%DARTS.length]}
 
 function newGame(cfg){
+  const parked=Susp.park(); // carriera o torneo a metà: restano da parte
   cfg=Object.assign({mode:'501',kind:'quick',dout:true,diff:SET.diff??1,legs:1,sets:1,names:[SET.me],cpu:[],darts:[],ai:[]},cfg);
   if(cfg.kind==='quick'){ // in partita veloce la CPU pesca ogni volta un set di freccette a caso, diverso dal tuo
     const pool=DARTS.filter(D=>D.id!==cfg.darts[0]);
@@ -17,9 +18,35 @@ function newGame(cfg){
   clearTimeout(timer);stopCpu();
   closeAll();render();save();
   if(S.P.length>1) toast('Inizia '+S.P[0].name,true);
+  else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da '+(parked.cfg.kind==='tour'?'Tornei':'Carriera'));
   emit('newgame',S);
 }
 function save(){store.set('game',S)}
+/* partite di carriera e torneo lasciate a metà per giocare ad altro: restano da parte e si riprendono da dove erano */
+const Susp=(()=>{
+  const all=()=>store.get('susp',null)||{},put=a=>store.set('susp',a);
+  const keep=g=>!!g&&!g.done&&(g.cfg.kind==='tour'||g.cfg.kind==='career');
+  const same=(a,b)=>a.kind===b.kind&&(a.kind==='career'?a.opp===b.opp
+    :!!a.tour&&!!b.tour&&a.tour.r===b.tour.r&&a.names[1]===b.names[1]&&(!a.tour.ts||!b.tour.ts||a.tour.ts===b.tour.ts));
+  function park(){if(!keep(S)) return null;const a=all();a[S.cfg.kind]=S;put(a);return S}
+  function drop(k){const a=all();if(k in a){delete a[k];put(a)}}
+  const peek=cfg=>{const g=all()[cfg.kind];return g&&same(g.cfg,cfg)?g:null};
+  const live=cfg=>keep(S)&&same(S.cfg,cfg); // è proprio la partita sul bersaglio
+  function bring(g){
+    drop(g.cfg.kind);park();
+    S=g;clearTimeout(timer);stopCpu();closeAll();
+    if(S.pause){const p=S.P[S.cur];modeOf(S).x01&&p.score===0?newLeg():nextTurn()}
+    render();save();emit('newgame',S);
+    toast('Si riprende',true,'contro '+S.P[1].name+', da dove eri rimasto');
+  }
+  /* avvia una partita di carriera o torneo: se è già in corso si continua, se era in pausa si riprende */
+  function play(cfg){
+    if(live(cfg)){closeAll();return 'on'}
+    const g=peek(cfg);if(g){bring(g);return 'back'}
+    newGame(cfg);return 'new';
+  }
+  return {all,park,drop,peek,live,bring,play,same};
+})();
 
 function land(x,y){
   if(!S||S.done) return;

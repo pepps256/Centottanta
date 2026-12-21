@@ -161,6 +161,7 @@ td.bust{color:#ff8a80}
 .opp b{display:block;font:400 18px/1.15 var(--slab);color:var(--cream)}
 .opp span{font-size:14px;color:var(--dim)}
 .opp .lv{display:block;margin-top:4px;font-size:13px;color:var(--cream);opacity:.8}
+.opp .ip{font-style:normal;font-weight:600;color:#ffd27a}
 .opp.done{border-color:#7fe0a6}.opp.next{border:2px solid var(--accent)}
 .opp[disabled]{opacity:.45;cursor:default}
 

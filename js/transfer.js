@@ -26,7 +26,7 @@ const Transfer=(()=>{
   function apply(d){
     try{stopCpu();S=null}catch(_){}   // niente salvataggi della partita in corso sopra i dati nuovi
     for(const k of KEYS) if(d[k]!=null) store.set(k,d[k]);
-    try{localStorage.removeItem('fr-game')}catch(_){}
+    try{localStorage.removeItem('fr-game');localStorage.removeItem('fr-susp')}catch(_){}
   }
   return {make,read,apply,collect};
 })();

@@ -294,7 +294,7 @@ const Screens=(()=>{
     const done=me().career;$('carReset').style.display=done?'':'none';
     $('oppList').innerHTML=OPP.map((o,i)=>{
       const st=i<done?'done':i===done?'next':'lock';
-      return `<button type="button" class="opp ${st}" data-i="${i}"${st==='lock'?' disabled':''}><span class="av" style="background:${o.col}">${o.n.replace(/^(Il|La|Nonno) /,'')[0]}</span><span><b>${esc(o.n)}</b><span>${st==='lock'?'Batti prima '+esc(OPP[i-1].n):esc(o.bio)}</span><span class="lv">${st==='done'?(o.f?'battuta':'battuto'):'media '+o.avg} · al meglio di ${2*o.legs-1}</span></span></button>`;
+      return `<button type="button" class="opp ${st}" data-i="${i}"${st==='lock'?' disabled':''}><span class="av" style="background:${o.col}">${o.n.replace(/^(Il|La|Nonno) /,'')[0]}</span><span><b>${esc(o.n)}</b><span>${st==='lock'?'Batti prima '+esc(OPP[i-1].n):esc(o.bio)}</span><span class="lv">${st==='done'?(o.f?'battuta':'battuto'):'media '+o.avg} · al meglio di ${2*o.legs-1}${Susp.live({kind:'career',opp:i})?' · <i class="ip">in corso</i>':Susp.peek({kind:'career',opp:i})?' · <i class="ip">in pausa</i>':''}</span></span></button>`;
     }).join('');
     open('career');
   }
@@ -304,12 +304,12 @@ const Screens=(()=>{
     const b=$('carReset');
     if(!resetArm){b.textContent='Tocca ancora per confermare';resetArm=setTimeout(()=>{resetArm=0;b.textContent='Ricomincia la carriera'},3000);return}
     clearTimeout(resetArm);resetArm=0;b.textContent='Ricomincia la carriera';
-    me().career=0;Prof.save();career();toast('Carriera azzerata');
+    me().career=0;Susp.drop('career');Prof.save();career();toast('Carriera azzerata');
   });
   $('oppList').addEventListener('click',e=>{const b=e.target.closest('.opp');if(b&&!b.disabled) startCareer(+b.dataset.i)});
   function startCareer(i){
     const o=OPP[i];
-    newGame({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],flags:[null,'🇮🇹'],ai:[null,o],diff:SET.diff??1});
+    if(Susp.play({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],flags:[null,'🇮🇹'],ai:[null,o],diff:SET.diff??1})!=='new') return;
     setTimeout(()=>toast(o.n+': «'+o.bio+'»'),1400);
   }
 

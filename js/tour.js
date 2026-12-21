@@ -256,6 +256,7 @@ const Tour=(()=>{
       const pool=(ROSTER[level]||OPP.filter(o=>o.id!=='leggenda')).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
       draw=[ME,...pool].sort(()=>Math.random()-.5);
     }
+    Susp.drop('tour');
     P().tour={lvl:level,draw,sd,round:0,res:rounds({draw}).map(()=>[]),out:false,done:false,start:Date.now()};
     stats().played++;Prof.save();
   }
@@ -285,12 +286,18 @@ const Tour=(()=>{
     Prof.save();
     return out;
   }
+  function cfgOf(t,m){
+    const R=rounds(t)[m.r],o=opp(m.o);
+    return {mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh,ts:t.start},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1};
+  }
   function play(){
     const t=T(),m=t&&myMatch(t);if(!m) return;
-    const R=rounds(t)[m.r],o=opp(m.o);
-    newGame({mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1});
+    if(Susp.play(cfgOf(t,m))!=='new') return;
+    const R=rounds(t)[m.r];
     toast(R.n,true,'contro '+nameOf(m.o)+' · inizia '+S.P[S.cur].name); // al posto di «Inizia…», al centro e senza coprire il 20
   }
+  /* la partita (cfg) è quella del torneo in corso? */
+  function isCur(c){const t=T(),m=t&&!t.done&&myMatch(t);return !!m&&Susp.same(cfgOf(t,m),c)}
   /* come è finito un torneo concluso */
   function fate(t){
     if(t.champ) return 'vinto';
@@ -313,7 +320,7 @@ const Tour=(()=>{
       $('tourBody').innerHTML=`<h3>Torneo in corso</h3><p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
         (cust(m.o)?`<p class="note">${sd}${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>`
           :`<p class="note">${o.from?sd+esc(o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
-      $('tourPlay').hidden=false;$('tourPlay').textContent=playIt(R);
+      const c=cfgOf(t,m);$('tourPlay').hidden=false;$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
     }
     disarm();
@@ -354,7 +361,7 @@ const Tour=(()=>{
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{
     if(!quitArm){$('tourQuit').textContent='Tocca ancora per ritirarti';quitArm=setTimeout(disarm,3000);return}
-    const t=T();if(t){t.out=true;t.done=true;const st=stats();st.row=0;if(t.lvl!=='bar') st.rowUp=0;Prof.save()}
+    Susp.drop('tour');const t=T();if(t){t.out=true;t.done=true;const st=stats();st.row=0;if(t.lvl!=='bar') st.rowUp=0;Prof.save()}
     if(S&&!S.done&&S.cfg.kind==='tour') App.defaultGame();
     view();
   });
@@ -443,5 +450,5 @@ const Tour=(()=>{
   $('wcmImp').addEventListener('click',importCode);
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,onMatch,status,stats,custom,rsh,LEVELS,ROSTER};
+  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER};
 })();
