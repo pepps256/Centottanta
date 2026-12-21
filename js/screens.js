@@ -111,13 +111,15 @@ const Screens=(()=>{
       if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
       else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
       const cl=closing(G);if(cl) sub+=sub?`<span class="cl">${cl}</span>`:cl; // come si è chiusa: sempre l'ultima riga
-      if(G.P.length>1){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
+      const two=G.P.length>1,ord=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)); // tu sempre a sinistra, anche online
+      if(two){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
         const sets=c.sets>1,val=p=>sets?p.sets:(p.legsTotal||0),t180=G.P.some(p=>p.st.t180);
-        body+=`<div class="v180 res">${G.P.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${i===G.winner?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
-          (t180?`<p class="v180n">180: ${G.P.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
+        body+=`<div class="v180 res">${ord.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${p===w?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
+          (t180?`<p class="v180n">180: ${ord.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
       }
-      if(rec.tour?.recap) body+=tourRecap(rec.tour.recap);
-      for(const [i,p] of G.P.entries()){
+      if(rec.tour?.recap) body+='<h3>Il tuo torneo</h3>'+tourRecap(rec.tour.recap);
+      if(two) body+=versus(ord);
+      else for(const p of G.P){
         const st=p.st,D=dById(p.dart);
         body+=`<div class="pblock"><h3><i style="background:${swatch(D)}"></i>${esc(p.name)}</h3><div class="figs">`;
         body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.td,'freccette');
@@ -145,10 +147,19 @@ const Screens=(()=>{
     const ds=L.ds.filter(l=>l!=='Fuori'),n=G.log.filter(l=>l.p===L.p&&l.leg===L.leg).reduce((a,l)=>a+l.ds.length,0);
     return (G.leg>1?'Ultima leg chiusa':'Chiusa')+' con '+L.tot+' ('+ds.join(' · ')+') in '+n+' freccette';
   }
-  /* torneo vinto: il percorso turno per turno e le tue cifre su tutto il torneo */
+  /* le statistiche dei due giocatori una accanto all'altra: il valore migliore è in evidenza (a parità nessuno) */
+  function versus(P){
+    const [a,b]=P.map(p=>p.st),row=(l,va,vb,na,nb)=>`<tr><td class="${na>nb?'top':''}">${va}</td><th scope="row">${l}</th><td class="${nb>na?'top':''}">${vb}</td></tr>`;
+    const same=(l,f)=>row(l,f(a)||0,f(b)||0,f(a)||0,f(b)||0),dp=s=>s.dAtt?s.dHit/s.dAtt:-1,dv=s=>pct(s.dHit,s.dAtt)+`<small>${s.dHit}/${s.dAtt}</small>`;
+    const hd=p=>`<th scope="col"><i style="background:${swatch(dById(p.dart))}"></i>${esc(p.name)}</th>`;
+    return `<h3>Statistiche</h3><table class="vs2"><thead><tr>${hd(P[0])}<td></td>${hd(P[1])}</tr></thead><tbody>`+
+      row('media',avg(P[0]),avg(P[1]),parseFloat(avg(P[0]))||0,parseFloat(avg(P[1]))||0)+same('miglior turno',s=>s.best)+same('180',s=>s.t180)+same('140+',s=>s.t140+s.t180)+
+      row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('freccette',a.td,b.td,0,0)+'</tbody></table>';
+  }
+  /* torneo vinto: il percorso turno per turno e le tue cifre su tutto il torneo (anche nel palmares) */
   function tourRecap(R){
     const rows=R.path.map(x=>`<div class="li"><span class="gr"><b>${esc(x.n)}</b><span>${flagHTML(x.fl)}${esc(x.o)}</span></span><em class="win">${x.s[0]}–${x.s[1]}${x.set?' set':''}</em></div>`).join('');
-    return `<h3>Il tuo torneo</h3><div class="figs">${fig(R.avg,R.all?'media del torneo':'media ('+R.n+' partite)')+fig(R.t180,'180')+fig(R.co||'–','chiusura max')+fig(R.darts,'freccette')}</div><div class="lst">${rows}</div>`;
+    return `<div class="figs">${fig(R.avg,R.all?'media del torneo':'media ('+R.n+' partite)')+fig(R.t180,'180')+fig(R.co||'–','chiusura max')+fig(R.darts,'freccette')}</div><div class="lst">${rows}</div>`;
   }
   /* doppi deboli: oggi contro com'eri prima */
   function wdTable(par,D){
@@ -349,6 +360,6 @@ const Screens=(()=>{
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
+  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    105:['Riepilogo: le tue statistiche e quelle dell\'avversario ora sono affiancate in un\'unica tabella, con il valore migliore in evidenza','Nel riquadro del risultato i nomi lunghi si leggono interi','Palmares: tocca un torneo vinto per rivedere il percorso, la media e i 180 (vale per i tornei vinti da ora in poi)'],
     104:['Riepilogo più chiaro: in cima il risultato in leg o set, e i 180 solo se qualcuno li ha fatti','Sotto il vincitore c\'è come si è chiusa la partita: con quanto, con quali freccette e in quante','Torneo vinto: nel riepilogo trovi il tuo percorso turno per turno, con la media, i 180 e la chiusura più alta di tutto il torneo'],
     103:['Profilo, scheda Partite: sui telefoni piccoli la tabella entra tutta, media compresa, senza scorrere di lato'],
     102:['Giro dei doppi: sul bersaglio non si accende più niente, come all\'inizio (il doppio da colpire è scritto nella scheda)','Arriva la bandiera dell\'Irlanda del Nord: nel profilo, in «Personalizza il mondiale» e nell\'elenco da incollare (scrivi «Irlanda del Nord» o «Nord Irlanda»)','Elenco incollato: un paese che l\'app non conosce non finisce più dentro il nome'],
