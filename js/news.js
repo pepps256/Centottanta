@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    86:['Torneo nazionale con 15 personaggi tutti nuovi, diversi da quelli del regionale e più forti: medie da 85 a 97, il più forte è Il Duca di Roma'],
     85:['Nuovo Torneo nazionale: tu e i 15 più forti d\'Italia, sempre gli stessi, dagli ottavi alla finale','Il Mondiale ora è come quello vero: 128 giocatori e sette turni, con le teste di serie. I partecipanti sono sempre gli stessi 127 personaggi, a ogni Mondiale cambia solo il tabellone','Forza e nazionalità dei personaggi del Mondiale vengono dai partecipanti del Mondiale vero; i nomi sono inventati','Leg brevi nei primi turni, set dai quarti in poi. Se vieni eliminato il torneo va avanti fino al vincitore','Obiettivo Tris di coppe diventa Poker di coppe: vinci un torneo per ogni livello'],
     84:['Gioca rinnovato: Partita veloce in evidenza, icone, il prossimo avversario della carriera con la barra di avanzamento','Amici e online più ordinato: in alto le novità e i tuoi amici (con il testa a testa accanto al nome e il tasto Live), poi Aggiungi un amico con il tuo codice e in fondo Gioca con un codice'],
     83:['Tutte le freccette un po\' meno precise: presa leggermente più bassa e rosa dei tiri un filo più larga. L\'ordine resta lo stesso, dalle tre di partenza fino alle Perla nera'],
