@@ -127,7 +127,7 @@ const Prof=(()=>{
     addHeat(P,S.log.flatMap(l=>l.ds));
     if(S.cfg.diff!==0) addDbl(P,p.st.dbl); // con la mano ferma i doppi non contano
     out.prev=P.train[t.id]??null;
-    if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null||res!=null} // niente record dove il bersaglio cambia ogni giorno
+    if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null;out.first=out.prev==null&&res!=null} // la prima volta non è un record battuto: è quello da battere // niente record dove il bersaglio cambia ogni giorno
     out.best=t.rec===false?null:P.train[t.id]??null;
     if(t.id==='rc'&&p.res){ // chiusure a caso: tentativi e chiusure per fascia
       P.co=P.co||{lo:[0,0],mid:[0,0],hi:[0,0]};
