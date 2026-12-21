@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    89:['Mondiale più difficile: tutti i 127 avversari tirano più forte, in proporzione. Il più forte ora gira a 120 di media, il più debole a 96'],
     88:['Il Torneo regionale ora è tutto ligure: dieci personaggi da Genova, Camogli, Savona, Sanremo, Imperia, Portovenere, Cinque Terre, Varazze e Rapallo. La forza è la stessa di prima'],
     87:['Mondiale aggiornato a quello in corso: i 127 avversari hanno nazionalità e forza dei partecipanti veri del Mondiale 2026/27, calcolate con il ranking e le medie del 2026 (non con i risultati di questo Mondiale). I nomi restano inventati','Nuove bandiere: Macao e Turchia'],
     86:['Torneo nazionale con 15 personaggi tutti nuovi, diversi da quelli del regionale e più forti: medie da 85 a 97, il più forte è Il Duca di Roma'],
