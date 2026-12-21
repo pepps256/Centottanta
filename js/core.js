@@ -71,7 +71,7 @@ const DARTS=[
  {id:'etna',n:'Etna',g:23,grip:.6,bar:'#3a2a26',ring:'#ff5a1f',sh:'#1a1210',fl:['#e2332f','#1a1210'],d:'Barile scuro con anelli color lava: il peso giusto per spingere forte.',req:'Vinci il Torneo del bar'},
  {id:'carrara',n:'Carrara',g:22,grip:.75,bar:'#eceae6',ring:'#8d8f93',sh:'#d8d6d2',fl:['#f4f2ee','#9a9da2'],d:'Grip fitto su un barile bianco marmo: presa sicura, mano ferma.',req:'Chiudi una leg da 100 o più'},
  {id:'dolomiti',n:'Dolomiti',g:26,grip:.45,bar:'#8b9096',ring:'#45494e',sh:'#2a2a2a',fl:['#f4f1ea','#9aa1a8'],d:'Pesantissime: ferme come la roccia, vogliono un lancio deciso.',req:'Fai 180'},
- {id:'mezzanotte',n:'Mezzanotte',g:25,grip:.65,bar:'#1c1d22',ring:'#3a68ff',sh:'#0a0a0a',fl:['#2a2d38','#3a68ff'],d:'Barile pesante e grip deciso: ferme in mano, vogliono un lancio sicuro.',req:'Batti Tonino Dita d\'Oro in carriera'},
+ {id:'mezzanotte',n:'Mezzanotte',g:25,grip:.65,bar:'#1c1d22',ring:'#3a68ff',sh:'#0a0a0a',fl:['#2a2d38','#3a68ff'],d:'Barile pesante e grip deciso: ferme in mano, vogliono un lancio sicuro.',req:'Batti Il Barone in carriera'},
  {id:'barolo',n:'Barolo',g:24,grip:.8,bar:'#6b1f2e',ring:'#d9b45a',sh:'#3a0f18',fl:['#7a1d33','#d9b45a'],d:'Corpo pieno e presa fitta: tengono la linea quando conta.',req:'Vinci il Torneo regionale'},
  {id:'azzurra',n:'Azzurra',g:25,grip:.75,bar:'#1f5fbf',ring:'#f4efe4',sh:'#0f2f66',fl:['#2b6fd6','#f4efe4'],d:'Azzurre come la maglia della nazionale: 25 g pesanti e stabili, per chi è il migliore d\'Italia.',req:'Vinci il Torneo nazionale'},
  {id:'maestrale',n:'Maestrale',g:24,grip:.9,bar:'#1d2a44',ring:'#c9ced4',sh:'#0f1626',fl:['#1d2a44','#c9ced4'],d:'Grip fittissimo su un barile da 24 g: precise anche sotto pressione.',req:'Fai un Big Fish (chiusura da 170)'},
@@ -98,7 +98,7 @@ const flagHTML=f=>f?`<span class="fl" aria-hidden="true">${f}</span>`:'';
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=92; // stesso numero della cache in sw.js
+const APP_VER=93; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

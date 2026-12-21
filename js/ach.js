@@ -7,6 +7,8 @@ const Ach=(()=>{
   const yes=b=>[b?1:0,1];
   const x=(P,k)=>P.x?.[k]||0,T=P=>P.tours||{};
   const cups=P=>T(P).lv??new Set((T(P).list||[]).map(c=>c.l)).size; // livelli di torneo vinti (bar, regionale, nazionale, mondiale)
+  const up=P=>T(P).list?T(P).list.filter(c=>c.l!=='bar').length:(T(P).wonUp||0); // tornei vinti dal regionale in su
+  const italia=P=>T(P).list?T(P).list.some(c=>c.l==='naz'):!!T(P).it;
   const nDarts=P=>P.nd??DARTS.filter(d=>Prof.isUnlocked(d.id)).length;
   const LIST=[
     {id:'win1',n:'Prima vittoria',d:'Vinci una partita a 501 o 301.',p:P=>[g(P).wins,1]},
@@ -27,6 +29,10 @@ const Ach=(()=>{
     {id:'leg18',n:'Leg in 18',d:'Vinci una leg a 501 con 18 freccette o meno.',p:P=>yes(g(P).bestLeg&&g(P).bestLeg<=18)},
     {id:'leg15',n:'Leg in 15',d:'Vinci una leg a 501 con 15 freccette o meno.',p:P=>yes(g(P).bestLeg&&g(P).bestLeg<=15)},
     {id:'leg12',n:'Leg in 12',d:'Vinci una leg a 501 con 12 freccette o meno.',p:P=>yes(g(P).bestLeg&&g(P).bestLeg<=12)},
+    {id:'bnb',n:'Bed & breakfast',d:'Fai 26 con un 20, un 5 e un 1 singoli nello stesso turno.',p:P=>[x(P,'bnb'),1]},
+    {id:'shang',n:'Shanghai',d:'In un turno centra singolo, doppio e triplo dello stesso numero.',p:P=>[x(P,'shang'),1]},
+    {id:'bed3',n:'Tre nel letto',d:'Metti tutte e tre le freccette nello stesso triplo.',p:P=>[x(P,'bed3'),1]},
+    {id:'mad',n:'Madhouse',d:'Chiudi una leg sul D1.',p:P=>[x(P,'mad'),1]},
     {id:'nine',n:'9 darter',d:'Vinci una leg a 501 con 9 freccette.',p:P=>[g(P).nine||0,1]},
     {id:'wash',n:'Cappotto',d:'Vinci una partita di almeno 2 leg senza perderne nemmeno una.',p:P=>[x(P,'wash'),1]},
     {id:'back',n:'Rimonta',d:'Vinci una partita in cui eri sotto di 2 leg.',p:P=>[x(P,'back'),1]},
@@ -40,10 +46,11 @@ const Ach=(()=>{
     {id:'daily30',n:'Un mese di sfide',d:'Gioca 30 sfide del giorno.',p:P=>[dn(P),30]},
     {id:'career',n:'Re del Bar Sport',d:'Batti tutti gli '+OPP.length+' avversari della carriera.',p:P=>[P.career||0,OPP.length]},
     {id:'tour1',n:'Primo trofeo',d:'Vinci un torneo.',p:P=>[P.tours?.won||0,1]},
+    {id:'touritl',n:'Campione d\'Italia',d:'Vinci il torneo nazionale.',p:P=>yes(italia(P))},
     {id:'tour3',n:'Campione del mondo',d:'Vinci il torneo al livello Mondiale.',p:P=>yes((P.tours?.best||0)>=3)},
-    {id:'tourrow',n:'Bis',d:'Vinci due tornei di fila.',p:P=>[T(P).bestRow||0,2]},
+    {id:'tourrow',n:'Bis',d:'Vinci due tornei di fila dal regionale in su (quelli al bar non contano).',p:P=>[T(P).bestRowUp||0,2]},
     {id:'tourlv',n:'Poker di coppe',d:'Vinci un torneo per ogni livello: bar, regionale, nazionale e Mondiale.',p:P=>[cups(P),4]},
-    {id:'tour10',n:'Bacheca piena',d:'Vinci 10 tornei.',p:P=>[T(P).won||0,10]},
+    {id:'tour10',n:'Bacheca piena',d:'Vinci 10 tornei dal regionale in su.',p:P=>[up(P),10]},
     {id:'alldarts',n:'Collezionista',d:'Sblocca tutte le freccette.',p:P=>[nDarts(P),DARTS.length]}
   ];
   const done=(a,P)=>{const [c,t]=a.p(P);return c>=t};

@@ -49,6 +49,14 @@ function dblTarget(M,p,S){
   const co=S.cfg.mode!=='train'?S.cfg.dout!==false:['ladder','rc','lc','lp','sprint'].includes(S.cfg.sub);
   return co?fin(p.score)?.l||null:null;
 }
+/* gergo delle freccette: Bed & breakfast (20, 5 e 1 singoli), Shanghai (singolo, doppio e triplo dello stesso numero), Tre nel letto (tre freccette nello stesso triplo) */
+function slang(p,ls){
+  const add=k=>p.st[k]=(p.st[k]||0)+1,num=l=>l.replace(/^[DT]/,'');
+  if(ls.slice().sort().join()==='1,20,5') add('bnb');
+  const n=num(ls[0]);
+  if(/^\d+$/.test(n)&&ls.every(l=>num(l)===n)&&new Set(ls.map(l=>l[0]==='D'||l[0]==='T'?l[0]:'S')).size===3) add('shang');
+  if(ls[0][0]==='T'&&ls.every(l=>l===ls[0])) add('bed3');
+}
 /* chiude il turno: aggiorna le statistiche del giocatore */
 function closeTurn(bust){
   const p=S.P[S.cur],M=modeOf(S),tot=bust?0:S.turn.reduce((a,d)=>a+(d.bust?0:d.v),0);
@@ -58,6 +66,7 @@ function closeTurn(bust){
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
     if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
+    if(!bust&&S.turn.length===3) slang(p,S.turn.map(d=>d.l));
     if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) setTimeout(()=>toast('Centottantaaa!',true),250)}
   }
   S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
@@ -89,6 +98,7 @@ function legWon(){
     if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter! '}
     if(S.cfg.dout!==false){
       if(S.turn.at(-1)?.l==='Bull') p.st.bull=(p.st.bull||0)+1;   // chiusa sul Bull
+      if(S.turn.at(-1)?.l==='D1') p.st.mad=(p.st.mad||0)+1;       // Madhouse: chiusa sul D1
       if(p.legDA===1) p.st.one=(p.st.one||0)+1;                   // chiusa con la prima freccetta tirata al doppio
     }
   }

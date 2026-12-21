@@ -272,10 +272,11 @@ const Tour=(()=>{
     }
     t.res[m.r]=res;
     const st=stats(),out={round:m.r,won};
-    if(!won){t.out=true;t.done=true;st.row=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
+    if(!won){t.out=true;t.done=true;st.row=0;if(t.lvl!=='bar') st.rowUp=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
     else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';
       (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc}); // palmares
       st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
+      if(t.lvl!=='bar'){st.rowUp=(st.rowUp||0)+1;st.bestRowUp=Math.max(st.bestRowUp||0,st.rowUp)} // il bar non conta per Bis
       const d=Prof.TOUR_DART[t.lvl];if(d&&G.cfg.diff!==0) Prof.unlock(d)} // con la mano ferma niente freccette
     else{t.round++;const n=myMatch(t);out.next=n;out.text='Passi '+RS[m.r+1].a+': ora tocca a '+nameOf(n.o)+'.'}
     if(won&&m.r===last-1) st.finals++;
@@ -353,7 +354,7 @@ const Tour=(()=>{
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{
     if(!quitArm){$('tourQuit').textContent='Tocca ancora per ritirarti';quitArm=setTimeout(disarm,3000);return}
-    const t=T();if(t){t.out=true;t.done=true;stats().row=0;Prof.save()}
+    const t=T();if(t){t.out=true;t.done=true;const st=stats();st.row=0;if(t.lvl!=='bar') st.rowUp=0;Prof.save()}
     if(S&&!S.done&&S.cfg.kind==='tour') App.defaultGame();
     view();
   });

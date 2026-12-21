@@ -95,6 +95,7 @@ const Prof=(()=>{
         // per gli obiettivi (da dicembre 2026): record di partita che le statistiche non tenevano
         const x=P.x=P.x||{},opp=S.P.filter((_,k)=>k!==i),mine=p.legsTotal||0;
         x.m180=Math.max(x.m180||0,st.t180);x.b180=(x.b180||0)+(st.b180||0);x.bull=(x.bull||0)+(st.bull||0);x.one=(x.one||0)+(st.one||0);
+        for(const k of ['bnb','shang','bed3','mad']) x[k]=(x[k]||0)+(st[k]||0);
         if(won&&mine>=2&&opp.every(q=>!(q.legsTotal||0))) x.wash=(x.wash||0)+1;   // cappotto
         if(won&&(st.def||0)>=2) x.back=(x.back||0)+1;                              // rimonta da 2 leg sotto
         x.streak=won?(x.streak||0)+1:0;x.bestStreak=Math.max(x.bestStreak||0,x.streak);
@@ -112,7 +113,7 @@ const Prof=(()=>{
       if(won&&S.P.some(q=>q.cpu)) out.unlocked.push(unlock('vesuvio')&&'vesuvio');
       if(c.kind==='career'&&won){
         if(c.opp+1>P.career){P.career=c.opp+1;out.careerUp=true}
-        if(c.opp>=3) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
+        if(c.opp>=6) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
       }
     });
     out.unlocked=out.unlocked.filter(Boolean);
