@@ -429,8 +429,10 @@ const Tour=(()=>{
     let n=0;const bad=[];
     for(const l of lines){
       const m=l.replace(/^[-•*\s]+|^\d+[.)]\s*/,'').match(/^(.+?)\s*(?:=|→|->|:)\s*(.*)$/);
-      const o=m&&W().find(o=>[key(o.n),key(o.n.replace(/^the\s+/i,''))].includes(key(m[1])));
+      const left=m&&m[1].replace(/\s*\([^)]*\)\s*$/,''); // l'elenco completo ha «(Inghilterra, media 120)» dopo il nome
+      const o=m&&W().find(o=>[key(o.n),key(o.n.replace(/^the\s+/i,''))].includes(key(left)));
       if(!o){bad.push(l.slice(0,30));continue}
+      if(!m[2].trim()) continue; // riga lasciata vuota: resta com'è
       let name=m[2].trim(),fl='';
       const f=FL_BY_LEN.find(([e])=>name.endsWith(e));
       if(f){fl=f[0];name=name.slice(0,-f[0].length).trim()}
@@ -448,6 +450,13 @@ const Tour=(()=>{
   $('wcmReset').addEventListener('click',()=>{SET.wc={};saveSet();custom();$('wcmMsg').textContent='Tornati i nomi originali.'});
   $('wcmExp').addEventListener('click',exportCode);
   $('wcmImp').addEventListener('click',importCode);
+  /* l'elenco da completare: tutti i personaggi in ordine di forza, con i nomi già scelti dopo l'uguale */
+  $('wcmTpl').addEventListener('click',()=>{
+    const t=W().slice().sort((a,b)=>b.avg-a.avg).map(o=>`${o.n} (${o.from}, media ${o.avg}) = ${cust(o.id)?.n||''}`).join('\n');
+    $('wcmCode').value=t;
+    navigator.clipboard?.writeText(t).then(()=>toast('Elenco copiato'),()=>{});
+    $('wcmMsg').textContent='Ecco l\'elenco: completalo dopo l\'uguale (anche in un\'altra app), poi incollalo qui e tocca «Importa».';
+  });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
   return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER};
