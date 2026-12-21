@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    83:['Tutte le freccette un po\' meno precise: presa leggermente più bassa e rosa dei tiri un filo più larga. L\'ordine resta lo stesso, dalle tre di partenza fino alle Perla nera'],
     82:['Freccette riequilibrate: più sono difficili da sbloccare, più sono forti. Le tre di partenza si equivalgono, poi si sale fino alle Corona (Mondiale) e alle Perla nera (9 darter). Nella scelta sono in ordine, dalla più facile da avere alla più difficile','Gli avversari CPU hanno la stessa forza di prima'],
     81:['Le Perla nera (quelle del 9 darter) diventano le freccette più forti del gioco: 26 g e il grip più fitto di tutti'],
     80:['Statistiche più pulite: tolte le chiusure per fascia e il miglior turno, i Colpi da leggenda ora stanno prima delle Ultime 5 partite','Obiettivi: tolti Ton, Media 60, Media 80, Su per la scala, Una settimana di sfide, Tuttofare e A metà strada','Le freccette Maestrale (quelle del Big Fish) diventano da campioni: 23 g e il grip più fitto di tutto il gioco'],
