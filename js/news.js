@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    92:['Freccette Azzurra ribilanciate: 25 g ma con meno presa, ora stanno tra le Barolo e le Maestrale (fare un Big Fish è più difficile che vincere il nazionale)'],
     91:['Freccette nuove: Azzurra, 25 g con una presa fitta. Si sbloccano vincendo il Torneo nazionale; se lo hai già vinto sono già tue'],
     90:['Tornei più equilibrati, ognuno comincia dove finisce quello prima','Torneo del bar: la Leggenda del Bar Sport non c\'è più, gli avversari vanno da 37 a 84 di media','Torneo nazionale più forte: medie da 88 a 106, il Duca di Roma è il più forte','Regionale (68–91) e Mondiale (96–120) restano come sono'],
     89:['Mondiale più difficile: tutti i 127 avversari tirano più forte, in proporzione. Il più forte ora gira a 120 di media, il più debole a 96'],
