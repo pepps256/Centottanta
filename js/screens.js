@@ -326,7 +326,11 @@ const Screens=(()=>{
   function trainHTML(P,pre){
     const tried=TRAIN.filter(t=>P.train[t.id]!=null).length;
     let h=`<details class="achd"><summary>Allenamento <em>${tried} / ${TRAIN.length} provati</em></summary>`;
-    h+=`<h3>Record</h3><div class="lst">${TRAIN.map(t=>`<div class="li"><span class="gr"><b>${t.n}</b></span><em>${fmtScore(t,P.train[t.id]??null)}</em></div>`).join('')}</div>`;
+    // nel proprio profilo un tocco fa partire l'esercizio; in quello di un amico si legge e basta
+    const own=pre==='me',tag=own?'button type="button"':'div';
+    h+=`<h3>Record</h3><div class="rl">${TRAIN.map(t=>{const v=P.train[t.id]??null;
+      return `<${tag} class="rr"${own?` data-tr="${t.id}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${TRAIN_ICO[t.id]}</svg><b>${t.n}</b>`+
+        `<em${v==null?' class="no"':''}>${v==null?(own?'da provare':'–'):t.id==='ladder'?(v?'<small>chiuso</small> '+v:'<small>nessuna</small>'):v+' <small>'+t.unit+'</small>'}</em>${own?'<u aria-hidden="true">›</u>':''}</${own?'button':'div'}>`}).join('')}</div>`;
     h+=dblGrid(P.dbl,pre==='fr');
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
     return h+'</details>';
@@ -348,7 +352,7 @@ const Screens=(()=>{
   function statsHTML(P,pre){
     return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10):'');
   }
-  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-first]')){close('me');return setup()}if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
+  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-first]')){close('me');return setup()}const r=e.target.closest('[data-tr]')?.dataset.tr||(e.target.closest('[data-wd]')?'wd':'');if(r){close('me');startTraining(r,{kind:'train'})}});
   /* ---------- il tuo profilo ---------- */
   let meTab='st';
   function showTab(t){

@@ -444,3 +444,14 @@ details.achd .ach+h3{margin-top:16px}details.achd h3 em{font:600 13px Barlow,san
 .lost #sumHead{background:radial-gradient(ellipse 90% 90% at 50% 0,rgba(120,150,190,.28),transparent 74%)}
 #sumSub .why{display:block;color:var(--ink);line-height:1.4;margin-bottom:6px}#sumSub .why b{color:var(--cream)}#sumSub b+.why,#sumSub br+.why{margin-top:6px}
 .hm em.win{color:var(--win)}.hm em.loss{color:var(--loss)}.hm i.cup.old svg{color:var(--dim)}
+/* percorso del torneo */
+.path{display:flex;margin:16px 0 4px;isolation:isolate}.path>div{flex:1;min-width:0;text-align:center;position:relative;font-size:13px;line-height:1.15;color:var(--dim)}.path.big>div{font-size:12px}
+.path>div+div::before{content:'';position:absolute;top:17px;right:50%;width:100%;height:3px;background:var(--line)}.path>.ok::before,.path>.now::before{background:var(--win)!important}
+.path i{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;margin:0 auto 5px;border-radius:50%;font:400 14px/1 var(--slab);font-style:normal;background:var(--sheet);border:2px solid var(--line)}
+.path .ok i{background:var(--win);border-color:var(--win);color:#0d2415}.path .now i{background:var(--accent);border-color:var(--cream);color:#fff}.path .now{color:var(--cream);font-weight:700}.path svg{width:16px;height:16px}
+/* record degli allenamenti */
+.rl{border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.rr{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;margin:0;padding:5px 12px;background:none;border:0;border-radius:0;color:var(--cream);text-align:left;font:inherit;--ico:#ff6b5e}.rr+.rr{border-top:1px solid var(--line)}
+.rr svg{flex:none;width:24px;height:24px}.rr b{flex:1;min-width:0;font-weight:600;line-height:1.15}.rr em{font:400 18px/1 var(--slab);font-style:normal;white-space:nowrap}.rr em small{font:500 13px Barlow,sans-serif;color:var(--dim)}.rr em.no{font:600 14px Barlow,sans-serif;color:var(--dim)}.rr u{color:var(--dim);text-decoration:none;font-size:18px}
+button.rr:active{background:rgba(255,255,255,.07)}
+@media (max-width:350px){.path i{width:32px;height:32px;font-size:12.5px}.path>div+div::before{top:15px}.path.big>div{font-size:11px}.rr{gap:8px;padding:5px 9px}}

@@ -346,7 +346,7 @@ const Tour=(()=>{
       // rinominato: la descrizione del personaggio non c'entra
       const from=o.from&&!cust(m.o)?.fl&&!cust(m.o)?.n?o.from:o.from?cn(m.o):'',bio=cust(m.o)?.n?'':o.bio||'';
       $('tourBio').innerHTML=from||bio?`<p class="note">${from?'<b>'+esc(from)+'.</b> ':''}${esc(bio)}</p>`:'';
-      $('tourBody').innerHTML=bracket(t);
+      $('tourBody').innerHTML=path(t,m.r)+bracket(t,m.r);
       const c=cfgOf(t,m);$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
     }
@@ -367,21 +367,30 @@ const Tour=(()=>{
       (L.length?`<details class="achd"><summary>Tornei vinti <em>${L.length}</em></summary>${L.some(x=>x.k)?'<p class="note">Tocca un torneo con la freccia per rivedere il percorso.</p>':''}<div class="lst">${won}</div></details>`:'');
   }
   /* tabellone: con 8 o 16 giocatori tutto; al Mondiale la tua partita in evidenza e gli altri incontri a scomparsa */
-  function bracket(t){
+  /* i turni del torneo in fila: vinti con il punteggio, quello di adesso, quelli da giocare */
+  function path(t,now){
+    const RS=rounds(t),big=RS.length>4,SH={'Primo turno':'1º turno','Secondo turno':'2º turno','Terzo turno':'3º turno',Semifinale:big?'Semi':'Semifinale'};
+    return `<div class="path${big?' big':''}" role="list" aria-label="Il tuo percorso">`+RS.map((R,r)=>{
+      const n=SH[R.n]||R.n.replace(' di finale',''),i=field(t,Math.min(r,now)).indexOf(ME),x=r<now&&t.res[r][i>>1],q=x&&[x.s[i&1],x.s[i&1^1]];
+      const [c,b,a]=x?['ok',q.join('–'),`vinta ${q[0]} a ${q[1]}`]:r===now?['now','<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z" fill="currentColor"/></svg>','da giocare adesso']:['',r===RS.length-1?CUP:'','da giocare'];
+      return `<div role="listitem" class="${c}" aria-label="${R.n}: ${a}"><i>${b}</i>${n}</div>`}).join('')+'</div>';
+  }
+  /* now: turno in corso. Quello sta in alto, i turni già giocati sono chiusi in fondo, quelli da giocare li mostra il percorso */
+  function bracket(t,now){
     const RS=rounds(t),big=t.draw.length>16;
     const sd=id=>t.sd?.[id]?`<small class="sd">${t.sd[id]}</small>`:'';
     const tm=(res,a,b)=>{const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}${sd(id)}</span>${res?' <em>'+res.s[k]+'</em>':''}</span>`;
       return `<div class="tm">${nm(a,0)}${nm(b,1)}</div>`};
-    const next=RS.findIndex((R,r)=>r>0&&!t.res[r-1].length); // primo turno non ancora sorteggiato
-    return RS.map((R,r)=>{
-      if(r>0&&!t.res[r-1].length) return !big?`<h3>${R.n}</h3><p class="note">Da giocare</p>`:
-        r===next?`<h3>Poi</h3><p class="note">${RS.slice(next).map(R=>R.n).join(' · ')}</p>`:'';
+    const H=RS.map((R,r)=>{
+      if(r>0&&!t.res[r-1]?.length) return '';
       const pl=field(t,r),rows=[];let mine='';
       for(let i=0;i<pl.length;i+=2){const x=tm(t.res[r][i>>1],pl[i],pl[i+1]);rows.push(x);if(pl[i]===ME||pl[i+1]===ME) mine=x}
       if(!big) return `<h3>${R.n}</h3><div class="tb">${rows.join('')}</div>`;
       return `<h3>${R.n}</h3>`+(mine?`<div class="tb">${mine}</div>`:'')+
         `<details class="achd sm tdet"><summary>${t.res[r].length?'Tutti i risultati':'Tutti gli incontri'} <em>${rows.length}</em></summary><div class="tb">${rows.join('')}</div></details>`;
-    }).join('')+(t.done&&t.res[RS.length-1]?.length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[RS.length-1][0].w))}<b>${esc(nameOf(t.res[RS.length-1][0].w))}</b></p>`:'');
+    });
+    if(now!=null) return H[now]+(now?`<details class="achd"><summary>Turni già giocati <em>${now}</em></summary>${H.slice(0,now).join('')}</details>`:'');
+    return H.join('')+(t.done&&t.res[RS.length-1]?.length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[RS.length-1][0].w))}<b>${esc(nameOf(t.res[RS.length-1][0].w))}</b></p>`:'');
   }
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
   function open(){view();Screens.open('tour');$('tour').querySelector('.sheet').scrollTop=0}
