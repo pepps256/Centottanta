@@ -150,7 +150,6 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--dim);font-weight:600}
-.heat{display:block;width:min(320px,100%);aspect-ratio:1;margin:0 auto}
 .lst{display:grid;gap:8px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
 .li .gr{flex:1}.li .gr small{display:block;color:var(--dim);font-size:13px;font-weight:500}

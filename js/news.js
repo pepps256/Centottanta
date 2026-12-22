@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    112:['Riepilogo di fine partita più corto: tolto il bersaglio con i punti dove hai tirato'],
     111:['Durante la partita i tasti in alto spariscono e il bersaglio è più grande: li ritrovi, con Abbandona, nel tasto menu in basso','Punti rimasti più grandi, con la media accanto','Fine partita rinnovata: la vittoria si festeggia e Rivincita è sempre in vista','Impostazioni, Gioca e Tornei più ordinati'],
     110:['Partite live: pannello dei messaggi più ordinato, con un interruttore per ricevere o no quelli dell\'amico','Tra un messaggio e l\'altro bastano 3 secondi'],
     109:['Partite live: i messaggi rapidi compaiono in un fumetto sopra la scheda di chi li manda, così il bersaglio resta libero','Se stai mirando, il messaggio dell\'amico aspetta che la freccetta sia arrivata','Nel pannello dei messaggi c\'è il tasto per silenziare l\'amico'],

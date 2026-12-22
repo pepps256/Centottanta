@@ -115,7 +115,6 @@ const Screens=(()=>{
   function summary(G,rec){
     lastRec=rec;
     const c=G.cfg;let body='',res='',title,sub='',mood='';
-    const dots=G.P.filter(p=>!p.cpu&&!p.net).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]}))); // solo le tue freccette, non quelle della CPU
     if(c.mode==='train'){
       const t=tById(c.sub),p=G.P[0];
       title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.first?'Primo tentativo: ora hai un record da battere':rec.best!=null?'Il tuo record: '+fmtScore(t,rec.best):'';
@@ -151,7 +150,6 @@ const Screens=(()=>{
     }
     if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
-    body+='<h3>Dove sono finite le tue freccette</h3><canvas class="heat" id="sumHeat" width="10" height="10"></canvas>';
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;
@@ -161,8 +159,6 @@ const Screens=(()=>{
     Cloud.touch();
     $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
     open('sum');
-    const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
-    hc.replaceWith(Object.assign(img,{className:'heat',id:'sumHeat'}));
   }
   const confetti=()=>Array.from({length:22},(_,i)=>`<i style="left:${Math.round(i*4.6+Math.random()*4)}%;background:${['#efe0bb','#e2332f','#1f9e55','#ffd27a'][i%4]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.2).toFixed(2)}s"></i>`).join('');
   /* la chiusura della partita: con quanto, con quali freccette e in quante freccette nella leg */
