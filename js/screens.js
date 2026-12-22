@@ -140,10 +140,9 @@ const Screens=(()=>{
       if(!mine) sub+=lossNote(G);
       sub+=closing(G); // come si è chiusa: sempre l'ultima riga
       const two=G.P.length>1,ord=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)); // tu sempre a sinistra, anche online
-      if(two){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
-        const sets=c.sets>1,val=p=>sets?p.sets:(p.legsTotal||0),t180=G.P.some(p=>p.st.t180);
-        res=`<div class="v180 res">${ord.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${p===w?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
-          (t180?`<p class="v180n">180: ${ord.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
+      if(two){ // il risultato in leg o set
+        const sets=c.sets>1,val=p=>sets?p.sets:(p.legsTotal||0);
+        res=`<div class="v180 res">${ord.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${p===w?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}</div>`;
       }
       if(rec.tour?.recap) body+='<h3>Il tuo torneo</h3>'+tourRecap(rec.tour.recap);
       if(two) body+=versus(ord)+legTable(G,ord);

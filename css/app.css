@@ -310,7 +310,6 @@ details.achd h3{font-size:16px;margin-top:14px}
 details.achd .won>summary{gap:12px;padding:12px 14px;font:inherit}details.achd .won>summary em{font:400 22px var(--slab);color:var(--cream);margin-left:0}
 details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;transform:rotate(45deg)}details.achd .won[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
 .won[open]{padding-bottom:10px;border-bottom:1px solid var(--line)}.won .figs{margin:8px 0}div.li{cursor:default}
-.v180 .v180n{flex-basis:100%;margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);text-align:center;font-size:13px;line-height:1.35;color:var(--dim)}
 #sumSub .cl{display:block;margin-top:4px;font-size:14px}
 #sumT{overflow-wrap:anywhere}
 .v180 em{font:400 15px/1 var(--slab);font-style:normal;color:#24170f;background:var(--cream);padding:6px 8px;border-radius:8px;flex:none}
