@@ -199,8 +199,8 @@ const Net=(()=>{
   }
 
   /* ---------- messaggi rapidi: solo frasi di questa lista (si manda il numero, non il testo). In fondo le nuove, mai cambiare l'ordine ---------- */
-  const CHAT=['THEY\'RE BOTH ON NINES','CENTOTTANTAA','MA CHE ROBA È, LA PLAYSTATION?','CHE CIPOLLA CHE HA TIRATO','Bel tiro!','Buona partita!'];
-  const CHAT_GAP=6000; // tra un messaggio e l'altro
+  const CHAT=['THEY\'RE BOTH ON NINES','CENTOTTANTAA','MA CHE ROBA È, LA PLAYSTATION?','CHE CIPOLLA CHE HA TIRATO'];
+  const CHAT_GAP=3000; // tra un messaggio e l'altro
   let chatAt=0,late=null;
   function chat(i){
     if(!live()||!CHAT[i]) return;
@@ -232,17 +232,17 @@ const Net=(()=>{
     const p=$('chatPick'),b=$('chatBtn');
     p.hidden=!open;b.setAttribute('aria-expanded',open);
     if(open) p.innerHTML=CHAT.map((t,i)=>`<button type="button" class="btn" data-ch="${i}">${esc(t)}</button>`).join('')+
-      `<button type="button" class="btn mute" data-mute aria-pressed="${!!ses?.mute}">${ses?.mute?'Riattiva i messaggi di ':'Silenzia '}${esc(oppName())}</button>`;
+      `<button type="button" class="mute" data-mute role="switch" aria-checked="${!ses?.mute}"><span>Ricevi i messaggi di ${esc(oppName())}</span><i aria-hidden="true"></i></button>`;
   }
   function mute(){
     ses.mute=!ses.mute;keep();
     if(ses.mute){clearInterval(late);late=null;const el=$('chatMsg');if(!el.classList.contains('me')) el.classList.remove('show')}
-    chatUI();toast(ses.mute?'Messaggi di '+oppName()+' silenziati':'Messaggi di '+oppName()+' riattivati');
+    chatUI();$('chatPick').querySelector('[data-mute]')?.setAttribute('aria-checked',!ses.mute);
   }
   function chatUI(){const on=live(),b=$('chatBtn');b.hidden=!on;b.classList.toggle('muted',!!(on&&ses.mute));if(!on&&!$('chatPick').hidden) pick(false)}
   $('chatBtn').addEventListener('click',()=>pick($('chatPick').hidden));
   document.addEventListener('pointerdown',e=>{if(!$('chatPick').hidden&&!e.target.closest('#chatPick,#chatBtn')) pick(false)},true); // un tocco altrove la chiude
-  $('chatPick').addEventListener('click',e=>{if(e.target.closest('[data-mute]')){mute();return pick(false)}const b=e.target.closest('[data-ch]');if(b){chat(+b.dataset.ch);pick(false)}});
+  $('chatPick').addEventListener('click',e=>{if(e.target.closest('[data-mute]'))return mute();const b=e.target.closest('[data-ch]');if(b){chat(+b.dataset.ch);pick(false)}});
 
   /* ---------- testi per la partita ---------- */
   const hint=p=>linkOk()?'<b>'+esc(p.name)+'</b> sta tirando…':'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';

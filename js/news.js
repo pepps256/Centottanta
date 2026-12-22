@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    110:['Partite live: pannello dei messaggi più ordinato, con un interruttore per ricevere o no quelli dell\'amico','Tra un messaggio e l\'altro bastano 3 secondi'],
     109:['Partite live: i messaggi rapidi compaiono in un fumetto sopra la scheda di chi li manda, così il bersaglio resta libero','Se stai mirando, il messaggio dell\'amico aspetta che la freccetta sia arrivata','Nel pannello dei messaggi c\'è il tasto per silenziare l\'amico'],
     108:['Partita veloce: nuovo livello «Forte» tra Medio ed Esperto, e accanto a ogni livello c\'è la media della CPU','Se il lancio non parte perché hai scorso troppo piano, ora l\'app te lo dice','Carriera: la presentazione dell\'avversario si legge tutta e non copre più il 20'],
     107:['Chi inizia? In carriera e nei tornei si decide con il tiro al centro: una freccetta a testa, comincia chi va più vicino al Bull','In partita veloce si sorteggia, e nella rivincita comincia chi non aveva iniziato','Partite a set: chi ha iniziato un set non inizia quello dopo, come nelle partite vere'],
