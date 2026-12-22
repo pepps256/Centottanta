@@ -18,6 +18,16 @@ const Prof=(()=>{
   for(const P of Object.values(all)){const t=P.tours;if(t&&!t.pv){
     const L=t.list||[],run=P.tour&&!P.tour.done?1:0; // un torneo in corso resta tra i giocati
     P.tours={played:L.length+run,won:L.length,finals:L.length,semis:L.length,best:Math.max(0,...L.map(x=>['bar','reg','mondo'].indexOf(x.l)+1)),list:L,pv:1}}}
+  /* via dal palmares i tornei vinti prima del cambio di formato (v85, 21/12/2026): il Mondiale era a 8 giocatori con la finale a 2 set.
+     Vale a ogni avvio, così anche un backup vecchio si ripulisce. Restano da parte in t.old; obiettivi e freccette non si toccano */
+  const FMT=Date.UTC(2026,11,21,13,38),FIN={naz:3,mondo:4},oldFmt=x=>x.d<FMT||FIN[x.l]&&x.s&&x.s[0]!==FIN[x.l];
+  for(const P of Object.values(all)){const t=P.tours,out=(t?.list||[]).filter(oldFmt),n=out.length;if(!n) continue;
+    t.list=t.list.filter(x=>!oldFmt(x));t.old=[...(t.old||[]),...out];
+    for(const k of ['played','won','finals','semis']) t[k]=Math.max(t.list.length,(t[k]||0)-n);
+    t.best=Math.max(0,...t.list.map(x=>({bar:1,reg:2,naz:2,mondo:3})[x.l]||0));
+    const up=t.list.filter(x=>x.l!=='bar').length;
+    for(const [k,m] of [['row',t.list.length],['bestRow',t.list.length],['rowUp',up],['bestRowUp',up]]) if(t[k]) t[k]=Math.min(t[k],m);
+    setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000)} // gli amici vedono i numeri aggiornati
   persist();
   const DV=2,TOUR_DART={bar:'etna',reg:'barolo',naz:'azzurra',mondo:'corona'}; // DV 2: le Azzurra a chi ha già vinto il nazionale
   if((SET.dv||0)<DV) addEventListener('DOMContentLoaded',()=>{ // dopo tutti gli script (serve Social)

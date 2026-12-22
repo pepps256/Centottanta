@@ -79,7 +79,7 @@ const Cloud=(()=>{
   function snapshot(){
     const P=Prof.get(SET.me),daily={};
     for(const k of Object.keys(P.daily).sort().slice(-14)){const x=P.daily[k];daily[k]={t:x.t,v:x.v??null}}
-    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours?{...P.tours,list:undefined,lv:new Set((P.tours.list||[]).map(c=>c.l)).size,wonUp:(P.tours.list||[]).filter(c=>c.l!=='bar').length,it:(P.tours.list||[]).some(c=>c.l==='naz')?1:0}:null,x:P.x||{},nd:DARTS.filter(d=>Prof.isUnlocked(d.id)).length,drow:Social.streak(P).best,
+    return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},career:P.career||0,tours:P.tours?{...P.tours,list:undefined,old:undefined,lv:new Set((P.tours.list||[]).map(c=>c.l)).size,wonUp:(P.tours.list||[]).filter(c=>c.l!=='bar').length,it:(P.tours.list||[]).some(c=>c.l==='naz')?1:0}:null,x:P.x||{},nd:DARTS.filter(d=>Prof.isUnlocked(d.id)).length,drow:Social.streak(P).best,
       hist:P.hist.slice(-10).map(r=>({d:r.d,m:r.m,avg:r.avg,w:r.w,darts:r.darts,pts:r.pts,da:r.da,dh:r.dh,vs:r.vs})),daily};
   }
   let pushT=0;
