@@ -150,6 +150,7 @@ const Net=(()=>{
         if(m.n===ses.log.length){ses.log.push([m.p,m.x,m.y]);keep()}
         break;
       case 'again':
+        if(ses.opp&&dById(m.dart)) ses.opp.dart=m.dart; // può averle cambiate dopo la partita
         if(ses.role==='host'&&(!S||S.done||!online())){toast(oppName()+' vuole la rivincita',true);setTimeout(startGame,900)}
         break;
       case 'chat':if(online()&&m.g===ses.gid&&Number.isInteger(m.i)&&CHAT[m.i]) incoming(m.i);break;
@@ -195,7 +196,7 @@ const Net=(()=>{
   function rematch(){
     if(!ses) return toast(oppName()+' ha lasciato la partita');
     if(ses.role==='host'){if(ses.opp) startGame()}
-    else{send({t:'again'});toast('Rivincita chiesta a '+oppName())}
+    else{send({t:'again',dart:Screens.myDart()});toast('Rivincita chiesta a '+oppName())}
   }
 
   /* ---------- messaggi rapidi: solo frasi di questa lista (si manda il numero, non il testo). In fondo le nuove, mai cambiare l'ordine ---------- */

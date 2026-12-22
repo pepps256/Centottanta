@@ -476,3 +476,17 @@ button.rr:active{background:rgba(255,255,255,.07)}
 @keyframes mdart{from{opacity:0;transform:translateY(-50%) rotate(38deg) translateX(110vw)}20%{opacity:1}}
 @keyframes mwob{0%{transform:translateY(-50%) rotate(38deg)}20%{transform:translateY(-50%) rotate(42deg)}45%{transform:translateY(-50%) rotate(35.5deg)}70%{transform:translateY(-50%) rotate(39.5deg)}}
 @keyframes mspk{0%{opacity:0;transform:none}10%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+/* festa per le freccette nuove */
+#medal.nd{background:radial-gradient(circle at 50% 34%,rgba(74,60,44,.95),rgba(10,7,5,.97) 62%)}
+.nd .mst{width:min(84vw,340px);aspect-ratio:auto;height:min(30vh,210px);margin-bottom:10px;perspective:800px}.nd .ray{inset:-60% -12%;background:repeating-conic-gradient(rgba(255,236,190,.17) 0 9deg,transparent 9deg 18deg);animation:mray 24s linear infinite,mfade .5s ease-out .8s both}
+.nd .wave{left:50%;top:50%;width:150px;height:150px;margin:-75px;inset:auto auto auto 50%;top:50%;animation-delay:.8s}.nd .spk i{animation-delay:.8s}
+.ndart{left:0;right:0;top:50%;transform:translateY(-50%) rotate(-14deg);filter:drop-shadow(0 0 14px rgba(255,236,190,.55)) drop-shadow(0 12px 10px rgba(0,0,0,.5));animation:ndin .8s ease-out both,ndrev .75s cubic-bezier(.2,.8,.3,1) .8s}.ndart svg{display:block;width:100%;height:auto;animation:ndcol .3s ease-out .8s both,ndroll .75s cubic-bezier(.2,.7,.3,1) .8s}
+.lock{left:50%;top:50%;width:64px;margin:-40px -32px;opacity:0;animation:lkshake .5s ease-in-out .3s,lkgo .6s ease-in .8s both;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}.lock svg{display:block;width:100%;overflow:visible}.lock .sh{transform-origin:35px 26px;animation:lksh .14s ease-out .74s both}
+.nd .mtx p{animation-delay:.95s}.nd .mtx h2{animation-delay:1.05s}.nd .mtx>span{animation-delay:1.2s}.nd .mtx em{animation-delay:1.4s}
+.nd .st{max-width:260px;margin:14px auto 0;text-align:left;color:var(--ink);animation-delay:1.3s}.nd .st span{margin:0;display:block}
+.mbt{display:flex;flex-direction:column;align-items:center;margin-top:16px;animation:mfade .4s 1.5s both}#medal .mbt .go{margin-top:4px;animation:none}#medal .use{margin:0;min-width:230px;min-height:50px;padding:0 22px;background:var(--accent);color:#fff;font-size:18px;animation:none}#medal .use:disabled{background:var(--win);color:#0d2415;opacity:1}
+@media (max-height:600px){.nd .mst{height:120px;width:min(74vw,250px);margin-bottom:4px}.nd .mtx h2{font-size:30px}.nd .mtx span{margin-top:6px;line-height:1.3}.nd .st,.nd .mtx em,.mbt{margin-top:10px}.nd .st span{margin:0}#medal .use{min-height:46px}}
+@keyframes ndin{from{opacity:0}40%{opacity:1}}@keyframes ndcol{from{filter:grayscale(1) brightness(.4)}to{filter:none}}
+@keyframes ndrev{0%{transform:translateY(-50%) rotate(-14deg)}35%{transform:translateY(-50%) rotate(-14deg) scale(1.18)}}@keyframes ndroll{from{transform:rotateX(0)}to{transform:rotateX(720deg)}}
+@keyframes lkshake{0%,100%{opacity:1;transform:none}15%,55%{transform:rotate(-13deg)}35%,75%{transform:rotate(13deg)}90%{transform:none}}
+@keyframes lkgo{0%{opacity:1;transform:none}25%{opacity:1;transform:translateY(-16px) rotate(8deg)}100%{opacity:0;transform:translateY(120px) rotate(70deg)}}@keyframes lksh{to{transform:translateY(-9px) rotate(28deg)}}

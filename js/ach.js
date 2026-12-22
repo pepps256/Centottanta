@@ -101,27 +101,58 @@ const Ach=(()=>{
   function next(){
     drop(!Q.length);const e=Q.shift();if(!e) return;
     box=document.createElement('div');box.id='medal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','medalT');
-    const sparks=Array.from({length:26},(_,i)=>{const a=i/26*6.283+Math.random()*.2,d=95+Math.random()*95;return `<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d+30).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;background:${['#ffd76a','#fff3c0','#e2332f','#efe0bb'][i%4]}"></i>`}).join('');
-    box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="coin">${GOLD}</div><div class="mdart">${dartSVG(dById(e.dart))}</div><div class="spk">${sparks}</div></div>`+
-      `<div class="mtx"><p>${e.a.length>1?'Altri obiettivi raggiunti':'Obiettivo raggiunto'}</p><h2 id="medalT">${e.a.length>1?'+'+e.a.length:e.a[0].n}</h2><span>${e.a.length>1?e.a.map(a=>a.n).join(' · '):e.a[0].d}</span><em>${e.n} di ${LIST.length}</em></div><button type="button">${Q.length?'Avanti':'Continua'}</button>`;
+    const D=e.d,cols=D?[D.fl[0],D.fl[1],D.ring,'#fff3c0']:['#ffd76a','#fff3c0','#e2332f','#efe0bb'];
+    const sparks='<div class="spk">'+Array.from({length:26},(_,i)=>{const a=i/26*6.283+Math.random()*.2,d=95+Math.random()*95;return `<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d+30).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;background:${cols[i%4]}"></i>`}).join('')+'</div>';
+    const go=`<button type="button" class="go">${Q.length?'Avanti':'Continua'}</button>`;
+    if(D){ // freccette nuove: il lucchetto salta e il set prende colore girando
+      const can=e.P.dart!==D.id;
+      box.className='nd';
+      box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="ndart">${dartSVG(D)}</div><div class="lock"><svg viewBox="0 0 48 56"><path class="sh" d="M13 26V17a11 11 0 0 1 22 0v9" fill="none" stroke="#efe0bb" stroke-width="6" stroke-linecap="round"/><rect x="5" y="25" width="38" height="28" rx="6" fill="#d9aa3f"/><circle cx="24" cy="37" r="4" fill="#3a2608"/><path d="M24 38v7" stroke="#3a2608" stroke-width="4" stroke-linecap="round"/></svg></div>${sparks}</div>`+
+        `<div class="mtx"><p>Freccette sbloccate</p><h2 id="medalT">${D.n}</h2><span>${D.d}</span>${dartBars(D)}<em>${e.n} di ${DARTS.length}</em></div><div class="mbt">${can?'<button type="button" class="btn main use">Usale subito</button>':''}${go}</div>`;
+      $('say').textContent='Freccette sbloccate: '+D.n;Sound.fx.lock(reduce?0:.8);
+    }else{
+      box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="coin">${GOLD}</div><div class="mdart">${dartSVG(dById(e.dart))}</div>${sparks}</div>`+
+        `<div class="mtx"><p>${e.a.length>1?'Altri obiettivi raggiunti':'Obiettivo raggiunto'}</p><h2 id="medalT">${e.a.length>1?'+'+e.a.length:e.a[0].n}</h2><span>${e.a.length>1?e.a.map(a=>a.n).join(' · '):e.a[0].d}</span><em>${e.n} di ${LIST.length}</em></div>${go}`;
+      $('say').textContent='Obiettivo raggiunto: '+e.a.map(a=>a.n).join(', ');Sound.fx.medal(reduce?0:.98);
+      tm=setTimeout(next,e.a.length>1?6000:Q.length?4200:5500); // le freccette invece aspettano: c'è una scelta da fare
+    }
     document.body.append(box);t0=performance.now();
-    $('say').textContent='Obiettivo raggiunto: '+e.a.map(a=>a.n).join(', ');
-    Sound.fx.medal(reduce?0:.98);
-    tm=setTimeout(next,e.a.length>1?6000:Q.length?4200:5500);
     // il primo tocco non conta subito: potrebbe essere quello già partito per un tasto del riepilogo
-    box.addEventListener('click',()=>{if(performance.now()-t0>600) next()});
+    const me=box;
+    box.addEventListener('click',ev=>{
+      if(performance.now()-t0<=600||box!==me) return;
+      const u=ev.target.closest('.use');if(!u) return next();
+      if(u.disabled) return;
+      e.P.dart=D.id;Prof.save();
+      const k=S.done?S.P.findIndex(p=>!p.cpu&&!p.net):-1;if(k>=0){S.cfg.darts[k]=D.id;save()} // valgono già per la rivincita
+      Sound.fx.leg();u.disabled=true;u.textContent='Fatto, sono le tue';
+      setTimeout(()=>{if(box===me) next()},900);
+    });
   }
-  /* L: obiettivi nuovi. Se nel frattempo è partita un'altra partita niente festa, solo l'avviso */
-  function party(L,P,wait=1100){
-    const G=S,n=LIST.filter(a=>a.id in P.ach).length-L.length,one=L.length>4?L.slice(0,3):L,dart=P.dart&&dById(P.dart)?P.dart:'tricolore';
-    const add=one.map((a,i)=>({a:[a],n:n+i+1,dart}));if(L.length>4) add.push({a:L.slice(3),n:n+L.length,dart});
+  /* mette in coda; se nel frattempo è partita un'altra partita niente festa, solo l'avviso */
+  function queue(L,msg,wait=1100){
+    const G=S;
     setTimeout(()=>{
-      if(S!==G&&!S.cfg.ready) return toast(L.length===1?'Obiettivo raggiunto: '+L[0].n+'!':L.length+' obiettivi raggiunti!',true);
-      Q.push(...add);if(!box) next();
+      if(S!==G&&!S.cfg.ready) return toast(msg,true);
+      Q.push(...L);if(!box) return next();
+      const g=box.querySelector('.go');if(g) g.textContent='Avanti';
     },wait);
   }
+  /* fine partita: prima le freccette nuove, poi gli obiettivi */
+  function finish(rec,P){
+    const L=Prof.takeNew(),n=DARTS.filter(D=>Prof.isUnlocked(D.id)).length-L.length;
+    rec.unlocked=L;
+    if(L.length) queue(L.map((id,i)=>({d:dById(id),P,n:n+i+1})),(L.length===1?'Nuove freccette: ':'Freccette sbloccate: ')+L.map(id=>dById(id).n).join(', ')+'!');
+    rec.ach=check(P);
+  }
+  /* L: obiettivi nuovi */
+  function party(L,P){
+    const n=LIST.filter(a=>a.id in P.ach).length-L.length,one=L.length>4?L.slice(0,3):L,dart=P.dart&&dById(P.dart)?P.dart:'tricolore';
+    const add=one.map((a,i)=>({a:[a],n:n+i+1,dart}));if(L.length>4) add.push({a:L.slice(3),n:n+L.length,dart});
+    queue(add,L.length===1?'Obiettivo raggiunto: '+L[0].n+'!':L.length+' obiettivi raggiunti!');
+  }
   const again=(a,P)=>{stop();Q=[{a:[a],n:Object.keys(P.ach).length,dart:P.dart&&dById(P.dart)?P.dart:'tricolore'}];next()}; // dal profilo
-  document.addEventListener('keydown',e=>{if(box&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();next()}});
+  document.addEventListener('keydown',e=>{if(box&&['Escape','Enter',' '].includes(e.key)&&!(e.key!=='Escape'&&box.contains(document.activeElement)&&document.activeElement!==box)){e.preventDefault();next()}});
   /* segna i nuovi obiettivi; con quiet (lista appena cambiata) quelli già raggiunti entrano senza festa e senza data (0) */
   function check(P,quiet){
     P.ach=P.ach||{};const fresh=[];
@@ -151,5 +182,5 @@ const Ach=(()=>{
     }
     return h+'</details>';
   }
-  return {LIST,VER,check,html,match,add,prog,party,again,stop};
+  return {LIST,VER,check,html,match,add,prog,finish,again,stop};
 })();

@@ -87,6 +87,9 @@ function dartSVG(D){
   return `<svg viewBox="0 0 250 56" aria-hidden="true"><polygon points="4,${y} ${bx},${y-2.5} ${bx},${y+2.5}" fill="#cfd3d8"/><rect x="${bx}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="${bh/2}" fill="${D.bar}"/>${rings}<rect x="${bx+5}" y="${y-bh/2+2}" width="${bw-10}" height="2" rx="1" fill="rgba(255,255,255,.4)"/><rect x="${sx}" y="${y-3.5}" width="40" height="7" rx="2" fill="${D.sh}" stroke="rgba(255,255,255,.25)"/><path d="M${fx-4} ${y}L${fx+14} ${y-25}L${fx+62} ${y-26}L${fx+58} ${y}Z" fill="${D.fl[0]}" stroke="rgba(255,255,255,.3)"/><path d="M${fx-4} ${y}L${fx+14} ${y+25}L${fx+62} ${y+26}L${fx+58} ${y}Z" fill="${D.fl[1]}" stroke="rgba(255,255,255,.3)"/></svg>`;
 }
 
+/* le barre di peso e presa di un set */
+const dartBars=D=>{const bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;return `<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div>`};
+
 /* impostazioni */
 const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
 const saveSet=()=>store.set('set',SET);
@@ -102,7 +105,7 @@ const flagOpt=([f,n])=>`<option value="${f}">${f===NIR?'Nord Irlanda':f+' '+n}</
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=126; // stesso numero della cache in sw.js
+const APP_VER=127; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

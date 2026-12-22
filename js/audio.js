@@ -65,6 +65,11 @@ const Sound=(()=>{
     medal(w){vib([0,Math.round(w*1000)||1,45,50,25,40,25]);if(!ok()) return;
       if(w){burst(.5,900,.05,'bandpass',t=>t*(1-t)*4,.1);setTimeout(()=>ok()&&thunk(),w*1000)}
       [523,784,1047,1319,1568,2093].forEach((f,i)=>{tone(f,i>4?1.1:.5,.12,'triangle',w+.1+i*.075);tone(f*2,.4,.035,'sine',w+.1+i*.075)})},
+    /* lucchetto: due scatti a vuoto, poi si apre dopo w secondi */
+    lock(w){vib(w?[0,Math.round(w*450),14,Math.round(w*260),14,Math.round(w*200),70]:70);if(!ok()) return;
+      if(w) [.45,.75].forEach(k=>{burst(.03,2400,.35,'bandpass',undefined,w*k);tone(720,.04,.08,'square',w*k)});
+      burst(.09,3200,.7,'bandpass',undefined,w);tone(180,.14,.35,'sine',w,80);
+      [659,988,1319,1976].forEach((f,i)=>{tone(f,i>2?1:.42,.12,'triangle',w+.08+i*.08);tone(f*1.5,.35,.03,'sine',w+.08+i*.08)})},
     unlock(){vib([20,30,20]);if(!ok()) return;[1047,1319,1568,2093].forEach((f,i)=>tone(f,.3,.1,'sine',i*.07))}
   };
   document.addEventListener('visibilitychange',()=>{if(!ac) return;document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});

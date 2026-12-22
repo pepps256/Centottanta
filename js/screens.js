@@ -98,8 +98,8 @@ const Screens=(()=>{
     $('pick').querySelector('.sheet').scrollTop=0;
   }
   function pickShow(id){
-    const D=dById(id)||DARTS[0],lock=!Prof.isUnlocked(D.id),bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;
-    $('pickNow').innerHTML=`<div class="dnow${lock?' lock':''}"><h3>${D.n}<span>${D.g} g</span></h3>${dartSVG(D)}<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div><p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p>`+
+    const D=dById(id)||DARTS[0],lock=!Prof.isUnlocked(D.id);
+    $('pickNow').innerHTML=`<div class="dnow${lock?' lock':''}"><h3>${D.n}<span>${D.g} g</span></h3>${dartSVG(D)}${dartBars(D)}<p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p>`+
       `<button class="btn main" type="button" data-use="${D.id}"${lock?' disabled':''}>${lock?'Ancora bloccate':D.id===pickCur?'Tieni queste':'Usa queste'}</button></div>`;
     $('plist').querySelectorAll('.dc').forEach(b=>{const on=b.dataset.id===D.id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
   }

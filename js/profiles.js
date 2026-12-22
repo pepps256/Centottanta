@@ -3,6 +3,7 @@ const Prof=(()=>{
   const key=n=>String(n).trim().toLowerCase();
   let all=store.get('prof',{});
   let unl=store.get('unl',['tricolore','laguna','scirocco']);
+  let fresh=store.get('unew',[]); // sbloccate e non ancora festeggiate
   const persist=()=>{store.set('prof',all);store.set('unl',unl)};
   for(const P of Object.values(all)){delete P.cop;const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
   /* sfida del giorno azzerata una volta (dicembre 2026): via i risultati dei formati vecchi, si riparte dalla sfida del 19/12 */
@@ -58,11 +59,13 @@ const Prof=(()=>{
   const isUnlocked=id=>unl.includes(id);
   function unlock(id){
     if(isUnlocked(id)) return false;
-    unl.push(id);persist();
+    unl.push(id);persist();fresh.push(id);store.set('unew',fresh);
     const D=dById(id);
-    setTimeout(()=>{Sound.fx.unlock();toast('Nuove freccette: '+D.n+'!',true)},900);
+    if(S&&!S.done) setTimeout(()=>{if(S.done) return;Sound.fx.unlock();toast('Nuove freccette: '+D.n+'!',true)},900); // mentre si tira solo un avviso: la festa arriva a fine partita
     return true;
   }
+  /* le freccette sbloccate dall'ultima festa, una volta sola */
+  function takeNew(){const L=fresh.filter(id=>dById(id)&&isUnlocked(id));fresh=[];store.set('unew',fresh);return L}
   function onBigTurn(name,tot){
     if(tot>=100) unlock('murano');
     if(tot===180) unlock('dolomiti');
@@ -147,5 +150,5 @@ const Prof=(()=>{
     persist();
     return out;
   }
-  return {TOUR_DART,get,list,remove,rename,isUnlocked,unlock,onBigTurn,recordMatch,recordTraining,save:persist};
+  return {TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,recordTraining,save:persist};
 })();

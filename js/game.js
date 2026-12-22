@@ -189,7 +189,7 @@ function matchWon(){
   Sound.fx.win();
   const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
   if(S.cfg.kind==='tour') rec.tour=Tour.onMatch(S); // il torneo va avanti anche con la mano ferma
-  const me=S.P.find(p=>!p.cpu&&!p.net);if(S.cfg.kind!=='tutorial'&&me) rec.ach=Ach.check(Prof.get(me.name));
+  const me=S.P.find(p=>!p.cpu&&!p.net);if(S.cfg.kind!=='tutorial'&&me) Ach.finish(rec,Prof.get(me.name));
   emit('matchend',S);
   if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700);
 }
@@ -199,7 +199,7 @@ function trainDone(bust){
   render();save();
   const res=TRAINING[S.cfg.sub].result(S.P[0]);
   const rec=Prof.recordTraining(S,res);
-  rec.ach=Ach.check(Prof.get(S.P[0].name));
+  Ach.finish(rec,Prof.get(S.P[0].name));
   rec.isRecord?Sound.fx.win():Sound.fx.leg();
   setTimeout(()=>Screens.summary(S,rec),600);
 }
