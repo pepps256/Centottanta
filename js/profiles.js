@@ -74,7 +74,7 @@ const Prof=(()=>{
 
   /* fine di una partita a 501/301 */
   /* come si chiama l'avversario nello storico: per la CPU anche il livello */
-  const LV=['principiante','media','esperta','forte'];
+  const LV=['principiante','media','esperta','forte','campione','fuoriclasse'];
   function vsName(q,c){
     if(q.net) return q.name+' (online)';
     if(!q.cpu) return q.name;
@@ -112,7 +112,7 @@ const Prof=(()=>{
       if(st.fish) out.unlocked.push(unlock('maestrale')&&'maestrale');
       if(st.nine) out.unlocked.push(unlock('perla')&&'perla');
       if(won&&S.P.some(q=>q.cpu)) out.unlocked.push(unlock('vesuvio')&&'vesuvio');
-      if(won&&c.kind==='quick'&&c.lvl===2&&(p.legsTotal||0)>=3) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
+      if(won&&c.kind==='quick'&&LVL[c.lvl]?.avg>=90&&(p.legsTotal||0)>=3) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
     });
     out.unlocked=out.unlocked.filter(Boolean);
     persist();

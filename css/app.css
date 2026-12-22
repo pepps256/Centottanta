@@ -347,7 +347,8 @@ details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;
 #chatMsg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Amici e online */
 .feat{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:8px}
-.feat li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent)}
+.feat li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.feat .ti{grid-row:span 2;margin:0}#amici .li .ti,#fprof .li .ti,.bycode .ti{flex:none;margin:0}#amici,#fprof{--ico:#ff6b5e}
 .feat b{font:400 17px/1.15 var(--slab);color:var(--cream)}.feat span{font-size:14px;color:var(--dim)}
 .btn.wide{width:100%}
 .frb{display:flex;align-items:center;gap:12px}.frb>span{min-width:0}.frb>span b,.frb>span small{display:block;overflow:hidden;text-overflow:ellipsis}
@@ -356,7 +357,7 @@ details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;
 .mycode{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;margin-top:4px}
 .mycode span{display:grid;font-size:13px;color:var(--dim)}.mycode b{font:400 24px/1.1 var(--slab);letter-spacing:.1em;color:var(--cream);user-select:all}
 .bycode{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:18px}
-.bycode>span{display:grid;gap:2px;min-width:0}.bycode b{font:400 17px/1.15 var(--slab);color:var(--cream)}.bycode small{font-size:13px;color:var(--dim)}
+.bycode>span{display:grid;gap:2px;min-width:0;flex:1}.bycode b{font:400 17px/1.15 var(--slab);color:var(--cream)}.bycode small{font-size:13px;color:var(--dim)}
 .bycode.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 details.tdet{margin:8px 0 4px}
 /* partita a tutto schermo: i tasti in alto si aprono dal menu in basso */
@@ -367,7 +368,8 @@ details.tdet{margin:8px 0 4px}
 .playing #quitBtn{grid-column:1/-1;min-height:46px;flex-direction:row}.playing #quitBtn[hidden]{display:none}
 /* fine partita: apertura con il risultato, tasti sempre in vista */
 #sum .x{margin-bottom:-28px}
-#sum .sumbar{position:sticky;bottom:-20px;z-index:2;flex-wrap:nowrap;gap:8px;margin:18px -20px -20px;padding:12px 20px 16px;background:var(--sheet);border-top:1px solid var(--line)}
+#sum .sumbar,#setup .sumbar{position:sticky;bottom:-20px;z-index:2;flex-wrap:nowrap;gap:8px;margin:18px -20px -20px;padding:12px 20px 16px;background:var(--sheet);border-top:1px solid var(--line)}
+#setup .sumbar .btn{min-height:50px;font-size:18px}
 #sum .sumbar .btn{flex:1 1 0;padding:0 10px;min-height:48px;line-height:1.1}#sum .sumbar .ico{flex:0 0 48px}#sum .sumbar .main{flex:2.2 1 0;font-size:17px}
 #sumT{padding-right:36px}
 .won #sumHead,.lost #sumHead{position:relative;margin:-20px -20px 18px;padding:26px 20px 18px;text-align:center;border-bottom:1px solid var(--line)}
@@ -400,3 +402,4 @@ details.tdet{margin:8px 0 4px}
 #hint .co+.alt{margin-top:4px;line-height:1.25}
 @media (max-width:350px){#hint .co{gap:4px}#hint .co small{font-size:13px}#hint .co i{font-size:18px;padding:6px 7px}}
 details.achd .ach+h3{margin-top:16px}details.achd h3 em{font:600 13px Barlow,sans-serif;font-style:normal;color:var(--dim);margin-left:6px}
+.frb>span small b{display:inline;font:inherit;font-weight:700;color:var(--cream)}

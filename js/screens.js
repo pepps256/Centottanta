@@ -373,6 +373,6 @@ const Screens=(()=>{
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,startTraining,settings,myDart,statsHTML};
+  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

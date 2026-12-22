@@ -236,15 +236,23 @@ const Cloud=(()=>{
   }
 
   /* ---------- finestre ---------- */
+  const ln='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const ICO={
+    live:`<circle cx="12" cy="12" r="2.6" fill="var(--ico)"/><path d="M7.4 16.6a6.5 6.5 0 010-9.2M16.6 7.4a6.5 6.5 0 010 9.2M4.6 19.4a10.5 10.5 0 010-14.8M19.4 4.6a10.5 10.5 0 010 14.8" ${ln}/>`,
+    sfida:`<path d="M6 3.5h12l-2.6 4L18 11.5H6z" fill="var(--ico)"/><path d="M6 21V3.5" ${ln}/>`,
+    prof:`<path d="M4 20.5h16M7 17v-5M17 17v-8" ${ln}/><path d="M12 17V5" fill="none" stroke="var(--ico)" stroke-width="2.6" stroke-linecap="round"/>`,
+    code:`<path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16" ${ln}/>`
+  };
+  const ico=(k,t)=>`<i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24">${(t&&Screens.TRAIN_ICO[t])||ICO[k]}</svg></i>`; // t: l'icona dell'allenamento, se c'è
   function open(){Screens.closeAll();msgTxt='';render();Screens.open('amici');if(on()) sync().catch(()=>{})}
   function render(){
     const b=$('amiciBody');if(!b) return;
     if(!on()){
       b.innerHTML=`<p class="sub">Gioca con i tuoi amici, ognuno sul suo telefono.</p>
         <ul class="feat">
-          <li><b>Partite live</b><span>501 o 301 in diretta, con i messaggi rapidi</span></li>
-          <li><b>Sfide</b><span>fai un allenamento: il tuo amico deve batterti</span></li>
-          <li><b>Profili</b><span>le sue statistiche e il vostro testa a testa</span></li>
+          <li>${ico('live')}<b>Partite live</b><span>501 o 301 in diretta, con i messaggi rapidi</span></li>
+          <li>${ico('sfida')}<b>Sfide</b><span>fai un allenamento: il tuo amico deve batterti</span></li>
+          <li>${ico('prof')}<b>Profili</b><span>le sue statistiche e il vostro testa a testa</span></li>
         </ul>
         <button class="btn main wide" type="button" data-c="on">Attiva gli amici</button>
         <p class="note">Niente email né password: le tue statistiche le vedono solo gli amici che accetti.</p>`+byCode();
@@ -256,9 +264,9 @@ const Cloud=(()=>{
     /* prima le novità: richieste, inviti e sfide */
     if(data.inReq.length) h+=`<h3>Richieste di amicizia</h3><div class="lst">${data.inReq.map(r=>`<div class="li hot"><span class="gr"><b>${fl(r.fl)}${esc(r.name)}</b><small>vuole essere tuo amico</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button><button class="btn sm" type="button" data-rej="${r.id}" aria-label="Rifiuta">No</button></div>`).join('')}</div>`;
     const lv=invites();
-    if(lv.length) h+=`<h3>Inviti a giocare</h3><div class="lst">${lv.map(c=>`<div class="li hot"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>partita live · ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button><button class="btn sm" type="button" data-ln="${c.id}" aria-label="Non ora">No</button></div>`).join('')}</div>`;
+    if(lv.length) h+=`<h3>Inviti a giocare</h3><div class="lst">${lv.map(c=>`<div class="li hot">${ico('live')}<span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>partita live · ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button><button class="btn sm" type="button" data-ln="${c.id}" aria-label="Non ora">No</button></div>`).join('')}</div>`;
     const td=todo();
-    if(td.length) h+=`<h3>Sfide da giocare</h3><div class="lst">${td.map(c=>`<button type="button" class="li hot" data-play="${c.id}"><span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>${esc(tName(c.t,c.par))} · da battere: ${fmtScore(tById(c.t),c.v)}</small></span><em>Gioca</em></button>`).join('')}</div>`;
+    if(td.length) h+=`<h3>Sfide da giocare</h3><div class="lst">${td.map(c=>`<button type="button" class="li hot" data-play="${c.id}">${ico('sfida',c.t)}<span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>${esc(tName(c.t,c.par))} · da battere: ${fmtScore(tById(c.t),c.v)}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     const add=`<div class="addc"><h3>Aggiungi un amico</h3>
       <div class="nr"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Il suo codice" aria-label="Codice di un amico"><button class="btn main" type="button" data-c="add">Aggiungi</button></div>
       <p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>
@@ -276,7 +284,7 @@ const Cloud=(()=>{
   /* partita online con un codice da dettare: per chi non è tra gli amici (prima era la voce «Gioca online») */
   function byCode(){
     const ns=Net.status(),busy=/^In /.test(ns);
-    return `<div class="bycode${busy?' hot':''}"><span><b>Gioca con un codice</b><small>${busy?esc(ns):'Con chi non è tra i tuoi amici'}</small></span><button class="btn${busy?' main':''} sm" type="button" data-c="net">${busy?'Apri':'Crea o entra'}</button></div>`;
+    return `<div class="bycode${busy?' hot':''}">${ico('code')}<span><b>Gioca con un codice</b><small>${busy?esc(ns):'Con chi non è tra i tuoi amici'}</small></span><button class="btn${busy?' main':''} sm" type="button" data-c="net">${busy?'Apri':'Crea o entra'}</button></div>`;
   }
   let cur=null,dropArm=0,msgTxt='';
   /* testa a testa: le partite live con questo amico, dallo storico di questo telefono.
@@ -305,7 +313,7 @@ const Cloud=(()=>{
       <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${(SET.lv?.l||1)===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
       <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
       <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Conta nelle tue statistiche.</p></div>`;
-    h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}"><span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
+    h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}">${ico('sfida',t.id)}<span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     const hh=h2h(f);h+=hh;
     if(!hh&&!mine.length) h+='<p class="note" style="margin-top:14px">Non avete ancora giocato insieme: inizia con una partita live o una sfida.</p>';
     else h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;

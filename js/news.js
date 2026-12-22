@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    120:['Partita veloce: due avversari nuovi, Campione (media 100) e Fuoriclasse (media 115)','La media scritta sotto ogni livello ora è quella vera: prima cambiava con le freccette pescate dalla CPU','Il tasto «Inizia» resta sempre in vista','Icone anche in «Amici e online»'],
     119:['Chiusura consigliata più grande, con un\'etichetta per freccetta','CPU più realistica a parità di media: sbaglia qualche doppio in più e fa più 180','Obiettivi rifatti da zero: 33 imprese nuove e più difficili','La carriera non c\'è più: i suoi personaggi li trovi nel Torneo del bar. Le freccette Mezzanotte si vincono battendo la CPU Esperto'],
     118:['Palmares: tolti anche i tornei vinti prima che gli avversari del Mondiale diventassero più forti. Obiettivi e freccette sbloccate restano tuoi'],
     117:['Palmares ripulito: tolti i tornei vinti prima del nuovo formato, quando il Mondiale era a 8 giocatori. Obiettivi e freccette sbloccate restano tuoi'],

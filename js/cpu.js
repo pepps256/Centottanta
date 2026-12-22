@@ -1,12 +1,15 @@
 /* Avversari CPU: livelli della partita veloce e personaggi del Torneo del bar */
 /* avg: media a 3 freccette, misurata con partite simulate. L'ordine non si cambia (partite salvate e storico usano l'indice):
-   quello da mostrare è LVL_ORD */
+   quello da mostrare è LVL_ORD.
+   e: mira in mm già tarata sulla media scritta; non dipende dalle freccette, che la CPU pesca a caso ogni volta */
 const LVL=[
-  {n:'Principiante',sig:30,dbl:1,pref:20,speed:1,avg:30},
-  {n:'Medio',sig:16,dbl:1,pref:20,speed:1,avg:50},
-  {n:'Esperto',sig:8,dbl:1,pref:20,speed:1,avg:90},
-  {n:'Forte',sig:11.3,dbl:1,pref:20,speed:1,avg:70}
-],LVL_ORD=[0,1,3,2];
+  {n:'Principiante',e:27.4,dbl:1,pref:20,speed:1,avg:30},
+  {n:'Medio',e:15.8,dbl:1,pref:20,speed:1,avg:50},
+  {n:'Esperto',e:7.63,dbl:1,pref:20,speed:1,avg:90},
+  {n:'Forte',e:10.97,dbl:1,pref:20,speed:1,avg:70},
+  {n:'Campione',e:6.26,dbl:1,pref:20,speed:1,avg:100},
+  {n:'Fuoriclasse',e:4.73,dbl:1,pref:20,speed:.9,avg:115}
+],LVL_ORD=[0,1,3,2,4,5];
 /* personaggi inventati: abilità (sig in mm), nervi sui doppi (dbl), numero preferito, velocità.
    sig è tarato con partite simulate perché la media a 3 freccette sia circa avg */
 const OPP=[
@@ -77,7 +80,7 @@ function cpuTick(){
     cpuAim={x0:a.x*.4,y0:60,x:a.x,y:a.y,t0:performance.now(),sp};
     cpuT=setTimeout(()=>{
       cpuT=0;cpuAim=null;
-      const E0=ai.sig*feel(dartOf(S.cur)).sm,k=cpuSkill(E0,ai.dbl);
+      const E0=ai.e||ai.sig*feel(dartOf(S.cur)).sm,k=cpuSkill(E0,ai.dbl);
       if(!S.turn.length||!S.form) S.form=HOT[Math.random()<.5?0:1];
       const sig=S.bull?E0:onFinish?k.d:k.e*S.form*(ai.pref===19&&!ai.only?1.065:1);
       fly={x0:W/2,y0:H+40,tx:a.x+gs()*sig,ty:a.y+gs()*sig,t0:performance.now(),d:reduce?0:240};
