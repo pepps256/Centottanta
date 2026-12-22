@@ -65,6 +65,7 @@ h1{font-size:24px}
 .sl.next{border:1.5px dashed var(--cream)}
 .sl em{font:400 20px var(--slab);font-style:normal}
 .sl small{font-size:13px;color:var(--dim)}
+.sl.bo{grid-column:span 2;padding:0 8px;text-align:center}
 .sl.bust em{color:#ff8a80}.sl.ok em{color:#7fe0a6}
 .sl.tot{background:var(--cream);color:#24170f;border-color:var(--cream)}.sl.tot small{color:#6b5638}
 #hintrow{display:flex;align-items:center;gap:10px;margin-top:10px}

@@ -201,6 +201,7 @@ const Screens=(()=>{
     if(c.kind==='online') return Net.rematch();
     if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
     const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
+    delete n.ready;if(n.kind==='quick') n.first=1-(S.first||0);
     newGame(n);
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */

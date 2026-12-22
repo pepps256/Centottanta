@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    107:['Chi inizia? In carriera e nei tornei si decide con il tiro al centro: una freccetta a testa, comincia chi va più vicino al Bull','In partita veloce si sorteggia, e nella rivincita comincia chi non aveva iniziato','Partite a set: chi ha iniziato un set non inizia quello dopo, come nelle partite vere'],
     106:['Riepilogo: al posto del turno per turno c\'è la media di ogni leg, o di ogni set nelle partite a set, con chi l\'ha vinta','Nelle statistiche della partita trovi anche la leg chiusa con meno freccette'],
     105:['Riepilogo: le tue statistiche e quelle dell\'avversario ora sono affiancate in un\'unica tabella, con il valore migliore in evidenza','Nel riquadro del risultato i nomi lunghi si leggono interi','Palmares: tocca un torneo vinto per rivedere il percorso, la media e i 180 (vale per i tornei vinti da ora in poi)'],
     104:['Riepilogo più chiaro: in cima il risultato in leg o set, e i 180 solo se qualcuno li ha fatti','Sotto il vincitore c\'è come si è chiusa la partita: con quanto, con quali freccette e in quante','Torneo vinto: nel riepilogo trovi il tuo percorso turno per turno, con la media, i 180 e la chiusura più alta di tutto il torneo'],

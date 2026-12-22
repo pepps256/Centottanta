@@ -43,6 +43,7 @@ let cpuT=0,cpuAim=null;
 function stopCpu(){clearTimeout(cpuT);cpuT=0;cpuAim=null;fly=null}
 function cpuPlan(p){
   const M=modeOf(S);
+  if(S.bull) return 'Bull';
   if(!M.x01) return 'T20';
   const s=p.score,left=3-S.turn.length,pref='T'+(p.ai?.pref||20);
   if(S.cfg.dout){
@@ -55,12 +56,12 @@ function cpuPlan(p){
   return s>60?pref:''+Math.min(20,s);
 }
 function cpuTick(){
-  if(cpuT||cpuAim||fly||!S||S.done||S.pause||!S.P[S.cur].cpu) return;
+  if(cpuT||cpuAim||fly||!S||S.done||S.pause||S.wait||!S.P[S.cur].cpu) return;
   const ai=S.P[S.cur].ai||LVL[1],sp=reduce?.3:ai.speed;
   cpuT=setTimeout(()=>{
     cpuT=0;if(fly||S.pause||S.done||!S.P[S.cur].cpu) return;
     const p=S.P[S.cur],lab=cpuPlan(p),a=spot(lab);
-    const onFinish=modeOf(S).x01&&fin(p.score)&&(lab[0]==='D'||lab==='Bull');
+    const onFinish=!S.bull&&modeOf(S).x01&&fin(p.score)&&(lab[0]==='D'||lab==='Bull');
     cpuAim={x0:a.x*.4,y0:60,x:a.x,y:a.y,t0:performance.now(),sp};
     cpuT=setTimeout(()=>{
       cpuT=0;cpuAim=null;

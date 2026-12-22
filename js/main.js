@@ -29,7 +29,7 @@ const App=(()=>{
     const a=Susp.all(),g=a.tour&&Tour.isCur(a.tour.cfg)?a.tour:a.career; // prima il torneo, se è ancora quello in corso
     if(a.tour&&g!==a.tour) Susp.drop('tour');
     if(g){Susp.bring(g);return}
-    newGame({mode:'501',kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,darts:[Screens.myDart(),'laguna']});
+    newGame({mode:'501',kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,darts:[Screens.myDart(),'laguna'],ready:true});
   }
   return {canInstall,install,wake,defaultGame,lockPortrait};
 })();
@@ -54,8 +54,7 @@ const App=(()=>{
     if(!S) App.defaultGame();
     else{
       if(S.pause&&!S.done){
-        const p=S.P[S.cur],legOver=modeOf(S).x01&&p.score===0;
-        legOver?newLeg():nextTurn();
+        resumePause();
       }
       render();
     }

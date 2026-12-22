@@ -13,6 +13,7 @@ function sample(t){
 function pos(e){const r=cv.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top}
 play.addEventListener('pointerdown',e=>{
   Sound.init();
+  if(S?.wait&&!e.target.closest('button')){delete S.wait;render();save();return} // la CPU inizia: aspettava te
   if(e.target.closest('button')||!S||S.pause||S.done||fly||S.P[S.cur].cpu||S.P[S.cur].net) return;
   e.preventDefault();
   try{play.setPointerCapture(e.pointerId)}catch(_){}

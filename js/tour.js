@@ -312,7 +312,7 @@ const Tour=(()=>{
     const t=T(),m=t&&myMatch(t);if(!m) return;
     if(Susp.play(cfgOf(t,m))!=='new') return;
     const R=rounds(t)[m.r];
-    toast(R.n,true,'contro '+nameOf(m.o)+' · inizia '+S.P[S.cur].name); // al posto di «Inizia…», al centro e senza coprire il 20
+    toast(R.n,true,'contro '+nameOf(m.o)+' · tiro al centro per chi inizia'); // al posto di «Tiro al centro»
   }
   /* la partita (cfg) è quella del torneo in corso? */
   function isCur(c){const t=T(),m=t&&!t.done&&myMatch(t);return !!m&&Susp.same(cfgOf(t,m),c)}
