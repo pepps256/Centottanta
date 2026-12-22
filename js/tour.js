@@ -495,5 +495,5 @@ const Tour=(()=>{
   });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER};
+  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP};
 })();

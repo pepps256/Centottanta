@@ -103,6 +103,9 @@ const Prof=(()=>{
         if(won&&c.kind==='online') x.onw=(x.onw||0)+1;
         const h={d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')};
         if(c.kind==='online'&&opp[0]){const q=opp[0].st;h.ou=c.ou||'';h.oa=q.td?+(q.pts/q.td*3).toFixed(1):0;h.l=[mine,opp[0].legsTotal||0]} // per il testa a testa con l'amico
+        // risultato per l'elenco delle partite: set se si giocava a set, altrimenti leg; per i tornei anche livello e turno
+        if(opp[0]){const n=q=>c.sets>1?q.sets||0:q.legsTotal||0;h.s=[n(p),n(opp[0])]}
+        if(c.kind==='tour'&&P.tour){h.tl=P.tour.lvl;h.tr=Tour.rsh(c.tour)}
         P.hist.push(h);
         if(P.hist.length>200) P.hist.shift();
       }
@@ -127,6 +130,10 @@ const Prof=(()=>{
     out.prev=P.train[t.id]??null;
     if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null;out.first=out.prev==null&&res!=null} // la prima volta non è un record battuto: è quello da battere // niente record dove il bersaglio cambia ogni giorno
     out.best=t.rec===false?null:P.train[t.id]??null;
+    if(t.rec!==false&&res!=null){ // ultimi tentativi di ogni esercizio (dalla v124), per la linea dei progressi
+      const x=P.tries=P.tries||{},l=x[t.id]=Array.isArray(x[t.id])?x[t.id]:[];
+      l.push(res);if(l.length>20) l.shift();out.tries=l.slice();
+    }
     if(t.id==='rc'&&p.res){ // chiusure a caso: tentativi e chiusure per fascia
       P.co=P.co||{lo:[0,0],mid:[0,0],hi:[0,0]};
       for(const x of p.res){const b=P.co[coBand(x.r)];b[0]++;if(x.ok)b[1]++}

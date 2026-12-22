@@ -80,7 +80,7 @@ const Cloud=(()=>{
     const P=Prof.get(SET.me),daily={};
     for(const k of Object.keys(P.daily).sort().slice(-14)){const x=P.daily[k];daily[k]={t:x.t,v:x.v??null}}
     return {created:P.created,dart:P.dart,g:P.g,train:P.train,dbl:P.dbl||{},heat:P.heat,co:P.co||null,ach:P.ach||{},pr:Ach.prog(P),
-      hist:P.hist.slice(-10).map(r=>({d:r.d,m:r.m,avg:r.avg,w:r.w,darts:r.darts,pts:r.pts,da:r.da,dh:r.dh,vs:r.vs})),daily};
+      hist:P.hist.slice(-10).map(r=>({d:r.d,m:r.m,avg:r.avg,w:r.w,darts:r.darts,pts:r.pts,da:r.da,dh:r.dh,vs:r.vs,...(r.s?{s:r.s}:{}),...(r.tl?{tl:r.tl,tr:r.tr||''}:{})})),daily};
   }
   let pushT=0;
   async function push(now){
@@ -106,7 +106,7 @@ const Cloud=(()=>{
     for(const a of Ach.LIST) if(a.id in o(s.ach)) P.ach[a.id]=num(s.ach[a.id]);
     if(s.co){P.co={};for(const b of CO_BANDS){const v=o(s.co)[b.id];P.co[b.id]=Array.isArray(v)?[num(v[0]),num(v[1])]:[0,0]}}
     P.pr={};for(const a of Ach.LIST) P.pr[a.id]=num(o(s.pr)[a.id]); // a che punto è ogni obiettivo
-    P.hist=(Array.isArray(s.hist)?s.hist:[]).slice(-10).map(r=>({d:num(r.d),m:r.m==='301'?'301':'501',avg:num(r.avg),w:r.w?1:0,darts:num(r.darts),pts:num(r.pts),da:r.da==null?undefined:num(r.da),dh:r.dh==null?undefined:num(r.dh),vs:str(r.vs)}));
+    P.hist=(Array.isArray(s.hist)?s.hist:[]).slice(-10).map(r=>({d:num(r.d),m:r.m==='301'?'301':'501',avg:num(r.avg),w:r.w?1:0,darts:num(r.darts),pts:num(r.pts),da:r.da==null?undefined:num(r.da),dh:r.dh==null?undefined:num(r.dh),vs:str(r.vs),s:Array.isArray(r.s)&&r.s.length===2?r.s.map(num):undefined,tl:Tour.LEVELS.some(l=>l.id===r.tl)?r.tl:undefined,tr:str(r.tr,20)}));
     for(const [k,v] of Object.entries(o(s.daily))) if(/^\d{8}$/.test(k)&&tById(o(v).t)) P.daily[k]={t:v.t,v:v.v==null?null:num(v.v)};
     return P;
   }

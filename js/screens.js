@@ -125,8 +125,8 @@ const Screens=(()=>{
     const c=G.cfg;let body='',res='',title,sub='',mood='';
     if(c.mode==='train'){
       const t=tById(c.sub),p=G.P[0];
-      title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.first?'Primo tentativo: ora hai un record da battere':rec.best!=null?'Il tuo record: '+fmtScore(t,rec.best):'';
-      body+=`<div class="figs">${fig(fmtScore(t,rec.res),c.kind==='daily'?'risultato di oggi':'risultato',true)}${fig(p.st.darts,'freccette')}${t.rec===false?'':fig(fmtScore(t,rec.best),'record')}</div>`;
+      title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.first?'Primo tentativo: ora hai un record da battere':'';
+      body+=trainHero(t,rec,c.kind==='daily');
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
       if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,c.chal);
@@ -137,6 +137,7 @@ const Screens=(()=>{
       const mine=!w.cpu&&!w.net;mood=mine?'won':'lost';
       title=G.P.length<2?w.name+' ha chiuso!':mine?'Hai vinto!':w.name+' vince!';
       if(c.kind==='tour'&&rec.tour){const o=G.P[1].ai;sub='<b>'+esc(rec.tour.text)+'</b>'+(o?.win?'<br>«'+esc(w.cpu?o.win:o.lose)+'»':'')} // al bar gli avversari hanno la battuta pronta
+      if(!mine) sub+=lossNote(G);
       sub+=closing(G); // come si è chiusa: sempre l'ultima riga
       const two=G.P.length>1,ord=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)); // tu sempre a sinistra, anche online
       if(two){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
@@ -241,17 +242,52 @@ const Screens=(()=>{
     const D=L.filter(r=>r.da!=null),da=D.reduce((s,r)=>s+r.da,0),dh=D.reduce((s,r)=>s+r.dh,0);
     return {n:L.length,avg:d?p/d*3:null,dbl:da?Math.round(dh/da*100):null};
   }
-  /* linea delle medie partita per partita (fino a 20), con la media di sempre tratteggiata e la partita migliore segnata */
+  /* linea di una serie di valori: ref è la riga tratteggiata, mark il punto segnato con il suo valore; low: meno è meglio, quindi la linea è capovolta */
+  function line(A,ref,mark,txt,alt,low){
+    const lo=Math.min(...A,ref),hi=Math.max(...A,ref),f=n=>n.toFixed(1),up=v=>low?hi-v:v-lo;
+    const X=i=>6+i*(306/(A.length-1)),Y=v=>hi===lo?41:66-up(v)/(hi-lo)*46,x=X(mark),y=Y(A[mark]);
+    return `<svg viewBox="0 0 318 72" role="img" aria-label="${alt}">`+
+      `<line x1="0" x2="318" y1="${f(Y(ref))}" y2="${f(Y(ref))}" stroke="#6b5638" stroke-opacity=".5" stroke-dasharray="3 4"/>`+
+      `<polyline points="${A.map((v,i)=>f(X(i))+','+f(Y(v))).join(' ')}" fill="none" stroke="#c8201f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`+
+      `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="#c8201f" stroke="#efe0bb" stroke-width="2"/>`+
+      `<text x="${f(Math.max(18,Math.min(x,300)))}" y="${f(y-9)}" text-anchor="middle">${txt}</text></svg>`;
+  }
+  /* medie partita per partita (fino a 20), con la media di sempre tratteggiata e la partita migliore segnata */
   function trend(P,all){
     const A=P.hist.slice(-20).map(h=>+h.avg).filter(v=>v>=0);if(A.length<3) return '';
-    const lo=Math.min(...A,all),hi=Math.max(...A,all),top=Math.max(...A),ib=A.lastIndexOf(top),f=n=>n.toFixed(1);
-    const X=i=>6+i*(306/(A.length-1)),Y=v=>hi===lo?41:66-(v-lo)/(hi-lo)*46,bx=X(ib);
-    return `<svg viewBox="0 0 318 72" role="img" aria-label="Media delle ultime ${A.length} partite: la migliore ${f(top)}, l'ultima ${f(A.at(-1))}">`+
-      `<line x1="0" x2="318" y1="${f(Y(all))}" y2="${f(Y(all))}" stroke="#6b5638" stroke-opacity=".5" stroke-dasharray="3 4"/>`+
-      `<polyline points="${A.map((v,i)=>f(X(i))+','+f(Y(v))).join(' ')}" fill="none" stroke="#c8201f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`+
-      `<circle cx="${f(bx)}" cy="${f(Y(top))}" r="5" fill="#c8201f" stroke="#efe0bb" stroke-width="2"/>`+
-      `<text class="hi" x="${f(Math.max(18,Math.min(bx,300)))}" y="${f(Y(top)-9)}" text-anchor="middle">${f(top)}</text>`+
-      `</svg><p class="tl"><span>ultime ${A.length} partite</span><span>l'ultima</span></p>`;
+    const top=Math.max(...A);
+    return line(A,all,A.lastIndexOf(top),top.toFixed(1),`Media delle ultime ${A.length} partite: la migliore ${top.toFixed(1)}, l'ultima ${A.at(-1).toFixed(1)}`)+
+      `<p class="tl"><span>ultime ${A.length} partite</span><span>l'ultima</span></p>`;
+  }
+  /* fine allenamento: il risultato, la distanza dal record e la linea dei tentativi */
+  const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi']};
+  function trainHero(t,rec,daily){
+    const low=t.better==='lo',n=NOUN[t.id]||['punto','punti'],st=v=>t.id==='ladder'?LADDER.indexOf(v)+1:v,q=d=>d+' '+n[d===1?0:1];
+    const old=rec.isRecord?rec.prev:rec.best,v=rec.res,d=v!=null&&old!=null?Math.abs(st(v)-st(old)):0;
+    let r='';
+    if(t.rec!==false&&!rec.first&&old!=null)
+      r=rec.isRecord?`<em class="up">▲ ${q(d)} in ${low?'meno':'più'}</em><span>vecchio record: ${old||'–'}</span>`
+        :v==null?`<b>${old||'–'}</b><span>il tuo record</span>`
+        :!d?`<em class="up">Record eguagliato</em>`
+        :`<em>${low?q(d)+' di troppo':(d===1?'Ti manca ':'Ti mancano ')+q(d)}</em><span>record: ${old||'–'}</span>`;
+    const A=(rec.tries||[]).slice(-20);let g='';
+    if(v!=null&&A.length>=3) g=line(A,rec.best,A.length-1,t.id==='ladder'?v||'0':v,`Ultimi ${A.length} tentativi, dal più vecchio: ${A.join(', ')}. Record ${rec.best}`,low)+
+      `<p class="tl"><span>ultimi ${A.length} tentativi${low?' · in alto è meglio':''}</span><span>- - record</span></p>`;
+    else if(v!=null&&A.length) g='<p class="tl"><span>Dal terzo tentativo qui vedi la linea dei progressi.</span></p>';
+    const lab=v==null?'non finito':t.id==='ladder'?(v?'ultima chiusura':'nessuna chiusura'):t.unit||'risultato'; // l'unità sta sotto il numero, così c'è posto per il confronto
+    return `<div class="shero tr"><div class="sr"><div><b class="n">${v==null||(t.id==='ladder'&&!v)?'–':v}</b><span>${lab}${daily?' · oggi':''}</span></div>${r?`<div class="t">${r}</div>`:''}</div>${g}</div>`;
+  }
+  /* sconfitta: quanto mancava e che cosa ha fatto la differenza, dai dati della partita */
+  function lossNote(G){
+    const me=G.P.find(p=>!p.cpu&&!p.net),op=G.P.find(p=>p!==me);if(!me||!op) return '';
+    const out=[],a=p=>p.st.td?p.st.pts/p.st.td*3:0,miss=p=>p.st.dAtt-p.st.dHit,who=op.name==='CPU'?'la CPU':esc(op.name),dd=n=>n+(n===1?' doppio':' doppi');
+    const val=p=>G.cfg.sets>1?p.sets:p.legsTotal||0,need=G.cfg.sets>1?G.cfg.sets:G.cfg.legs;
+    if(need>1&&val(me)===need-1) out.push(`Persa all'${G.cfg.sets>1?'ultimo set':'ultima leg'}`+(me.score<=170?`: ti mancavano <b>${me.score}</b> punti.`:'.'));
+    else if(me.score<=170) out.push(`Ti mancavano <b>${me.score}</b> punti.`);
+    if(G.cfg.dout!==false&&miss(me)>=2&&miss(me)>miss(op)) out.push(`Hai sbagliato <b>${dd(miss(me))}</b>, ${who} ${miss(op)||'nessuno'}.`);
+    else if(me.st.td>=9&&a(me)>a(op)) out.push(`Hai tenuto la media più alta: <b>${a(me).toFixed(1)}</b> contro ${a(op).toFixed(1)}.`);
+    else if(me.st.td>=9) out.push(`Media <b>${a(me).toFixed(1)}</b> contro ${a(op).toFixed(1)}.`);
+    return out.length?`<span class="why">${out.join('<br>')}</span>`:'';
   }
   /* percentuale sui doppi, uno per uno (partite e allenamenti) */
   function dblGrid(D,ro){
@@ -295,9 +331,19 @@ const Screens=(()=>{
     if(P.co) h+=`<h3>Chiusure a caso per fascia</h3><div class="figs b3">${CO_BANDS.map(b=>{const [a,k]=P.co[b.id];return fig(pct(k,a),b.n+'<br><small>'+k+' su '+a+'</small>')}).join('')}</div>`;
     return h+'</details>';
   }
+  /* elenco delle partite, divise per giorno: avversario, risultato, media; una coppa per quelle di torneo */
   function histHTML(P,n){
-    return P.hist.length?`<div class="scroll"><table class="hist"><thead><tr><th>Data</th><th>Esito</th><th>Gioco</th><th>Contro</th><th>Media</th></tr></thead><tbody>${P.hist.slice(-n).reverse().map(r=>`<tr class="${r.w?'w':'l'}"><td>${new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}</td><td class="${r.w?'win':'loss'}">${r.w?'Vinta':'Persa'}</td><td>${esc(r.m)}</td><td class="vs">${esc(r.vs||'—')}</td><td>${r.avg}</td></tr>`).join('')}</tbody></table></div>`
-      :'<p class="note">Ancora nessuna partita a 501 o 301.</p>';
+    if(!P.hist.length) return '<p class="note">Ancora nessuna partita a 501 o 301.</p>';
+    const day=d=>new Date(d).toDateString(),today=day(Date.now()),y=new Date();y.setDate(y.getDate()-1);
+    const name=k=>k===today?'Oggi':k===y.toDateString()?'Ieri':new Date(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',...(new Date(k).getFullYear()!==y.getFullYear()?{year:'numeric'}:{})}).replace(/^./,m=>m.toUpperCase());
+    const L=P.hist.slice(-n).reverse(),G=[];for(const r of L){const k=day(r.d);G.at(-1)?.k===k?G.at(-1).l.push(r):G.push({k,l:[r]})}
+    const row=r=>{
+      const m=/^(.*) \((torneo|online)\)$/.exec(r.vs||''),tour=!!r.tl||m?.[2]==='torneo',s=r.s||r.l;
+      const lv=r.tl?Tour.LEVELS.find(l=>l.id===r.tl)?.n:tour?'Torneo':m?'Online':'';
+      return `<div class="hm ${r.w?'w':'l'}">${tour?`<i class="cup ${r.tl||'old'}" aria-hidden="true">${Tour.CUP}</i>`:''}<span class="gr"><b>${esc(m?m[1]:r.vs||'—')}</b><small>${[lv&&esc(lv+(r.tr?', '+r.tr:'')),r.m!=='501'?esc(r.m):'','media '+(+r.avg).toFixed(1)].filter(Boolean).join(' · ')}</small></span>`+
+        `<em class="${r.w?'win':'loss'}"${s?` aria-label="${r.w?'Vinta':'Persa'} ${s[0]} a ${s[1]}"`:''}>${s?s[0]+'–'+s[1]:r.w?'Vinta':'Persa'}</em></div>`;
+    };
+    return G.map(g=>{const w=g.l.filter(r=>r.w).length;return `<div class="hd"><span>${name(g.k)}</span><small>${g.l.length>1?w+' su '+g.l.length+' vinte':''}</small></div><div class="hl">${g.l.map(row).join('')}</div>`}).join('');
   }
   function statsHTML(P,pre){
     return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10):'');

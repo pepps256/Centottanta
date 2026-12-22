@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    124:['Elenco delle partite rifatto: divise per giorno, con il risultato e una coppa per i tornei','Fine allenamento: quanto manca al record e la linea degli ultimi tentativi','Quando perdi, una riga ti dice com\'è andata'],
     123:['Corretto lo sfondo rosso comparso per sbaglio nell\'elenco delle partite'],
     122:['Statistiche rifatte: la linea della tua media nelle ultime 20 partite, poi Punti, Chiusure e Partite'],
     121:['Il 180 ora si festeggia: scritta enorme, freccette illuminate e lampo sul bordo del bersaglio','Tornei: la tua prossima partita in cima, con bandiere, medie e il tasto per giocare','Scelta delle freccette più compatta: tocchi un set, leggi i dettagli e decidi se usarlo'],
