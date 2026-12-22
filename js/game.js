@@ -233,17 +233,18 @@ function render(){
   const dots=(n,w)=>Array.from({length:n},(_,k)=>`<u class="${k<w?'w':''}"></u>`).join('');
   $('players').innerHTML=S.P.map((p,i)=>{
     const D=dartOf(i);
-    let small=M.small?M.small(p,S):'media '+avg(p);
-    if(p.cpu&&p.ai&&c.kind==='quick') small+=' · '+p.ai.n; // solo il livello della CPU in partita veloce: in carriera e nei tornei il nome è già sopra
+    // punti rimasti in grande con la media accanto; negli allenamenti sotto c'è una riga con quello che manca
+    const av=M.small?'':`<span class="av3"><small>media</small>${avg(p)}</span>`;
+    const tag=p.cpu&&p.ai&&c.kind==='quick'?`<span class="dn lvn">${p.ai.n}</span>`:many?'':`<span class="dn">${D.n}</span>`; // della CPU in partita veloce si dice il livello
     const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${c.legs}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(c.legs,p.legs)}</span>`:''}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
 
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${many?'':`<span class="dn">${D.n}</span>`}</b>${nine}<strong><span>${M.big(p,S)}</span>${legs}</strong><small>${small}</small></button>`;
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${tag}</b>${nine}<span class="ln"><strong>${M.big(p,S)}</strong>${av}</span>${legs}${M.small?`<small>${M.small(p,S)}</small>`:''}</button>`;
   }).join('');
   // nomi lunghi: prima sparisce il nome delle freccette (in tutte le schede), poi il nome si rimpicciolisce,
   // poi va a capo su due righe e solo come ultima cosa si spezza una parola
-  const nxs=[...$('players').querySelectorAll('.nx')],wide=el=>{const r=document.createRange();r.selectNodeContents(el);return el.scrollWidth>el.clientWidth||r.getBoundingClientRect().width>el.getBoundingClientRect().width+.3},tall=el=>el.scrollHeight>el.clientHeight+1;
-  if(nxs.some(wide)) for(const d of $('players').querySelectorAll('.dn')) d.hidden=true;
+  const nxs=[...$('players').querySelectorAll('.nx')],wide=el=>{const r=document.createRange();r.selectNodeContents(el);return el.scrollWidth>el.clientWidth||r.getBoundingClientRect().width>el.getBoundingClientRect().width-.5},tall=el=>el.scrollHeight>el.clientHeight+1;
+  if(nxs.some(wide)) for(const d of $('players').querySelectorAll('.dn:not(.lvn)')) d.hidden=true;
   for(const el of nxs){
     let fs=14;while(wide(el)&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}
     if(!wide(el)) continue;
@@ -277,7 +278,8 @@ function render(){
   else if(p.net) h=Net.hint(p);
   else h=M.hint(p,S)||(newbie()?'Tieni premuto per mirare, <b>scorri in alto</b> e lascia.':''); // la spiegazione del tiro solo nelle prime partite
   $('hint').innerHTML=h;
-  $('quitBtn').hidden=!canQuit();
+  $('quitBtn').hidden=!canQuit()||(c.ready&&!S.log.length&&!t.length); // una partita preparata dall'app e mai toccata non c'è da abbandonarla
+  Nav.sync();
   if(typeof Net!=='undefined') Net.chatUI();
   cpuTick();
 }

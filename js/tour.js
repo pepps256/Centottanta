@@ -330,7 +330,7 @@ const Tour=(()=>{
     $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
       const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${esc(lvl(t).n.replace('Torneo ',''))} · ${fate(t)}</em></summary>${bracket(t)}</details>`:'';
-      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: leg brevi nei primi turni, la finale si gioca a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em>Inizia</em></button>`).join('')}</div>`+last;
+      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: leg brevi nei primi turni, la finale si gioca a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em class="go">Inizia</em></button>`).join('')}</div>`+last;
       $('tourPlay').hidden=true;$('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=rounds(t)[m.r];

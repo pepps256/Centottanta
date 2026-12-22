@@ -20,11 +20,13 @@
   <header>
     <h1 class="sr">Centottanta</h1>
     <span id="mode"></span>
+    <nav id="nav" aria-label="Menu">
     <button class="btn main" id="playBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg><span class="lb">Gioca</span><i class="dot" hidden></i></button>
     <button class="btn" id="dailyBtn" type="button" title="Sfida del giorno"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="lb">Oggi</span><i class="dot" hidden></i></button>
     <button class="btn ico" id="tourBtn" type="button" aria-label="Tornei" title="Tornei"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M7 3.5h10v5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M7 5.5H4.2v1.6a3.4 3.4 0 0 0 3.6 3.4M17 5.5h2.8v1.6a3.4 3.4 0 0 1-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M12 13.5v3.6" stroke="currentColor" stroke-width="2.2"/><rect x="7.8" y="17.4" width="8.4" height="3" rx="1.2" fill="currentColor"/></svg><span class="lb">Tornei</span></button>
     <button class="btn ico" id="meBtn" type="button" aria-label="Il tuo profilo" title="Il tuo profilo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2z" fill="currentColor"/></svg><span class="lb">Profilo</span></button>
     <button class="btn ico" id="menuBtn" type="button" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.8c.1.6.1 1.2 0 1.8l2 1.8-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.8a6 6 0 0 1 0-1.8l-2-1.8 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" transform="translate(0 1.5)"/></svg><span class="lb">Opzioni</span></button>
+    </nav>
   </header>
   <div id="players"></div>
   <div id="chatMsg" aria-live="polite"></div>
@@ -38,7 +40,7 @@
     <div id="turn">
       <div id="slots"></div>
       <div id="chatPick" hidden></div>
-      <div id="hintrow"><div id="hint"></div><button class="btn ico" id="chatBtn" type="button" hidden aria-label="Messaggi rapidi" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/></svg></button><button class="btn" id="quitBtn" type="button" hidden>Abbandona</button></div>
+      <div id="hintrow"><div id="hint"></div><button class="btn ico" id="chatBtn" type="button" hidden aria-label="Messaggi rapidi" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/></svg></button><button class="btn ico" id="navBtn" type="button" hidden aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button><button class="btn" id="quitBtn" type="button" hidden>Abbandona</button></div>
     </div>
   </div>
 </div>
@@ -105,10 +107,9 @@
 <div class="modal" id="sum" role="dialog" aria-modal="true" aria-labelledby="sumT">
   <div class="sheet wide">
     <button class="x" type="button" id="sumX" aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-    <h2 id="sumT"></h2>
-    <p class="sub" id="sumSub"></p>
+    <div id="sumHead"><div class="fx" aria-hidden="true"></div><h2 id="sumT"></h2><p class="sub" id="sumSub"></p><div id="sumRes"></div></div>
     <div id="sumBody"></div>
-    <div class="row"><button class="btn" type="button" id="sumMenu">Esci</button><button class="btn" type="button" id="sumShare">Condividi</button><button class="btn main" type="button" id="sumAgain">Rivincita</button></div>
+    <div class="row sumbar"><button class="btn" type="button" id="sumMenu">Esci</button><button class="btn ico" type="button" id="sumShare" aria-label="Condividi" title="Condividi"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 15V3.8M7.8 7.6L12 3.4l4.2 4.2M6 11.5H5v9h14v-9h-1" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn main" type="button" id="sumAgain">Rivincita</button></div>
   </div>
 </div>
 
@@ -134,7 +135,7 @@
       <div class="nr"><div id="meDart" style="display:flex;gap:12px;align-items:center;flex:1"></div><button class="btn" type="button" id="meDartBtn">Cambia</button></div>
     </fieldset>
     </div>
-    <div class="row" style="margin-top:14px"><button class="btn main" type="button" data-close>Chiudi</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" data-close>Chiudi</button></div>
   </div>
 </div>
 
@@ -239,12 +240,23 @@
         <label><input type="radio" name="env" id="envtorneo" value="torneo">Torneo</label>
       </div>
     </fieldset>
-    <fieldset>
-      <label class="chk"><input type="checkbox" id="oSnd">Suoni</label>
-      <label class="chk"><input type="checkbox" id="oVib">Vibrazione</label>
-      <label class="chk"><input type="checkbox" id="oWake">Schermo sempre acceso durante la partita</label>
+    <fieldset><legend>In partita</legend>
+      <div class="grp">
+        <label class="chk"><input type="checkbox" id="oSnd">Suoni</label>
+        <label class="chk"><input type="checkbox" id="oVib">Vibrazione</label>
+        <label class="chk"><input type="checkbox" id="oWake">Schermo sempre acceso</label>
+      </div>
+    </fieldset>
+    <fieldset><legend>App</legend>
+      <div class="grp">
+        <button class="rw" type="button" id="wcBtn">Personalizza il mondiale</button>
+        <button class="rw" type="button" id="tutBtn">Rivedi il tutorial</button>
+        <button class="rw" type="button" id="insBtn" hidden>Installa sulla schermata Home</button>
+        <button class="rw" type="button" id="newsBtn">Novità<small id="appVer"></small></button>
+      </div>
     </fieldset>
     <fieldset><legend>Backup automatico</legend>
+      <div class="grp pad">
       <p class="note" id="bkSt" role="status" style="margin-top:0"></p>
       <div id="bkCodeBox" hidden>
         <p class="note" style="margin:8px 0 6px">Il tuo <b>codice di recupero</b>: con questo riprendi tutto su un altro telefono, amici compresi. Salvalo in una nota.</p>
@@ -257,12 +269,8 @@
         <div class="nr" style="margin-top:8px"><input class="tin" id="bkIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codice di recupero" aria-label="Codice di recupero"><button class="btn main" type="button" id="bkGo">Ripristina</button></div>
         <p class="note" id="bkMsg" role="status"></p>
       </details>
+      </div>
     </fieldset>
-    <button class="btn" type="button" id="insBtn" hidden>Installa l'app sulla schermata Home</button>
-    <button class="btn" type="button" id="wcBtn">Personalizza il mondiale</button>
-    <p class="note" id="appVer"></p>
-    <button class="btn" type="button" id="newsBtn">Novità di questa versione</button>
-    <div class="row"><button class="btn" type="button" id="tutBtn">Rivedi il tutorial</button><button class="btn main" type="button" data-close>Fatto</button></div>
   </div>
 </div>
 

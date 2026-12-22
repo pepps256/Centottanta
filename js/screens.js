@@ -1,3 +1,22 @@
+/* Durante la partita i tasti in alto spariscono e il bersaglio cresce: si riaprono dal tasto menu in basso.
+   Con la partita preparata dall'app restano finché non hai tirato il primo turno */
+const Nav=(()=>{
+  let full=false,armed=false; // full: a tutto schermo
+  const nav=$('nav'),btn=$('navBtn'),quit=$('quitBtn');
+  function show(v){nav.classList.toggle('open',v);btn.setAttribute('aria-expanded',v)}
+  function focus(v){
+    full=v;armed=false;show(false);document.body.classList.toggle('playing',v);
+    btn.hidden=!v;v?nav.append(quit):$('hintrow').append(quit);
+  }
+  /* chiamata a ogni disegno: finito il tuo primo turno si passa a tutto schermo */
+  function sync(){if(armed&&!full&&!S.turn.length&&!S.done) focus(true)}
+  btn.addEventListener('click',()=>show(!nav.classList.contains('open')));
+  nav.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&b!==quit) show(false)});
+  document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!e.target.closest('#nav,#navBtn')) show(false)},true); // un tocco altrove lo chiude
+  on('newgame',G=>focus(!G.cfg.ready&&G.cfg.kind!=='tutorial'));
+  on('land',({d})=>{const p=S.P[d.c];if(p&&!p.cpu&&!p.net&&S.cfg.kind!=='tutorial') armed=true});
+  return {focus,sync};
+})();
 /* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, carriera, impostazioni */
 const Screens=(()=>{
   const open=id=>{$(id).classList.add('open');const f=$(id).querySelector('.sheet');f&&(f.scrollTop=0)};
@@ -95,7 +114,7 @@ const Screens=(()=>{
   let lastRec=null;
   function summary(G,rec){
     lastRec=rec;
-    const c=G.cfg;let body='',title,sub='';
+    const c=G.cfg;let body='',res='',title,sub='',mood='';
     const dots=G.P.filter(p=>!p.cpu&&!p.net).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]}))); // solo le tue freccette, non quelle della CPU
     if(c.mode==='train'){
       const t=tById(c.sub),p=G.P[0];
@@ -108,14 +127,15 @@ const Screens=(()=>{
       if(c.kind==='daily'){body+=Social.dailyNote(rec);Social.dot()}
     }else{
       const w=G.P[G.winner];
-      title=w.name+(G.P.length>1?' vince!':' ha chiuso!');
+      const mine=!w.cpu&&!w.net;mood=mine?'won':'lost';
+      title=G.P.length<2?w.name+' ha chiuso!':mine?'Hai vinto!':w.name+' vince!';
       if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
       else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
-      const cl=closing(G);if(cl) sub+=sub?`<span class="cl">${cl}</span>`:cl; // come si è chiusa: sempre l'ultima riga
+      sub+=closing(G); // come si è chiusa: sempre l'ultima riga
       const two=G.P.length>1,ord=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)); // tu sempre a sinistra, anche online
       if(two){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
         const sets=c.sets>1,val=p=>sets?p.sets:(p.legsTotal||0),t180=G.P.some(p=>p.st.t180);
-        body+=`<div class="v180 res">${ord.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${p===w?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
+        res=`<div class="v180 res">${ord.map((p,i)=>`${i?`<em>${sets?'set':'leg'}</em>`:''}<div class="${p===w?'top':''}"><b>${val(p)}</b><span>${esc(p.name)}</span></div>`).join('')}`+
           (t180?`<p class="v180n">180: ${ord.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
       }
       if(rec.tour?.recap) body+='<h3>Il tuo torneo</h3>'+tourRecap(rec.tour.recap);
@@ -133,7 +153,10 @@ const Screens=(()=>{
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
     body+='<h3>Dove sono finite le tue freccette</h3><canvas class="heat" id="sumHeat" width="10" height="10"></canvas>';
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
-    $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumBody').innerHTML=body;
+    $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
+    $('sum').querySelector('.sheet').className='sheet wide '+mood;
+    $('sumHead').querySelector('.fx').innerHTML=mood==='won'?confetti():'';
+    Nav.focus(false);
     $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id?'none':''; // le sfide ricevute dagli amici si giocano una volta
     Cloud.touch();
     $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
@@ -141,11 +164,12 @@ const Screens=(()=>{
     const hc=$('sumHeat'),img=mapCanvas(Math.round(hc.clientWidth||300),{dots});
     hc.replaceWith(Object.assign(img,{className:'heat',id:'sumHeat'}));
   }
+  const confetti=()=>Array.from({length:22},(_,i)=>`<i style="left:${Math.round(i*4.6+Math.random()*4)}%;background:${['#efe0bb','#e2332f','#1f9e55','#ffd27a'][i%4]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.2).toFixed(2)}s"></i>`).join('');
   /* la chiusura della partita: con quanto, con quali freccette e in quante freccette nella leg */
   function closing(G){
     const L=G.log.at(-1);if(!L||L.bust||!modeOf(G).x01) return '';
     const ds=L.ds.filter(l=>l!=='Fuori'),n=G.log.filter(l=>l.p===L.p&&l.leg===L.leg).reduce((a,l)=>a+l.ds.length,0);
-    return (G.leg>1?'Ultima leg chiusa':'Chiusa')+' con '+L.tot+' ('+ds.join(' · ')+') in '+n+' freccette';
+    return `<span class="cl">${G.leg>1?'Ultima leg chiusa':'Chiusa'} con <b>${L.tot}</b> in ${n} freccett${n===1?'a':'e'}<span class="chips">${ds.map(l=>`<i>${l}</i>`).join(' ')}</span></span>`;
   }
   /* le statistiche dei due giocatori una accanto all'altra: il valore migliore è in evidenza (a parità nessuno) */
   function versus(P){
@@ -244,6 +268,7 @@ const Screens=(()=>{
   /* statistiche divise in parti: nel tuo profilo ognuna ha la sua scheda, per gli amici stanno una sotto l'altra */
   function statsMain(P,pre){
     const g=P.g;
+    if(!g.games) return `<div class="empty"><b>${pre==='me'?'Qui nascono le tue statistiche':'Ancora nessuna partita'}</b>${pre==='me'?'<p>Media, 180, doppi centrati, chiusura più alta: si riempie tutto dalla prima partita a 501 o 301.</p><button class="btn main" type="button" data-first>Gioca la prima partita</button>':''}</div>`;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
     let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}<div class="fig wide"><b>${g.bestLeg||'–'}</b><span>miglior leg a 501 (freccette)</span></div></div>`;
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
@@ -266,7 +291,7 @@ const Screens=(()=>{
   function statsHTML(P,pre){
     return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10):'');
   }
-  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
+  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-first]')){close('me');return setup()}if(e.target.closest('[data-wd]')){close('me');startTraining('wd',{kind:'train'})}});
   /* ---------- il tuo profilo ---------- */
   let meTab='st';
   function showTab(t){
