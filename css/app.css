@@ -396,3 +396,10 @@ details.tdet{margin:8px 0 4px}
 .empty{padding:22px 18px;border-radius:14px;border:1px dashed var(--line);text-align:center;margin-bottom:8px}.empty b{display:block;font:400 21px/1.15 var(--slab);color:var(--cream)}.empty p{margin:8px 0 16px;color:var(--dim);font-size:15px}.empty .btn{width:100%}
 @media (max-width:380px){.ptiles{gap:8px}.ptiles .tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;padding:11px 12px}.ptiles .ti{grid-row:span 2;margin:0}.ptiles .tbar{grid-column:2;margin-top:5px}.ptiles .t-quick b{font-size:20px}}
 @media (max-width:350px){.pl strong{font-size:36px}.pl .ln{gap:4px}.pl .av3{font-size:15px}}
+#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* allenamenti con icona: --ico è il colore del punto in cui si mira */
+#trainList .li{--ico:#ff6b5e;align-items:flex-start}#trainList .ti{flex:none;margin:1px 0 0}#trainList .li em{display:block;margin-top:5px;font-size:16px}
+/* menu durante la partita: in evidenza c'è Abbandona, non Gioca */
+.playing #nav>.btn.main{background:var(--card);border-color:var(--line);color:var(--cream)}
+.playing #nav>#quitBtn{order:-1;color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 28%,#1a100a)}
+.playing #nav>#quitBtn.arm{background:var(--accent)}

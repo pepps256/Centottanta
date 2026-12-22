@@ -420,7 +420,7 @@ const Tour=(()=>{
     if(!p.length) return $('wcmMsg').textContent='Non hai ancora cambiato nessun nome: non c\'è niente da esportare.';
     const code='C180M'+b64(JSON.stringify({v:1,p}));
     $('wcmCode').value=code;
-    const text='I miei nomi per il mondiale di Centottanta: in Impostazioni → Personalizza il mondiale, incolla questo codice e tocca Importa.\n'+code;
+    const text='I miei nomi per il mondiale di Centottanta: in Opzioni → Personalizza il mondiale, incolla questo codice e tocca Importa.\n'+code;
     if(navigator.share) navigator.share({text}).catch(()=>{});
     else navigator.clipboard?.writeText(code).then(()=>toast('Codice copiato'),()=>{});
     $('wcmMsg').textContent='Ecco il codice con i tuoi nomi: mandalo a chi vuoi.';

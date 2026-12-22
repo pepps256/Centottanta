@@ -341,10 +341,20 @@ const Screens=(()=>{
   function train(){
     const P=me();
     $('trainSub').textContent='Si gioca da soli, con il profilo di '+SET.me+'. I record restano nelle statistiche.';
-    $('trainList').innerHTML=TRAIN.map(t=>`<button type="button" class="li" data-t="${t.id}"><span class="gr"><b>${t.n}</b><span>${t.d}</span></span><em>${fmtScore(t,P.train[t.id]??null)}</em></button>`).join('');
+    $('trainList').innerHTML=TRAIN.map(t=>`<button type="button" class="li" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">${TRAIN_ICO[t.id]}</svg></i><span class="gr"><b>${t.n}</b><span>${t.d}</span>${P.train[t.id]!=null?`<em>Record: ${fmtScore(t,P.train[t.id])}</em>`:''}</span></button>`).join('');
     open('train');
   }
   $('trainList').addEventListener('click',e=>{const b=e.target.closest('.li');if(b) startTraining(b.dataset.t,{kind:'train'})});
+  /* un'icona per esercizio: spicchio con il triplo, anello dei doppi, scala, Bull, dado, manubrio, cronometro */
+  const ln='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"',TRAIN_ICO={
+    t20:`<path d="M12 21.5L6.6 4.4a18 18 0 0 1 10.8 0z" ${ln}/><path d="M8.3 9.9a12.5 12.5 0 0 1 7.4 0l-1 3.2a9.2 9.2 0 0 0-5.4 0z" fill="var(--ico)"/>`,
+    dbl:`<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.4" stroke-dasharray="4.4 1" /><path d="M12 3.4a8.6 8.6 0 0 1 4.6 1.3" fill="none" stroke="var(--ico)" stroke-width="3.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>`,
+    ladder:`<path d="M7.5 21.5v-19M16.5 21.5v-19M7.5 18h9M7.5 13.2h9M7.5 8.4h9" ${ln}/><path d="M7.5 3.8h9" fill="none" stroke="var(--ico)" stroke-width="2.6"/>`,
+    bull:`<circle cx="12" cy="12" r="6.6" ${ln}/><circle cx="12" cy="12" r="2.9" fill="var(--ico)"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4" ${ln}/>`,
+    rc:`<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4" ${ln}/><g fill="currentColor"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g><circle cx="12" cy="12" r="1.9" fill="var(--ico)"/>`,
+    wd:`<path d="M8 12h8" stroke="var(--ico)" stroke-width="2.6"/><path d="M6.6 6.5v11M17.4 6.5v11M3 9v6M21 9v6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>`,
+    sprint:`<circle cx="12" cy="13.6" r="7.8" ${ln}/><path d="M9.6 2.4h4.8M12 2.4v3.2M18.6 6l1.4 1.4" ${ln}/><path d="M12 13.6l3.2-3.6" fill="none" stroke="var(--ico)" stroke-width="2.4" stroke-linecap="round"/>`
+  };
   function startTraining(sub,extra){newGame(Object.assign({mode:'train',sub,names:[SET.me],darts:[myDart()],diff:SET.diff??1},extra))}
 
   /* ---------- carriera ---------- */

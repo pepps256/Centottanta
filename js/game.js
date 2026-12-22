@@ -147,7 +147,14 @@ function nextTurn(){
   if(S.cur===S.legStarter) S.round++;
   S.start=S.P[S.cur].score;
   render();save();
-  if(S.P.length>1) toast('Tocca a '+(S.P[S.cur].name==='Tu'?'te':S.P[S.cur].name),true);
+  if(S.P.length>1) turnFlash();
+}
+/* cambio turno: un lampo sulla scheda di chi tira, il bersaglio resta libero. Il testo è solo per chi usa la lettura dello schermo */
+function turnFlash(){
+  $('say').textContent='Tocca a '+(S.P[S.cur].name==='Tu'?'te':S.P[S.cur].name);
+  const c=$('players').children[S.cur];if(!c||!c.animate) return;
+  c.animate(reduce?[{boxShadow:'0 0 0 3px #ffd27a'},{boxShadow:'0 0 0 3px rgba(255,210,122,0)'}]
+    :[{transform:'scale(1)',filter:'brightness(1)',boxShadow:'0 0 0 0 rgba(255,210,122,0)'},{transform:'scale(1.035)',filter:'brightness(1.45)',boxShadow:'0 0 0 4px rgba(255,210,122,.95)',offset:.25},{transform:'scale(1)',filter:'brightness(1)',boxShadow:'0 0 0 4px rgba(255,210,122,0)'}],{duration:750,easing:'ease-out'});
 }
 function legWon(){
   const p=S.P[S.cur],M=modeOf(S);
