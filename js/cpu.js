@@ -50,11 +50,12 @@ function cpuPlan(p){
   if(!M.x01) return 'T20';
   const s=p.score,left=3-S.turn.length,pref='T'+(p.ai?.pref||20);
   if(S.cfg.dout){
-    if(s>170) return pref;
+    if(s>230) return pref;
     const c=checkout(s,left),a=c?c[0]:CO.setup(s,left).aim; // chiude se può, altrimenti prepara il turno dopo (come il suggerimento)
-    return a==='T20'&&s>100?pref:a;
+    // chi preferisce il 19 lo tira al posto del 20, ma non se così perde la chiusura che ha in mano
+    return a==='T20'&&s>100&&(!c||left>1&&checkout(s-labelValue(pref),left-1))?pref:a;
   }
-  if(s===50) return 'Bull';
+  if(s===50||s===25) return s===50?'Bull':'25';
   for(let n=20;n>=1;n--){if(3*n===s) return 'T'+n;if(2*n===s) return 'D'+n;if(n===s) return ''+n}
   return s>60?pref:''+Math.min(20,s);
 }

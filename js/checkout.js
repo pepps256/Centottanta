@@ -96,7 +96,9 @@ const CO=(()=>{
     return out;
   }
   /* la tabella classica delle chiusure, quella dei professionisti e delle grafiche in TV (con le varianti più comuni) */
-  const PRO=new Map('170 T20 T20 Bull;167 T20 T19 Bull;164 T20 T18 Bull;161 T20 T17 Bull;160 T20 T20 D20;158 T20 T20 D19;157 T20 T19 D20;156 T20 T20 D18;155 T20 T19 D19;154 T20 T18 D20;153 T20 T19 D18;152 T20 T20 D16;151 T20 T17 D20;150 T20 T18 D18;149 T20 T19 D16;148 T20 T16 D20;147 T20 T17 D18;146 T20 T18 D16;145 T20 T15 D20;144 T20 T20 D12;143 T20 T17 D16;142 T20 T14 D20;141 T20 T19 D12;140 T20 T20 D10;139 T20 T13 D20|T19 T14 D20;138 T20 T18 D12;137 T20 T19 D10|T19 T16 D16;136 T20 T20 D8;135 T20 T17 D12|Bull T15 D20;134 T20 T14 D16;133 T20 T19 D8;132 T20 T16 D12|Bull Bull D16;131 T20 T13 D16;130 T20 T20 D5|T20 20 Bull;129 T19 T16 D12;128 T18 T14 D16;127 T20 T17 D8;126 T19 T19 D6|T19 19 Bull;125 25 T20 D20|T20 T19 D4;124 T20 T16 D8;123 T19 T16 D9;122 T18 T20 D4|T18 18 Bull;121 T20 T11 D14|T17 T10 D20|T20 T15 D8;120 T20 20 D20;119 T19 T12 D13|T19 T10 D16;118 T20 18 D20;117 T20 17 D20;116 T20 16 D20;115 T20 15 D20;114 T20 14 D20;113 T20 13 D20;112 T20 12 D20;111 T20 19 D16;110 T20 Bull;109 T20 9 D20|T19 12 D20;108 T20 16 D16;107 T19 Bull;106 T20 10 D18|T20 6 D20;105 T20 13 D16;104 T18 Bull;103 T19 10 D18|T20 3 D20;102 T20 10 D16;101 T17 Bull|T20 9 D16;100 T20 D20;99 T19 10 D16;98 T20 D19;97 T19 D20;96 T20 D18;95 T19 D19|Bull 3 D20;94 T18 D20;93 T19 D18;92 T20 D16;91 T17 D20;90 T20 D15|T18 D18;89 T19 D16;88 T16 D20|T20 D14;87 T17 D18;86 T18 D16;85 T15 D20;84 T20 D12|T16 D18;83 T17 D16;82 Bull D16|T14 D20;81 T19 D12|T15 D18;80 T20 D10|T16 D16;79 T19 D11|T13 D20;78 T18 D12;77 T19 D10|T15 D16;76 T20 D8;75 T17 D12|T15 D15;74 T14 D16;73 T19 D8;72 T16 D12|T20 D6;71 T13 D16;70 T18 D8|T10 D20;69 T19 D6|T15 D12;68 T20 D4|T16 D10;67 T17 D8;66 T10 D18|T14 D12;65 T19 D4|25 D20;64 T16 D8;63 T13 D12;62 T10 D16;61 T15 D8|25 D18;60 20 D20;59 19 D20;58 18 D20;57 17 D20;56 16 D20;55 15 D20;54 14 D20;53 13 D20;52 12 D20|20 D16;51 11 D20|19 D16;50 Bull|10 D20|18 D16;49 9 D20|17 D16;48 16 D16|8 D20;47 15 D16|7 D20;46 6 D20|14 D16;45 13 D16|5 D20;44 12 D16|4 D20;43 3 D20|11 D16;42 10 D16|2 D20;41 9 D16|1 D20;39 7 D16|19 D10;37 5 D16;35 3 D16;33 1 D16;31 15 D8;29 13 D8;27 11 D8|19 D4;25 9 D8|17 D4;23 7 D8;21 5 D8;19 3 D8;17 1 D8;15 7 D4;13 5 D4;11 3 D4;9 1 D4;7 3 D2;5 1 D2;3 1 D1;2 D1;4 D2;6 D3;8 D4;10 D5;12 D6;14 D7;16 D8;18 D9;20 D10;22 D11;24 D12;26 D13;28 D14;30 D15;32 D16;34 D17;36 D18;38 D19;40 D20'.split(';').map(l=>{const i=l.indexOf(' ');return [+l.slice(0,i),l.slice(i+1).split('|').map(x=>x.split(' '))]}));
+  const PRO=new Map('170 T20 T20 Bull;167 T20 T19 Bull;164 T20 T18 Bull;161 T20 T17 Bull;160 T20 T20 D20;158 T20 T20 D19;157 T20 T19 D20;156 T20 T20 D18;155 T20 T19 D19;154 T20 T18 D20;153 T20 T19 D18;152 T20 T20 D16;151 T20 T17 D20;150 T20 T18 D18;149 T20 T19 D16;148 T20 T16 D20;147 T20 T17 D18;146 T20 T18 D16;145 T20 T15 D20;144 T20 T20 D12;143 T20 T17 D16;142 T20 T14 D20;141 T20 T19 D12;140 T20 T20 D10;139 T20 T13 D20|T19 T14 D20;138 T20 T18 D12;137 T20 T19 D10|T19 T16 D16;136 T20 T20 D8;135 T20 T17 D12|Bull T15 D20;134 T20 T14 D16;133 T20 T19 D8;132 T20 T16 D12|Bull Bull D16;131 T20 T13 D16;130 T20 T20 D5|T20 20 Bull;129 T19 T16 D12;128 T18 T14 D16;127 T20 T17 D8;126 T19 T19 D6|T19 19 Bull;125 25 T20 D20|T20 T19 D4;124 T20 T16 D8;123 T19 T16 D9;122 T18 T18 D7|T18 T20 D4;121 T20 T11 D14|T17 T10 D20|T20 T15 D8;120 T20 20 D20;119 T19 T12 D13|T19 T10 D16;118 T20 18 D20;117 T20 17 D20;116 T20 16 D20;115 T20 15 D20;114 T20 14 D20;113 T20 13 D20;112 T20 12 D20;111 T20 19 D16;110 T20 10 D20|T20 Bull;109 T20 9 D20|T19 12 D20;108 T20 16 D16;107 T19 10 D20|T19 Bull;106 T20 6 D20|T20 10 D18;105 T20 13 D16;104 T18 10 D20|T18 Bull;103 T19 6 D20|T20 3 D20;102 T20 10 D16;101 T17 10 D20|T20 9 D16|T17 Bull;100 T20 D20;99 T19 10 D16;98 T20 D19;97 T19 D20;96 T20 D18;95 T19 D19|25 T10 D20;94 T18 D20;93 T19 D18;92 T20 D16;91 T17 D20;90 T18 D18|T20 D15;89 T19 D16;88 T16 D20|T20 D14;87 T17 D18;86 T18 D16;85 T15 D20;84 T20 D12|T16 D18;83 T17 D16;82 Bull D16|T14 D20;81 T19 D12|T15 D18;80 T20 D10|T16 D16;79 T13 D20|T19 D11;78 T18 D12;77 T19 D10|T15 D16;76 T20 D8;75 T17 D12|T15 D15;74 T14 D16;73 T19 D8;72 T16 D12|T20 D6;71 T13 D16;70 T18 D8|T10 D20;69 T19 D6|T15 D12;68 T20 D4|T16 D10;67 T17 D8;66 T10 D18|T14 D12;65 T19 D4|25 D20;64 T16 D8;63 T13 D12;62 T10 D16;61 T15 D8|25 D18;60 20 D20;59 19 D20;58 18 D20;57 17 D20;56 16 D20;55 15 D20;54 14 D20;53 13 D20;52 12 D20|20 D16;51 19 D16|11 D20;50 10 D20|18 D16|Bull;49 9 D20|17 D16;48 16 D16|8 D20;47 15 D16|7 D20;46 6 D20|14 D16;45 13 D16|5 D20;44 12 D16|4 D20;43 3 D20|11 D16;42 10 D16|2 D20;41 9 D16|1 D20;39 7 D16|19 D10;37 5 D16;35 3 D16;33 1 D16;31 15 D8;29 13 D8;27 11 D8|19 D4;25 9 D8|17 D4;23 7 D8;21 5 D8;19 3 D8;17 1 D8;15 7 D4;13 5 D4;11 3 D4;9 1 D4;7 3 D2;5 1 D2;3 1 D1;2 D1;4 D2;6 D3;8 D4;10 D5;12 D6;14 D7;16 D8;18 D9;20 D10;22 D11;24 D12;26 D13;28 D14;30 D15;32 D16;34 D17;36 D18;38 D19;40 D20'.split(';').map(l=>{const i=l.indexOf(' ');return [+l.slice(0,i),l.slice(i+1).split('|').map(x=>x.split(' '))]}));
+  /* con due freccette in mano si mira al triplo che, se prendi il singolo, lascia 50: resta il Bull per chiudere */
+  const PRO2=new Map('82 T14 D20|Bull D16;70 T20 D5|T18 D8;68 T18 D7|T20 D4;66 T16 D9|T10 D18;65 T15 D10|25 D20;62 T12 D13|T10 D16;61 T11 D14|25 D18'.split(';').map(l=>{const i=l.indexOf(' ');return [+l.slice(0,i),l.slice(i+1).split('|').map(x=>x.split(' '))]}));
   /* valore di un percorso scritto a etichette (un singolo si può mirare dentro o fuori dal triplo: si prende il meglio) */
   function labVal(r,k,labs){
     let best=-1;
@@ -125,7 +127,7 @@ const CO=(()=>{
       const near=good.filter(x=>x.v>=top*.9).sort((a,b)=>a.path.length-b.path.length||b.v-a.v);
       let first=near[0];
       // stile professionisti: se la loro chiusura è buona quasi quanto la migliore, va per prima
-      for(const labs of PRO.get(r)||[]){
+      for(const labs of (k===2&&PRO2.get(r))||PRO.get(r)||[]){
         if(labs.length>k) continue;
         const v=labVal(r,k,labs);
         if(v>=top*PRO_TOL){const lab=labs.join(' ');first=all.find(x=>x.path.join(' ')===lab)||{path:labs,v};break}
@@ -141,10 +143,14 @@ const CO=(()=>{
       const sig=p=>p.slice(0,-1).slice().sort().join(' ')+'>'+p[p.length-1];
       const low=p=>/^D[123]$/.test(p[p.length-1]);
       const seen=new Set(first?[sig(first.path)]:[]),alts=[];
-      for(const x of good){
+      const cl=new Set([...(k===2&&PRO2.get(r))||[],...PRO.get(r)||[]].map(l=>l.join(' '))),isCl=x=>cl.has(x.path.join(' '))?0:1; // tra le alternative vengono prima le classiche
+      for(const lab of cl){const path=lab.split(' '); // anche quelle che passano dal Bull (82: Bull e D16), che il calcolo non propone
+        if(path.length<=k&&!all.some(x=>x.path.join(' ')===lab)){const v=labVal(r,k,path);if(v>=top*.8) good.push({path,v})}}
+      for(const x of good.slice().sort((a,b)=>isCl(a)-isCl(b)||b.v-a.v)){
         const g=sig(x.path);if(seen.has(g)) continue;
         if(low(x.path)&&!low(first.path)) continue;
         if(x.path.length>first.path.length) continue; // mai una freccetta in più della consigliata
+        if(x.path.length===2&&x.path[1]==='Bull'&&/^\d/.test(x.path[0])) continue; // singolo e Bull è il ripiego del triplo, non una scelta
         if(r<=60&&(x.path.length>1&&x.path[0][0]==='T'||x.path[x.path.length-1]==='Bull')) continue;
         seen.add(g);alts.push(x);
       }
@@ -194,7 +200,7 @@ const CO=(()=>{
     const p=plan(r,k);if(!p) return null;
     return {aim:p.path[0],left:r-labelValue(p.path[0]),path:p.path,end:p.left,fin:p.fin};
   }
-  return {list,aim,setup,plan,ready};
+  return {list,aim,setup,plan,ready,labVal};
 })();
 function checkout(r,k){return CO.list(r,k,1)[0]||null}
 /* suggerimento da mostrare in partita: la chiusura consigliata e fino a due alternative */
