@@ -1,12 +1,20 @@
 /* Mira con il dito e lancio con uno scorrimento verso l'alto */
 const play=$('play');
 let aiming=false,px=0,py=0,hist=[],fly=null,downAt=null;
+/* filtro sul dito: il mirino segue (fx,fy), non il dito nudo. Vicino al punto segue piano e assorbe i tremolii sotto il pixel,
+   appena ti sposti davvero segue subito. L'oscillazione del gioco si somma dopo e resta com'è */
+let fx=0,fy=0,ft=0;
+function follow(t){
+  const dt=Math.max(0,t-ft)/1000,d2=(px-fx)**2+(py-fy)**2,k=1-Math.exp(-dt*(4+10*d2));
+  fx+=(px-fx)*k;fy+=(py-fy)*k;ft=Math.max(ft,t);
+}
 const OFF=()=>Math.min(80,Math.max(48,R*.42));
 function aimAt(t){
   const [wx,wy]=wobble(t),m=feel(dartOf(S.cur)).wm;
-  return {x:(px-cx)/sc+wx*m,y:(py-OFF()-cy)/sc+wy*m};
+  return {x:(fx-cx)/sc+wx*m,y:(fy-OFF()-cy)/sc+wy*m};
 }
 function sample(t){
+  follow(t);
   const a=aimAt(t);hist.push({t,ax:a.x,ay:a.y,py});
   while(hist.length&&hist[0].t<t-500) hist.shift();
 }
@@ -17,12 +25,12 @@ play.addEventListener('pointerdown',e=>{
   if(e.target.closest('button')||!S||S.pause||S.done||fly||S.P[S.cur].cpu||S.P[S.cur].net) return;
   e.preventDefault();
   try{play.setPointerCapture(e.pointerId)}catch(_){}
-  pos(e);aiming=true;hist=[];downAt={x:px,y:py};sample(performance.now());
+  pos(e);aiming=true;hist=[];downAt={x:px,y:py};fx=px;fy=py;ft=performance.now();sample(ft);
   emit('aimstart');
 });
 play.addEventListener('pointermove',e=>{
   if(!aiming) return;
-  pos(e);sample(performance.now());
+  follow(performance.now());pos(e);sample(performance.now());
   if(downAt&&Math.hypot(px-downAt.x,py-downAt.y)>25){emit('aimmove');downAt=null}
 });
 play.addEventListener('pointercancel',()=>{aiming=false});

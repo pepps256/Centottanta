@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    114:['Mirino più fermo: i piccoli tremolii del dito non lo fanno più scattare. L\'oscillazione della mano, che dipende da difficoltà e freccette, resta uguale'],
     113:['Chiusure consigliate più vicine a quelle dei professionisti: con 50 e almeno due freccette si va su 10 e D20, da 61 a 70 con due freccette si mira al triplo che lascia il Bull','La CPU che preferisce il 19 non butta più via le chiusure alte, come il 170'],
     112:['Riepilogo di fine partita più corto: tolto il bersaglio con i punti dove hai tirato'],
     111:['Durante la partita i tasti in alto spariscono e il bersaglio è più grande: li ritrovi, con Abbandona, nel tasto menu in basso','Punti rimasti più grandi, con la media accanto','Fine partita rinnovata: la vittoria si festeggia e Rivincita è sempre in vista','Impostazioni, Gioca e Tornei più ordinati'],
