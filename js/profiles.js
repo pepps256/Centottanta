@@ -67,7 +67,7 @@ const Prof=(()=>{
 
   /* fine di una partita a 501/301 */
   /* come si chiama l'avversario nello storico: per la CPU anche il livello */
-  const LV=['principiante','media','esperta'];
+  const LV=['principiante','media','esperta','forte'];
   function vsName(q,c){
     if(q.net) return q.name+' (online)';
     if(!q.cpu) return q.name;

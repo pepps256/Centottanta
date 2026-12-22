@@ -1,9 +1,12 @@
 /* Avversari CPU: livelli veloci e personaggi della carriera */
+/* avg: media a 3 freccette, misurata con partite simulate. L'ordine non si cambia (partite salvate e storico usano l'indice):
+   quello da mostrare è LVL_ORD */
 const LVL=[
-  {n:'Principiante',sig:30,dbl:1,pref:20,speed:1},
-  {n:'Medio',sig:16,dbl:1,pref:20,speed:1},
-  {n:'Esperto',sig:8,dbl:1,pref:20,speed:1}
-];
+  {n:'Principiante',sig:30,dbl:1,pref:20,speed:1,avg:30},
+  {n:'Medio',sig:16,dbl:1,pref:20,speed:1,avg:50},
+  {n:'Esperto',sig:8,dbl:1,pref:20,speed:1,avg:90},
+  {n:'Forte',sig:11.3,dbl:1,pref:20,speed:1,avg:70}
+],LVL_ORD=[0,1,3,2];
 /* personaggi inventati: abilità (sig in mm), nervi sui doppi (dbl), numero preferito, velocità.
    sig è tarato con partite simulate perché la media a 3 freccette sia circa avg */
 const OPP=[

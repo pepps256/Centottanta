@@ -41,6 +41,7 @@ const Screens=(()=>{
   $('playTiles').addEventListener('click',onTile);
 
   /* ---------- partita veloce ---------- */
+  $('lvlSeg').innerHTML=LVL_ORD.map(i=>`<label><input type="radio" name="lvl" id="l${i}" value="${i}"${i===1?' checked':''}><span>${LVL[i].n}<small>media circa ${LVL[i].avg}</small></span></label>`).join('');
   function sync(){
     $('diffNote').hidden=!$('d0').checked;
     const lg=+document.querySelector('input[name=legs]:checked').value,st=+document.querySelector('input[name=sets]:checked').value;
@@ -344,7 +345,7 @@ const Screens=(()=>{
   function startCareer(i){
     const o=OPP[i];
     if(Susp.play({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],flags:[null,'🇮🇹'],ai:[null,o],diff:SET.diff??1})!=='new') return;
-    setTimeout(()=>toast(o.n+': «'+o.bio+'»'),1400);
+    toast(o.n,true,'«'+o.bio+'»'); // al centro, su più righe: si legge tutta e sparisce appena miri al Bull
   }
 
   /* ---------- impostazioni ---------- */

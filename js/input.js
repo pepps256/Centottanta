@@ -34,7 +34,9 @@ play.addEventListener('pointerup',e=>{
   let j=hist.length-1;
   while(j>0){let k=j;while(k>0&&hist[j].t-hist[k].t<40)k--;if(hist[k].py-hist[j].py>3)j=k;else break}
   const s0=hist[j],dt=Math.max(16,now-s0.t),vy=(s0.py-py)/dt;
-  if(vy<0.4){toast('Scorri verso l\'alto per lanciare');emit('nothrow');return}
+  if(vy<0.4){ // salito davvero ma piano: serve più velocità. Fermo o verso il basso: non è un lancio
+    const slow=s0.py-py>=18&&vy>=.1;
+    toast(slow?'Troppo piano: scorri più veloce':'Scorri verso l\'alto per lanciare');emit('nothrow',{slow});return}
   const F=feel(dartOf(S.cur));let dy=0,msg='';
   if(vy<F.lo){dy=(F.lo-vy)*45;msg='Lancio debole'}
   else if(vy>F.hi){dy=-Math.min(40,(vy-F.hi)*15);msg='Troppo forte'}

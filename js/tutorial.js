@@ -28,7 +28,7 @@ const Tutorial=(()=>{
   }
   on('aimstart',()=>{if(step===1) go(2)});
   on('aimmove',()=>{if(step===2) go(3)});
-  on('nothrow',()=>{if(step>=1&&step<=3){go(3);$('coachS').textContent='Devi scorrere verso l’alto prima di staccare il dito.'}});
+  on('nothrow',x=>{if(step>=1&&step<=3){go(3);$('coachS').textContent=x?.slow?'La direzione è giusta, ma era troppo piano: scorri più veloce.':'Devi scorrere verso l’alto prima di staccare il dito.'}});
   on('throw',d=>{lastMsg=d.msg});
   on('land',({d})=>{
     if(!S||S.cfg.kind!=='tutorial'||step<1||step>4) return;
