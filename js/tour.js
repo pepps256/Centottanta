@@ -331,18 +331,23 @@ const Tour=(()=>{
   let quitArm=0;
   function view(){
     const t=T(),run=t&&!t.done;
+    $('tourNext').hidden=!run;
     $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
       const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${esc(lvl(t).n.replace('Torneo ',''))} · ${fate(t)}</em></summary>${bracket(t)}</details>`:'';
       $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: leg brevi nei primi turni, la finale si gioca a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em class="go">Inizia</em></button>`).join('')}</div>`+last;
-      $('tourPlay').hidden=true;$('tourQuit').hidden=true;
+      $('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=rounds(t)[m.r];
-      const o=opp(m.o),sd=t.sd?.[m.o]?'testa di serie n. '+t.sd[m.o]+' · ':'';
-      $('tourBody').innerHTML=`<h3>Torneo in corso</h3><p class="sub">${esc(lvl(t).n)} · ${R.n} contro ${flagHTML(flagOf(m.o))}<b>${esc(nameOf(m.o))}</b>, ${R.f}.</p>`+
-        (cust(m.o)?.n?`<p class="note">${sd}${esc((FLAGS.find(x=>x[0]===flagOf(m.o))||[,''])[1])} · media circa ${o.avg}.</p>` // rinominato: la descrizione del personaggio non c'entra
-          :`<p class="note">${o.from?sd+esc(cust(m.o)?.fl?(FLAGS.find(x=>x[0]===flagOf(m.o))||[,o.from])[1]:o.from)+' · media circa '+o.avg+'. ':''}${esc(o.bio||'')}</p>`)+bracket(t);
-      const c=cfgOf(t,m);$('tourPlay').hidden=false;$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
+      const o=opp(m.o),g=P().g,cn=id=>(FLAGS.find(x=>x[0]===flagOf(id))||[,''])[1];
+      const side=(id,av,sub)=>`<div class="vsp${id===ME?' me':''}">${flagHTML(flagOf(id))}<b${/[^\s-]{12}/.test(nameOf(id))?' class="lng"':''}>${esc(nameOf(id))}</b><span class="av3">${av}</span><small>${sub}</small></div>`;
+      $('tourVs').innerHTML=`<p class="vst"><b>${R.n}</b><span>${esc(lvl(t).n)} · ${R.f}</span></p><div class="vsr">`+
+        side(ME,g.darts?(g.pts/g.darts*3).toFixed(0):'–','la tua media')+'<em aria-label="contro">vs</em>'+side(m.o,o.avg,'media'+(t.sd?.[m.o]?' · n. '+t.sd[m.o]:''))+'</div>';
+      // rinominato: la descrizione del personaggio non c'entra
+      const from=o.from&&!cust(m.o)?.fl&&!cust(m.o)?.n?o.from:o.from?cn(m.o):'',bio=cust(m.o)?.n?'':o.bio||'';
+      $('tourBio').innerHTML=from||bio?`<p class="note">${from?'<b>'+esc(from)+'.</b> ':''}${esc(bio)}</p>`:'';
+      $('tourBody').innerHTML=bracket(t);
+      const c=cfgOf(t,m);$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
     }
     disarm();

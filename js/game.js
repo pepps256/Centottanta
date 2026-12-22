@@ -118,7 +118,7 @@ function closeTurn(bust){
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
     if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
-    if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) setTimeout(()=>toast('Centottantaaa!',true),250)}
+    if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) party180(S.cur)}
   }
   S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
   return tot;
@@ -275,6 +275,19 @@ function render(){
   cpuTick();
 }
 let tt=0;
+/* 180: la scritta entra di colpo sotto le freccette, che si illuminano insieme al bordo del bersaglio (fest, in board.js).
+   Dura quanto la pausa di fine turno, quindi non rallenta il gioco. Oro per te, avorio per l'avversario */
+function party180(i){
+  const p=S.P[i],e=$('big180'),opp=!!(p.cpu||p.net);
+  setTimeout(()=>{
+    if($('toast').classList.contains('big')) $('toast').className='big';
+    fest={t0:performance.now(),c:opp?'239,224,187':'255,202,74'};
+    e.className=opp?'opp':'';e.lastChild.textContent=p.name;$('say').textContent='180! '+p.name;
+    e.animate(reduce?[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}]
+      :[{opacity:0,transform:'translate(-50%,-50%) scale(2.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(.92)',offset:.17},{transform:'translate(-50%,-50%) scale(1.04)',offset:.26},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.34},
+        {opacity:1,transform:'translate(-50%,-50%) scale(1.02)',offset:.8},{opacity:0,transform:'translate(-50%,-50%) scale(1.12)'}],{duration:FEST,easing:'ease-out'});
+  },90);
+}
 function toast(msg,big,small){
   const e=$('toast');e.textContent=msg;e.className='show'+(big?' big':'');
   if(small){const s=document.createElement('small');s.textContent=small;e.append(s)} // riga piccola sotto il titolo

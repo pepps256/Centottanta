@@ -85,20 +85,28 @@ const Screens=(()=>{
   });
 
   /* ---------- scelta freccette ---------- */
-  let pickCb=null;
+  /* in alto il set toccato, con i dettagli e il tasto per usarlo; sotto tutti gli altri, due per riga */
+  let pickCb=null,pickCur=null;
+  const LOCK='<svg class="lk" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="11" width="14" height="9.5" rx="2" fill="currentColor"/></svg>';
   function pick(cur,who,cb){
-    pickCb=cb;$('pickFor').textContent='Per '+who+'.';
-    const bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;
+    pickCb=cb;pickCur=cur;$('pickFor').textContent='Per '+who+'.';
     $('plist').innerHTML=DARTS.map(D=>{
       const lock=!Prof.isUnlocked(D.id);
-      return `<button type="button" class="dc${D.id===cur?' sel':''}${lock?' lock':''}" data-id="${D.id}"${lock?' aria-disabled="true"':''}><h3>${D.n}<span>${lock?'bloccate':D.g+' g'}</span></h3>${dartSVG(D)}<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div><p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p></button>`;
+      return `<button type="button" class="dc${lock?' lock':''}" data-id="${D.id}">${dartSVG(D)}<b>${D.n}</b><span>${lock?LOCK+'bloccate':D.g+' g'+(D.id===cur?' · in uso':'')}</span></button>`;
     }).join('');
-    open('pick');
+    pickShow(cur);open('pick');
+    $('pick').querySelector('.sheet').scrollTop=0;
   }
-  $('plist').addEventListener('click',e=>{
-    const b=e.target.closest('.dc');if(!b) return;
-    if(b.classList.contains('lock')){toast('Ancora bloccate');return}
-    const f=pickCb;close('pick');pickCb=null;f&&f(b.dataset.id);
+  function pickShow(id){
+    const D=dById(id)||DARTS[0],lock=!Prof.isUnlocked(D.id),bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;
+    $('pickNow').innerHTML=`<div class="dnow${lock?' lock':''}"><h3>${D.n}<span>${D.g} g</span></h3>${dartSVG(D)}<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div><p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p>`+
+      `<button class="btn main" type="button" data-use="${D.id}"${lock?' disabled':''}>${lock?'Ancora bloccate':D.id===pickCur?'Tieni queste':'Usa queste'}</button></div>`;
+    $('plist').querySelectorAll('.dc').forEach(b=>{const on=b.dataset.id===D.id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+  }
+  $('plist').addEventListener('click',e=>{const b=e.target.closest('.dc');if(b) pickShow(b.dataset.id)});
+  $('pickNow').addEventListener('click',e=>{
+    const b=e.target.closest('[data-use]');if(!b||b.disabled) return;
+    const f=pickCb;close('pick');pickCb=null;if(b.dataset.use!==pickCur) f&&f(b.dataset.use);
   });
   $('players').addEventListener('click',e=>{
     const b=e.target.closest('.pl');if(!b||!S) return;

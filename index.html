@@ -35,6 +35,7 @@
     <div id="bw">
       <canvas id="cv" aria-label="Bersaglio: tieni premuto per mirare, scorri verso l'alto e lascia per lanciare"></canvas>
       <div id="toast" role="status"></div>
+      <div id="big180" aria-hidden="true"><b>180</b><span></span></div>
       <div id="hand"></div>
       <div id="coach" aria-live="polite"><div class="bub"><p id="coachT"></p><small id="coachS"></small><div class="row" id="coachB"></div></div></div>
     </div>
@@ -100,6 +101,7 @@
     <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <h2 id="pickT">Scegli le freccette</h2>
     <p class="sub"><span id="pickFor"></span> Le leggere partono con poco ma tremano di più; le pesanti stanno ferme in mano ma vogliono un lancio deciso.</p>
+    <div id="pickNow"></div>
     <div id="plist"></div>
   </div>
 </div>
@@ -184,8 +186,9 @@
     <button class="x" type="button" data-close aria-label="Chiudi"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
     <h2 id="tourT">Tornei</h2>
     <div id="tourPal"></div>
+    <section class="vs" id="tourNext" aria-label="La tua prossima partita" hidden><div id="tourVs"></div><button class="btn main" type="button" id="tourPlay">Gioca</button><div id="tourBio"></div></section>
     <div id="tourBody"></div>
-    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="tourQuit" hidden>Ritirati</button><button class="btn main" type="button" id="tourPlay" hidden>Gioca</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="button" id="tourQuit" hidden>Ritirati</button></div>
     <div id="tourPal2"></div>
   </div>
 </div>

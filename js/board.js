@@ -2,6 +2,8 @@
 const cv=$('cv'),ctx=cv.getContext('2d'),bw=$('bw');
 let W=0,H=0,dpr=1,cx=0,cy=0,R=0,sc=1,board=null;
 const MARG=24;
+/* festa del 180: {t0, c: colore}; FEST è la durata in ms */
+let fest=null;const FEST=1100;
 const toX=x=>cx+x*sc,toY=y=>cy+y*sc;
 
 function layout(){
@@ -72,8 +74,12 @@ function mapCanvas(px,opt={}){
   return c;
 }
 
-function drawDart(X,Y,D,k){
+function drawDart(X,Y,D,k,hl){
   const s=Math.max(.7,R/170)*k;
+  if(hl){ // alone dietro la freccetta
+    const x=X+8*s,y=Y+22*s,g=ctx.createRadialGradient(x,y,0,x,y,32*s);g.addColorStop(0,`rgba(${hl[0]},${(.5*hl[1]).toFixed(2)})`);g.addColorStop(1,`rgba(${hl[0]},0)`);
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,32*s,0,7);ctx.fill();
+  }
   ctx.save();ctx.translate(X,Y);ctx.scale(s,s);ctx.lineCap='round';
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(7,30,4,13,-.35,0,7);ctx.fill();
   ctx.strokeStyle='#cfd3d8';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(3,8);ctx.stroke();
@@ -112,7 +118,20 @@ function frame(t){
     else{wedge(ctx,SEG.indexOf(gl.n),15.9,170);ctx.fill()}
     ctx.restore();
   }
-  for(const d of S.turn) drawDart(toX(d.x),toY(d.y),dartOf(d.c),1);
+  let glow=0;
+  if(fest){
+    const k=(t-fest.t0)/FEST;
+    if(k>=1) fest=null;
+    else if(k>=0){
+      glow=k<.12?k/.12:k<.6?1:(1-k)/.4;
+      // onda che parte dal centro e si ferma sul bordo, poi il bordo resta acceso
+      ctx.save();ctx.lineWidth=5*sc;
+      if(!reduce&&k<.35){const w=k/.35;ctx.strokeStyle=`rgba(${fest.c},${(.55*(1-w)).toFixed(2)})`;ctx.beginPath();ctx.arc(cx,cy,R*w,0,7);ctx.stroke()}
+      ctx.shadowColor=`rgba(${fest.c},1)`;ctx.shadowBlur=26*dpr*glow;ctx.strokeStyle=`rgba(${fest.c},${glow.toFixed(2)})`;
+      ctx.beginPath();ctx.arc(cx,cy,R-2.5*sc,0,7);ctx.stroke();ctx.restore();
+    }
+  }
+  for(const d of S.turn) drawDart(toX(d.x),toY(d.y),dartOf(d.c),1,glow&&fest?[fest.c,glow]:null);
   if(fly){
     const k=fly.d?Math.min(1,(t-fly.t0)/fly.d):1,e=1-Math.pow(1-k,2);
     const X=fly.x0+(toX(fly.tx)-fly.x0)*e,Y=fly.y0+(toY(fly.ty)-fly.y0)*e;
