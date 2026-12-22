@@ -204,18 +204,18 @@ const CO=(()=>{
 })();
 function checkout(r,k){return CO.list(r,k,1)[0]||null}
 /* suggerimento da mostrare in partita: la chiusura consigliata e fino a due alternative */
+/* le freccette da tirare, una per etichetta: piene se si chiude, solo bordate se si prepara */
+const coRow=(t,p,fin)=>'<span class="co'+(fin?' fin':'')+'"><small>'+t+'</small> '+p.map(l=>'<i>'+l+'</i>').join(' ')+'</span>';
 function coHint(r,k){
   const l=CO.list(r,k,3);if(!l.length) return '';
-  const f=p=>p.join(' · ');
-  return 'Chiusura: <b>'+f(l[0])+'</b>'+(l.length>1?'<span class="alt">oppure '+l.slice(1).map(f).join(' &nbsp;/&nbsp; ')+'</span>':'');
+  return coRow('Chiudi',l[0],1)+(l.length>1?'<span class="alt">oppure '+l.slice(1).map(p=>p.join(' · ')).join(' &nbsp;/&nbsp; ')+'</span>':'');
 }
 /* quando con le freccette rimaste non si chiude: il piano del turno e cosa lascia per il turno dopo */
 function setupHint(r,k){
   const s=CO.setup(r,k);if(!s) return '';
-  if(s.fin) return coHint(r,k)||'Chiusura: <b>'+s.path.join(' · ')+'</b>';
+  if(s.fin) return coHint(r,k)||coRow('Chiudi',s.path,1);
   const c=checkout(s.end,3);
-  return 'Non chiudi in questo turno: tira <b>'+s.path.join(' · ')+'</b>'+
-    '<span class="alt">lasci '+s.end+(c?', al prossimo turno '+c.join(' · '):'')+'</span>';
+  return coRow('Prepara',s.path)+'<span class="alt">lasci '+s.end+(c?', al prossimo turno '+c.join(' · '):'')+'</span>';
 }
 /* il calcolo si prepara quando il telefono è libero, così il primo suggerimento è immediato */
 (window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>CO.ready());

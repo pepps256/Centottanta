@@ -233,5 +233,5 @@ function modeLabel(S){
   const base=c.mode+(c.dout?' · doppio':'');
   if(c.kind==='tour') return 'Torneo · '+Tour.rsh(c.tour);
   if(c.kind==='online') return 'Online · '+base;
-  return (c.kind==='career'?OPP[c.opp].n+' · ':'')+base;
+  return base;
 }

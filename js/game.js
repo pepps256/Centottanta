@@ -3,7 +3,7 @@ let S=null,timer=0;
 function dartOf(i){return dById(S.P[i].dart)||DARTS[i%DARTS.length]}
 
 function newGame(cfg){
-  const parked=Susp.park(); // carriera o torneo a metà: restano da parte
+  const parked=Susp.park(); // un torneo a metà resta da parte
   cfg=Object.assign({mode:'501',kind:'quick',dout:true,diff:SET.diff??1,legs:1,sets:1,names:[SET.me],cpu:[],darts:[],ai:[]},cfg);
   if(cfg.kind==='quick'){ // in partita veloce la CPU pesca ogni volta un set di freccette a caso, diverso dal tuo
     const pool=DARTS.filter(D=>D.id!==cfg.darts[0]);
@@ -16,15 +16,15 @@ function newGame(cfg){
   S.P.forEach(p=>M.initLeg(p,S));
   if(cfg.mode!=='train'||cfg.sub!=='ladder') S.start=S.P[0].score;
   clearTimeout(timer);stopCpu();
-  // chi inizia: in carriera e nei tornei si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
+  // chi inizia: nei tornei si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
   const duel=S.P.length===2&&M.x01;
-  if(duel&&(cfg.kind==='career'||cfg.kind==='tour')) S.bull={by:0};
+  if(duel&&cfg.kind==='tour') S.bull={by:0};
   else if(S.P.length>1) setFirst(duel&&cfg.kind==='quick'?cfg.first??(Math.random()<.5?0:1):0);
   if(cfg.ready&&S.P[S.cur].cpu) S.wait=true; // partita preparata dall'app: la CPU non parte finché non tocchi il bersaglio
   closeAll();render();save();
   if(S.bull) toast('Tiro al centro',true,'chi va più vicino al Bull inizia');
   else if(S.P.length>1) toast(startsTxt(),true);
-  else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da '+(parked.cfg.kind==='tour'?'Tornei':'Carriera'));
+  else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da Tornei');
   emit('newgame',S);
 }
 function save(){store.set('game',S)}
@@ -56,12 +56,11 @@ function bullNext(){
 function resumePause(){if(S.bull) bullNext();else if(modeOf(S).x01&&S.P[S.cur].score===0) newLeg();else nextTurn()}
 on('aimstart',()=>{if(S?.bull) $('toast').className=''}); // la scritta grande sta proprio sul Bull
 const dartsFree=()=>!S||S.done||(!S.lock&&!S.bull?.me&&S.log.every(l=>S.P[l.p].cpu)&&S.turn.every(d=>S.P[d.c].cpu)); // le freccette si cambiano prima del tuo primo tiro o a partita finita
-/* partite di carriera e torneo lasciate a metà per giocare ad altro: restano da parte e si riprendono da dove erano */
+/* partite di torneo lasciate a metà per giocare ad altro: restano da parte e si riprendono da dove erano */
 const Susp=(()=>{
   const all=()=>store.get('susp',null)||{},put=a=>store.set('susp',a);
-  const keep=g=>!!g&&!g.done&&(g.cfg.kind==='tour'||g.cfg.kind==='career');
-  const same=(a,b)=>a.kind===b.kind&&(a.kind==='career'?a.opp===b.opp
-    :!!a.tour&&!!b.tour&&a.tour.r===b.tour.r&&a.names[1]===b.names[1]&&(!a.tour.ts||!b.tour.ts||a.tour.ts===b.tour.ts));
+  const keep=g=>!!g&&!g.done&&g.cfg.kind==='tour';
+  const same=(a,b)=>a.kind===b.kind&&!!a.tour&&!!b.tour&&a.tour.r===b.tour.r&&a.names[1]===b.names[1]&&(!a.tour.ts||!b.tour.ts||a.tour.ts===b.tour.ts);
   function park(){if(!keep(S)) return null;const a=all();a[S.cfg.kind]=S;put(a);return S}
   function drop(k){const a=all();if(k in a){delete a[k];put(a)}}
   const peek=cfg=>{const g=all()[cfg.kind];return g&&same(g.cfg,cfg)?g:null};
@@ -73,7 +72,7 @@ const Susp=(()=>{
     render();save();emit('newgame',S);
     toast('Si riprende',true,'contro '+S.P[1].name+', da dove eri rimasto');
   }
-  /* avvia una partita di carriera o torneo: se è già in corso si continua, se era in pausa si riprende */
+  /* avvia una partita di torneo: se è già in corso si continua, se era in pausa si riprende */
   function play(cfg){
     if(live(cfg)){closeAll();return 'on'}
     const g=peek(cfg);if(g){bring(g);return 'back'}
@@ -89,7 +88,7 @@ function land(x,y){
   p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
   const tg=dblTarget(M,p,S);
   const r=M.dart(p,h,d,S);
-  if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++;p.legDA=(p.legDA||0)+1} // legDA: tiri al doppio in questa leg
+  if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++}
   if(r.v!=null) d.v=r.v;
   if(r.ok) d.ok=true;
   if(r.bust) d.bust=true;
@@ -111,24 +110,14 @@ function dblTarget(M,p,S){
   const co=S.cfg.mode!=='train'?S.cfg.dout!==false:['ladder','rc','lc','lp','sprint'].includes(S.cfg.sub);
   return co?fin(p.score)?.l||null:null;
 }
-/* gergo delle freccette: Bed & breakfast (20, 5 e 1 singoli), Shanghai (singolo, doppio e triplo dello stesso numero), Tre nel letto (tre freccette nello stesso triplo) */
-function slang(p,ls){
-  const add=k=>p.st[k]=(p.st[k]||0)+1,num=l=>l.replace(/^[DT]/,'');
-  if(ls.slice().sort().join()==='1,20,5') add('bnb');
-  const n=num(ls[0]);
-  if(/^\d+$/.test(n)&&ls.every(l=>num(l)===n)&&new Set(ls.map(l=>l[0]==='D'||l[0]==='T'?l[0]:'S')).size===3) add('shang');
-  if(ls[0][0]==='T'&&ls.every(l=>l===ls[0])) add('bed3');
-}
 /* chiude il turno: aggiorna le statistiche del giocatore */
 function closeTurn(bust){
   const p=S.P[S.cur],M=modeOf(S),tot=bust?0:S.turn.reduce((a,d)=>a+(d.bust?0:d.v),0);
   p.st.td+=S.turn.length;
   if(M.x01){
-    if(tot===180&&p.st.turns.at(-1)===180) p.st.b180=(p.st.b180||0)+1; // due 180 di fila
     p.st.pts+=tot;p.st.turns.push(tot);p.st.best=Math.max(p.st.best,tot);
     if(tot===180)p.st.t180++;else if(tot>=140)p.st.t140++;else if(tot>=100)p.st.t100++;
     if(tot>=100&&!p.cpu&&!p.net&&!easy()) Prof.onBigTurn(p.name,tot);
-    if(!bust&&S.turn.length===3) slang(p,S.turn.map(d=>d.l));
     if(tot>=100){Sound.fx.cheer(tot===180?3:tot>=140?2:1);if(tot===180) setTimeout(()=>toast('Centottantaaa!',true),250)}
   }
   S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
@@ -165,11 +154,6 @@ function legWon(){
     // Big Fish: chiusura da 170 (T20 T20 Bull). 9 darter: leg da 501 chiusa in doppio con 9 freccette
     if(S.start===170&&S.cfg.dout!==false){p.st.fish=(p.st.fish||0)+1;wow='Big Fish! '}
     if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter! '}
-    if(S.cfg.dout!==false){
-      if(S.turn.at(-1)?.l==='Bull') p.st.bull=(p.st.bull||0)+1;   // chiusa sul Bull
-      if(S.turn.at(-1)?.l==='D1') p.st.mad=(p.st.mad||0)+1;       // Madhouse: chiusa sul D1
-      if(p.legDA===1) p.st.one=(p.st.one||0)+1;                   // chiusa con la prima freccetta tirata al doppio
-    }
   }
   p.legs++;p.legsTotal=(p.legsTotal||0)+1;
   // quante leg sotto si è stati al massimo (per la rimonta)
@@ -190,7 +174,7 @@ function newLeg(){
   const n=S.P.length;
   S.leg++; // dentro al set ci si alterna; un set nuovo lo inizia chi non aveva iniziato quello prima
   S.legStarter=S.P.every(q=>!q.legs)?((S.first||0)+S.P.reduce((a,q)=>a+q.sets,0))%n:(S.legStarter+1)%n;
-  S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0;q.legDA=0});
+  S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0});
   S.cur=S.legStarter;S.turn=[];S.round=1;S.start=S.P[S.cur].score;S.pause=false;
   render();save();
   toast('Leg '+S.leg+' · '+startsTxt('i'),true);
@@ -235,7 +219,7 @@ function render(){
   const M=modeOf(S),c=S.cfg,many=c.legs>1||c.sets>1;
   // in alto cosa serve per vincere; nelle schede i set e le leg vinti (pieni) su quelli che servono
   const goal=S.bull?'tiro al centro':c.sets>1?c.sets+' set per vincere · set a '+c.legs+' leg':c.legs>1?c.legs+' leg per vincere':'turno '+S.round;
-  const lab=c.kind==='tour'?Tour.rsh(c.tour).replace(/^./,m=>m.toUpperCase()):c.kind==='career'?'Carriera':modeLabel(S); // corto: il resto della riga serve per i set
+  const lab=c.kind==='tour'?Tour.rsh(c.tour).replace(/^./,m=>m.toUpperCase()):modeLabel(S); // corto: il resto della riga serve per i set
   $('mode').innerHTML='<span>'+esc(lab)+'</span><span>'+goal+'</span>';
   const dots=(n,w)=>Array.from({length:n},(_,k)=>`<u class="${k<w?'w':''}"></u>`).join('');
   $('players').innerHTML=S.P.map((p,i)=>{
@@ -273,9 +257,9 @@ function render(){
     return `<div class="sl bo${d?S.bull.win===i?' ok':'':i===S.cur?' next':''}">${d?`<em>${bullMm(d)} mm</em>`:''}${nm}</div>`}).join('');
   const p=S.P[S.cur];let h='';
   if(S.done){
-    const sp=Susp.all(),q=sp.tour||sp.career; // a partita finita si resta qui: dove si va dopo
+    const q=Susp.all().tour; // a partita finita si resta qui: dove si va dopo
     h=(c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`)+
-      (q?` Contro ${esc(q.P[1].name)} sei in pausa: riprendi da ${q.cfg.kind==='tour'?'Tornei':'Carriera'}.`:' Per un\'altra partita tocca <b>Gioca</b>.');
+      (q?` Contro ${esc(q.P[1].name)} sei in pausa: riprendi da Tornei.`:' Per un\'altra partita tocca <b>Gioca</b>.');
   }
   else if(S.bull){const w=S.bull.win;
     h=w==null?(p.cpu?'<b>'+esc(p.name)+'</b> tira al centro…':'Tira al centro: chi va più vicino al <b>Bull</b> inizia.')
@@ -308,6 +292,7 @@ $('quitBtn').addEventListener('click',()=>{
   if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast(train?'Tocca ancora per abbandonare l\'allenamento':'Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
   disarmQuit();stopCpu();Cloud.onQuit(S.cfg);
   const net=S.cfg.kind==='online';if(net) Net.leave();
+  if(!train&&!easy()&&(net||(S.P[1].ai?.avg||0)>=90)){const P=Prof.get(SET.me);if(P.o?.fila){P.o.fila=0;Prof.save()}} // chi abbandona contro un avversario forte interrompe la serie di vittorie
   App.defaultGame();
   if(train){Screens.train();setTimeout(()=>toast('Allenamento abbandonato: non conta nelle statistiche'),300);return}
   setTimeout(()=>toast(net?'Hai lasciato la partita online: non conta nelle statistiche':'Partita abbandonata: non conta nelle statistiche'),300);

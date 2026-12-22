@@ -24,7 +24,7 @@ const Tutorial=(()=>{
       coach(d.l==='Fuori'?'Fuori bersaglio, capita!':'Preso: '+d.l+'!',fb+' Tira le altre freccette del turno.');
     }
     if(n===5) coach('Ogni turno sono 3 freccette.','Tocca il tuo nome in alto per cambiare freccette. Se alzi il dito senza scorrere in alto, la freccetta non parte.',[['Avanti',()=>go(6)]]);
-    if(n===6) coach('In «Gioca» trovi partita veloce, carriera, allenamenti e amici. In «Oggi» la sfida del giorno, in «Tornei» si va dal bar al Mondiale.','Buon divertimento!',[['Gioca',end]],true);
+    if(n===6) coach('In «Gioca» trovi partita veloce, allenamenti e amici. In «Oggi» la sfida del giorno, in «Tornei» si va dal bar al Mondiale.','Buon divertimento!',[['Gioca',end]],true);
   }
   on('aimstart',()=>{if(step===1) go(2)});
   on('aimmove',()=>{if(step===2) go(3)});

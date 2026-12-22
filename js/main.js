@@ -26,8 +26,8 @@ const App=(()=>{
   on('newgame',wake);on('matchend',wake);
   function lockPortrait(){try{if(standalone()&&screen.orientation?.lock) screen.orientation.lock('portrait').catch(()=>{})}catch(_){}}
   function defaultGame(){
-    const a=Susp.all(),g=a.tour&&Tour.isCur(a.tour.cfg)?a.tour:a.career; // prima il torneo, se è ancora quello in corso
-    if(a.tour&&g!==a.tour) Susp.drop('tour');
+    const a=Susp.all(),g=a.tour&&Tour.isCur(a.tour.cfg)?a.tour:null; // solo se è ancora il torneo in corso
+    if(a.tour&&!g) Susp.drop('tour');
     if(g){Susp.bring(g);Nav.focus(false);return}
     newGame({mode:'501',kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,darts:[Screens.myDart(),'laguna'],ready:true});
   }
@@ -49,7 +49,7 @@ const App=(()=>{
   }
   function start(d){
     if(d&&d.P&&d.cfg) S=d;
-    else{const j=store.get('game',null);if(j&&j.P&&j.cfg&&j.P[0].st&&j.cfg.mode!=='clock') S=j}
+    else{const j=store.get('game',null);if(j&&j.P&&j.cfg&&j.P[0].st&&j.cfg.mode!=='clock'&&j.cfg.kind!=='career') S=j} // carriera: tolta nella v119
     bwObs.observe(bw);layout();
     if(!S) App.defaultGame();
     else{

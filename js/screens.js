@@ -19,7 +19,7 @@ const Nav=(()=>{
   on('land',({d})=>{const p=S.P[d.c];if(p&&!p.cpu&&!p.net&&S.cfg.kind!=='tutorial') armed=true});
   return {focus,sync,restore};
 })();
-/* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, carriera, impostazioni */
+/* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, impostazioni */
 const Screens=(()=>{
   const open=id=>{$(id).classList.add('open');const f=$(id).querySelector('.sheet');f&&(f.scrollTop=0)};
   const close=id=>$(id).classList.remove('open');
@@ -34,16 +34,14 @@ const Screens=(()=>{
   /* icone delle voci di Gioca */
   const ICO={
     quick:'<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
-    career:'<path d="M4 20h4v-5h4v-5h4V5h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>',
     train:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
     amici:'<circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 20c0-3.8 2.9-6.4 6.5-6.4s6.5 2.6 6.5 6.4z" fill="currentColor"/><circle cx="17" cy="9" r="2.7" fill="currentColor" opacity=".7"/><path d="M16.5 13.8c3 .2 5 2.5 5 5.6h-4.6" fill="currentColor" opacity=".7"/>'
   };
-  const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile t-${t.id}${t.hot?' hot':''}" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">${ICO[t.id]}</svg></i><b>${t.b}</b><span>${t.s}</span>${t.bar!=null?`<i class="tbar" aria-hidden="true"><i style="width:${Math.round(t.bar*100)}%"></i></i>`:''}${t.hot?'<em class="tdot" aria-label="novità"></em>':''}</button>`).join('');
+  const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile t-${t.id}${t.hot?' hot':''}" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">${ICO[t.id]}</svg></i><b>${t.b}</b><span>${t.s}</span>${t.hot?'<em class="tdot" aria-label="novità"></em>':''}</button>`).join('');
   function playMenu(){
-    const c=me().career||0,next=OPP[c],tried=TRAIN.filter(t=>me().train[t.id]!=null).length,ns=Net.status();
+    const tried=TRAIN.filter(t=>me().train[t.id]!=null).length,ns=Net.status();
     $('playTiles').innerHTML=tileHTML([
       {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU, subito'},
-      {id:'career',b:'Carriera',s:next?`${c} di ${OPP.length} battuti · prossimo: <b>${esc(next.n)}</b>`:`Tutti gli ${OPP.length} avversari battuti`,bar:c/OPP.length},
       {id:'train',b:'Allenamento',s:`${TRAIN.length} esercizi · ${tried?tried+' provati':'tripli, doppi, chiusure'}`},
       {id:'amici',b:'Amici e online',s:esc(/^In /.test(ns)?ns:Cloud.status()),hot:Cloud.pending()>0||/^In /.test(ns)}
     ]);
@@ -57,7 +55,7 @@ const Screens=(()=>{
   const onTile=e=>{
     const t=e.target.closest('.tile')?.dataset.t;if(!t) return;
     close('gioca');
-    ({quick:setup,career,train,amici:()=>Cloud.open()})[t]();
+    ({quick:setup,train,amici:()=>Cloud.open()})[t]();
   };
   $('playTiles').addEventListener('click',onTile);
 
@@ -130,8 +128,7 @@ const Screens=(()=>{
       const w=G.P[G.winner];
       const mine=!w.cpu&&!w.net;mood=mine?'won':'lost';
       title=G.P.length<2?w.name+' ha chiuso!':mine?'Hai vinto!':w.name+' vince!';
-      if(c.kind==='career'){const o=OPP[c.opp];sub=w.cpu?'«'+o.win+'»':'«'+o.lose+'»'}
-      else if(c.kind==='tour'&&rec.tour) sub='<b>'+esc(rec.tour.text)+'</b>';
+      if(c.kind==='tour'&&rec.tour){const o=G.P[1].ai;sub='<b>'+esc(rec.tour.text)+'</b>'+(o?.win?'<br>«'+esc(w.cpu?o.win:o.lose)+'»':'')} // al bar gli avversari hanno la battuta pronta
       sub+=closing(G); // come si è chiusa: sempre l'ultima riga
       const two=G.P.length>1,ord=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)); // tu sempre a sinistra, anche online
       if(two){ // il risultato in leg o set, e i 180 solo se qualcuno ne ha fatti
@@ -147,8 +144,6 @@ const Screens=(()=>{
         body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.bestLeg||'–','freccette nella leg più corta')+fig(st.td,'freccette tirate');
         body+='</div></div>';
       }
-      if(rec.careerUp&&c.opp+1<OPP.length) body+=`<p class="note">Hai battuto ${esc(OPP[c.opp].n)}. Prossimo avversario: <b>${esc(OPP[c.opp+1].n)}</b>.</p>`;
-      if(rec.careerUp&&c.opp+1===OPP.length) body+='<p class="note"><b>Hai battuto la Leggenda: la carriera è tua!</b></p>';
     }
     if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
@@ -159,7 +154,7 @@ const Screens=(()=>{
     Nav.focus(false);
     $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id?'none':''; // le sfide ricevute dagli amici si giocano una volta
     Cloud.touch();
-    $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':c.kind==='career'&&rec.careerUp&&c.opp+1<OPP.length?'Prossimo avversario':'Rivincita';
+    $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':'Rivincita';
     open('sum');
   }
   const confetti=()=>Array.from({length:22},(_,i)=>`<i style="left:${Math.round(i*4.6+Math.random()*4)}%;background:${['#efe0bb','#e2332f','#1f9e55','#ffd27a'][i%4]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.2).toFixed(2)}s"></i>`).join('');
@@ -222,7 +217,6 @@ const Screens=(()=>{
     const c=S.cfg;
     if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
     if(c.kind==='online') return Net.rematch();
-    if(c.kind==='career'&&lastRec?.careerUp&&c.opp+1<OPP.length) return startCareer(c.opp+1);
     const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
     delete n.ready;if(n.kind==='quick') n.first=1-(S.first||0);
     newGame(n);
@@ -233,13 +227,13 @@ const Screens=(()=>{
   $('sumShare').addEventListener('click',()=>Social.shareResult(S,lastRec));
 
   /* ---------- statistiche ---------- */
-  /* forma recente: media e doppi delle ultime 5 partite a 501/301, confrontati con la carriera */
+  /* forma recente: media e doppi delle ultime 5 partite a 501/301, confrontati con la media di sempre */
   function last5(P,g){
     const L=P.hist.slice(-5);if(!L.length) return '';
     const d=L.reduce((s,r)=>s+(r.darts||0),0),p=L.reduce((s,r)=>s+(r.pts??r.avg*(r.darts||0)/3),0);
     const avg=d?p/d*3:0,ca=g.darts?g.pts/g.darts*3:0;
     const D=L.filter(r=>r.da!=null),da=D.reduce((s,r)=>s+r.da,0),dh=D.reduce((s,r)=>s+r.dh,0);
-    const cmp=(v,c,u)=>{const x=+(v-c).toFixed(1);return '<small>'+(x>0?'+':x<0?'−':'±')+Math.abs(x)+u+' rispetto alla carriera</small>'};
+    const cmp=(v,c,u)=>{const x=+(v-c).toFixed(1);return '<small>'+(x>0?'+':x<0?'−':'±')+Math.abs(x)+u+' rispetto alla tua media</small>'};
     const n=L.length<5?` (${L.length===1?'1 partita':L.length+' partite'})`:'';
     const dl=!D.length?'doppi centrati<small>si conta dalla prossima partita</small>'
       :'doppi centrati'+(da&&g.dAtt?cmp(Math.round(dh/da*100),Math.round(g.dHit/g.dAtt*100),' punti'):'')+(D.length<L.length?`<small>su ${D.length===1?'1 partita':D.length+' partite'}</small>`:'');
@@ -268,7 +262,7 @@ const Screens=(()=>{
     const g=P.g;
     if(!g.games) return `<div class="empty"><b>${pre==='me'?'Qui nascono le tue statistiche':'Ancora nessuna partita'}</b>${pre==='me'?'<p>Media, 180, doppi centrati, chiusura più alta: si riempie tutto dalla prima partita a 501 o 301.</p><button class="btn main" type="button" data-first>Gioca la prima partita</button>':''}</div>`;
     const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
-    let h=`<div class="figs">${fig(a,'media 3 freccette in carriera',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}<div class="fig wide"><b>${g.bestLeg||'–'}</b><span>miglior leg a 501 (freccette)</span></div></div>`;
+    let h=`<div class="figs">${fig(a,'media 3 freccette di sempre',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}<div class="fig wide"><b>${g.bestLeg||'–'}</b><span>miglior leg a 501 (freccette)</span></div></div>`;
     h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
     h+=last5(P,g);
     return h;
@@ -357,30 +351,6 @@ const Screens=(()=>{
   };
   function startTraining(sub,extra){newGame(Object.assign({mode:'train',sub,names:[SET.me],darts:[myDart()],diff:SET.diff??1},extra))}
 
-  /* ---------- carriera ---------- */
-  function career(){
-    const done=me().career;$('carReset').style.display=done?'':'none';
-    $('oppList').innerHTML=OPP.map((o,i)=>{
-      const st=i<done?'done':i===done?'next':'lock';
-      return `<button type="button" class="opp ${st}" data-i="${i}"${st==='lock'?' disabled':''}><span class="av" style="background:${o.col}">${o.n.replace(/^(Il|La|Nonno) /,'')[0]}</span><span><b>${esc(o.n)}</b><span>${st==='lock'?'Batti prima '+esc(OPP[i-1].n):esc(o.bio)}</span><span class="lv">${st==='done'?(o.f?'battuta':'battuto'):'media '+o.avg} · al meglio di ${2*o.legs-1}${Susp.live({kind:'career',opp:i})?' · <i class="ip">in corso</i>':Susp.peek({kind:'career',opp:i})?' · <i class="ip">in pausa</i>':''}</span></span></button>`;
-    }).join('');
-    open('career');
-  }
-  /* ricomincia da capo: serve un secondo tocco per confermare */
-  let resetArm=0;
-  $('carReset').addEventListener('click',()=>{
-    const b=$('carReset');
-    if(!resetArm){b.textContent='Tocca ancora per confermare';resetArm=setTimeout(()=>{resetArm=0;b.textContent='Ricomincia la carriera'},3000);return}
-    clearTimeout(resetArm);resetArm=0;b.textContent='Ricomincia la carriera';
-    me().career=0;Susp.drop('career');Prof.save();career();toast('Carriera azzerata');
-  });
-  $('oppList').addEventListener('click',e=>{const b=e.target.closest('.opp');if(b&&!b.disabled) startCareer(+b.dataset.i)});
-  function startCareer(i){
-    const o=OPP[i];
-    if(Susp.play({mode:'501',kind:'career',opp:i,dout:true,legs:o.legs,sets:1,names:[SET.me,o.n],cpu:[false,true],darts:[myDart(),o.dart],flags:[null,'🇮🇹'],ai:[null,o],diff:SET.diff??1})!=='new') return;
-    toast(o.n,true,'«'+o.bio+'»'); // al centro, su più righe: si legge tutta e sparisce appena miri al Bull
-  }
-
   /* ---------- impostazioni ---------- */
   function settings(){
     $('env'+SET.env).checked=true;
@@ -403,6 +373,6 @@ const Screens=(()=>{
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
   function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,career,startCareer,startTraining,settings,myDart,statsHTML};
+  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

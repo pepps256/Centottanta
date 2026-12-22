@@ -1,7 +1,7 @@
 # Centottanta
 
 Gioco di freccette per il telefono: tieni premuto per mirare, scorri verso l'alto per tirare.
-501 e 301, da 1 a 4 giocatori, CPU, carriera, allenamenti e sfida del giorno.
+501 e 301, CPU, tornei, allenamenti e sfida del giorno.
 
 **Gioca:** https://pepps256.github.io/Centottanta/
 

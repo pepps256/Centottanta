@@ -39,7 +39,7 @@ h1{font-size:24px}
 #quitBtn{flex:none}#quitBtn.arm{color:#fff;background:var(--accent);border-color:var(--accent)}#mode span+span::before{content:' · '}
 .btn.ico{width:44px;padding:0;display:grid;place-items:center;color:var(--cream)}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
-.btn:focus-visible,.seg label:focus-within,input:focus-visible,.tile:focus-visible,.pl:focus-visible,.dc:focus-visible,.opp:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+.btn:focus-visible,.seg label:focus-within,input:focus-visible,.tile:focus-visible,.pl:focus-visible,.dc:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn[disabled]{opacity:.45;cursor:default}
 
@@ -112,14 +112,13 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
 .tile b{font:400 19px/1.1 var(--slab);color:var(--cream)}
 .tile span{font-size:14px;color:var(--dim)}
 .tile.hot{background:var(--accent);border-color:var(--accent)}.tile.hot span,.tile.hot b{color:#fff}
-/* Gioca: partita veloce in evidenza, amici a tutta riga, icone e avanzamento della carriera */
+/* Gioca: partita veloce in evidenza, allenamento e amici a tutta riga, con icone */
 .ptiles .tile{position:relative}
-.ptiles .t-quick,.ptiles .t-amici{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;align-content:center;min-height:0}
-.ptiles .t-quick .ti,.ptiles .t-amici .ti{grid-row:span 2;margin:0}
+.ptiles .tile{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;align-content:center;min-height:0}
+.ptiles .ti{grid-row:span 2;margin:0}
 .ptiles .t-quick{background:var(--cream);border-color:var(--cream)}.ptiles .t-quick b{color:#24170f;font-size:22px}.ptiles .t-quick span{color:#6b5638}.ptiles .t-quick .ti{background:#24170f;color:var(--cream)}
 .ptiles .tile span b{font:inherit;color:var(--cream)}
 .ti{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:rgba(239,224,187,.08);color:var(--cream);margin-bottom:6px}
-.tbar{display:block;height:5px;border-radius:3px;background:rgba(239,224,187,.1);margin-top:8px;overflow:hidden}.tbar>i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .ptiles .tile.hot{background:var(--card);border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}.ptiles .tile.hot b{color:var(--cream)}.ptiles .tile.hot span{color:var(--dim)}
 .tdot{position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 
@@ -165,16 +164,6 @@ th{color:var(--dim);font-weight:600}
 .mehead .av{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font:400 30px var(--slab);box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 #meDart svg{width:100%;height:auto;display:block}
 @media (max-width:420px){#meDart{flex-direction:column;align-items:flex-start!important}}
-
-/* carriera */
-.opp{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
-.opp .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:400 22px var(--slab);color:#fff}
-.opp b{display:block;font:400 18px/1.15 var(--slab);color:var(--cream)}
-.opp span{font-size:14px;color:var(--dim)}
-.opp .lv{display:block;margin-top:4px;font-size:13px;color:var(--cream);opacity:.8}
-.opp .ip{font-style:normal;font-weight:600;color:#ffd27a}
-.opp.done{border-color:#7fe0a6}.opp.next{border:2px solid var(--accent)}
-.opp[disabled]{opacity:.45;cursor:default}
 
 /* condivisione */
 #shareImg{display:block;width:100%;max-width:360px;margin:0 auto 12px;border-radius:12px;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
@@ -394,7 +383,7 @@ details.tdet{margin:8px 0 4px}
 /* tasto dentro una riga, inviti a schermata vuota, Gioca sui telefoni piccoli */
 .li em.go{font:600 15px/1 Barlow,system-ui,sans-serif;color:#24170f;background:var(--cream);border-radius:9px;padding:11px 14px}
 .empty{padding:22px 18px;border-radius:14px;border:1px dashed var(--line);text-align:center;margin-bottom:8px}.empty b{display:block;font:400 21px/1.15 var(--slab);color:var(--cream)}.empty p{margin:8px 0 16px;color:var(--dim);font-size:15px}.empty .btn{width:100%}
-@media (max-width:380px){.ptiles{gap:8px}.ptiles .tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;padding:11px 12px}.ptiles .ti{grid-row:span 2;margin:0}.ptiles .tbar{grid-column:2;margin-top:5px}.ptiles .t-quick b{font-size:20px}}
+@media (max-width:380px){.ptiles{gap:8px}.ptiles .tile{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;padding:11px 12px}.ptiles .ti{grid-row:span 2;margin:0}.ptiles .t-quick b{font-size:20px}}
 @media (max-width:350px){.pl strong{font-size:36px}.pl .ln{gap:4px}.pl .av3{font-size:15px}}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* allenamenti con icona: --ico è il colore del punto in cui si mira */
@@ -403,3 +392,11 @@ details.tdet{margin:8px 0 4px}
 .playing #nav>.btn.main{background:var(--card);border-color:var(--line);color:var(--cream)}
 .playing #nav>#quitBtn{order:-1;color:#fff;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 28%,#1a100a)}
 .playing #nav>#quitBtn.arm{background:var(--accent)}
+/* chiusura consigliata: un'etichetta per freccetta. L'altezza della riga è fissa, così il bersaglio non si muove */
+#hintrow{min-height:54px}
+#hint .co{display:flex;align-items:center;gap:6px}#hint .co small{font-size:14px;color:var(--dim);margin-right:2px}
+#hint .co i{font:400 20px/1 var(--slab);font-style:normal;border-radius:8px;padding:6px 9px;color:var(--cream);border:1.5px solid rgba(239,224,187,.45)}
+#hint .co.fin i{color:#24170f;background:var(--cream);border-color:var(--cream)}
+#hint .co+.alt{margin-top:4px;line-height:1.25}
+@media (max-width:350px){#hint .co{gap:4px}#hint .co small{font-size:13px}#hint .co i{font-size:18px;padding:6px 7px}}
+details.achd .ach+h3{margin-top:16px}details.achd h3 em{font:600 13px Barlow,sans-serif;font-style:normal;color:var(--dim);margin-left:6px}

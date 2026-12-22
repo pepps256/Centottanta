@@ -83,7 +83,7 @@ const Social=(()=>{
     g.font='600 34px Barlow, sans-serif';g.fillStyle='#c9b99a';g.fillText(new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}),72,172);
     let head,big,line;
     if(G.cfg.mode==='train'){const t=tById(G.cfg.sub);head=(G.cfg.kind==='daily'?'Sfida del giorno · ':'')+tName(t.id,G.cfg.par);big=fmtScore(t,rec.res);line=rec.isRecord?'Nuovo record personale':t.rec===false?'12 freccette, uguali per tutti':'Record: '+fmtScore(t,rec.best)}
-    else{const w=G.P[G.winner];head=G.P.length>1?w.name+' vince':w.name+' chiude';big='media '+avg(w);line=G.P.map(p=>p.name+' '+avg(p)).join('  ·  ')+(G.cfg.kind==='career'?'  ·  carriera':'')}
+    else{const w=G.P[G.winner];head=G.P.length>1?w.name+' vince':w.name+' chiude';big='media '+avg(w);line=G.P.map(p=>p.name+' '+avg(p)).join('  ·  ')}
     g.fillStyle=cr;g.font='400 58px "Alfa Slab One", Georgia, serif';let y=wrap(g,head,72,270,936,66);
     g.fillStyle=env[2];g.fillRect(72,y+36,936,150);g.fillStyle='#fff';g.font='400 96px "Alfa Slab One", Georgia, serif';g.fillText(big,104,y+146);
     g.fillStyle='#c9b99a';g.font='600 36px Barlow, sans-serif';y=wrap(g,line,72,y+246,936,44);

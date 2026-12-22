@@ -4,9 +4,6 @@ const Prof=(()=>{
   let all=store.get('prof',{});
   let unl=store.get('unl',['tricolore','laguna','scirocco']);
   const persist=()=>{store.set('prof',all);store.set('unl',unl)};
-  /* versione della carriera: quando gli avversari cambiano, la carriera riparte da zero (le freccette sbloccate restano) */
-  const CV=2;let careerReset=false;
-  for(const P of Object.values(all)) if((P.cv||1)<CV){if(P.career)careerReset=true;P.career=0;P.cv=CV}
   for(const P of Object.values(all)){delete P.cop;const g=P.g;if(g.fish==null)g.fish=g.hiCo===170?1:0;if(g.nine==null)g.nine=g.bestLeg===9?1:0}
   /* sfida del giorno azzerata una volta (dicembre 2026): via i risultati dei formati vecchi, si riparte dalla sfida del 19/12 */
   const DR=1;
@@ -41,17 +38,16 @@ const Prof=(()=>{
     SET.dv=DV;saveSet();persist();
     if(got.length) setTimeout(()=>toast('Freccette nuove già tue: '+got.join(', '),true),2500);
   });
-  if(careerReset) setTimeout(()=>toast('Carriera azzerata: gli avversari ora sono più forti',true),1800);
   function get(name,create=true){
     const k=key(name);
     if(!all[k]&&create) all[k]={name:String(name).trim(),created:Date.now(),dart:null,
       g:{games:0,wins:0,legs:0,legsWon:0,darts:0,pts:0,best:0,t180:0,t140:0,t100:0,dAtt:0,dHit:0,hiCo:0,bestLeg:0,fish:0,nine:0},
-      train:{},daily:{},career:0,cv:CV,heat:{},hist:[],ach:{}};
+      train:{},daily:{},heat:{},hist:[],ach:{},achv:2}; // achv: versione della lista degli obiettivi (Ach.VER)
     return all[k];
   }
   function list(){return Object.values(all).sort((a,b)=>(b.hist.at(-1)?.d||b.created)-(a.hist.at(-1)?.d||a.created))}
   function remove(name){delete all[key(name)];persist()}
-  /* cambia nome portandosi dietro statistiche, record e carriera */
+  /* cambia nome portandosi dietro statistiche e record */
   function rename(oldName,newName){
     const ko=key(oldName),kn=key(newName);
     if(kn!==ko&&all[kn]) return 'exists';
@@ -82,7 +78,6 @@ const Prof=(()=>{
   function vsName(q,c){
     if(q.net) return q.name+' (online)';
     if(!q.cpu) return q.name;
-    if(c.kind==='career') return q.name+' (carriera)';
     if(c.kind==='tour') return q.name+' (torneo)';
     const lv='CPU '+(LV[c.lvl??1]||'media');
     return q.name==='CPU'?lv:q.name+' ('+lv+')';
@@ -103,13 +98,8 @@ const Prof=(()=>{
         g.t180+=st.t180;g.t140+=st.t140;g.t100+=st.t100;g.dAtt+=st.dAtt;g.dHit+=st.dHit;
         g.hiCo=Math.max(g.hiCo,st.hiCo);g.fish=(g.fish||0)+(st.fish||0);g.nine=(g.nine||0)+(st.nine||0);
         if(st.bestLeg&&c.mode==='501') g.bestLeg=g.bestLeg?Math.min(g.bestLeg,st.bestLeg):st.bestLeg;
-        // per gli obiettivi (da dicembre 2026): record di partita che le statistiche non tenevano
         const x=P.x=P.x||{},opp=S.P.filter((_,k)=>k!==i),mine=p.legsTotal||0;
-        x.m180=Math.max(x.m180||0,st.t180);x.b180=(x.b180||0)+(st.b180||0);x.bull=(x.bull||0)+(st.bull||0);x.one=(x.one||0)+(st.one||0);
-        for(const k of ['bnb','shang','bed3','mad']) x[k]=(x[k]||0)+(st[k]||0);
-        if(won&&mine>=2&&opp.every(q=>!(q.legsTotal||0))) x.wash=(x.wash||0)+1;   // cappotto
-        if(won&&(st.def||0)>=2) x.back=(x.back||0)+1;                              // rimonta da 2 leg sotto
-        x.streak=won?(x.streak||0)+1:0;x.bestStreak=Math.max(x.bestStreak||0,x.streak);
+        Ach.match(P,S,i);
         if(won&&c.kind==='online') x.onw=(x.onw||0)+1;
         const h={d:Date.now(),m:c.mode,avg:st.td?+(st.pts/st.td*3).toFixed(1):0,w:won?1:0,darts:st.td,pts:st.pts,da:st.dAtt,dh:st.dHit,vs:S.P.filter((_,k)=>k!==i).map(q=>vsName(q,c)).join(', ')};
         if(c.kind==='online'&&opp[0]){const q=opp[0].st;h.ou=c.ou||'';h.oa=q.td?+(q.pts/q.td*3).toFixed(1):0;h.l=[mine,opp[0].legsTotal||0]} // per il testa a testa con l'amico
@@ -122,10 +112,7 @@ const Prof=(()=>{
       if(st.fish) out.unlocked.push(unlock('maestrale')&&'maestrale');
       if(st.nine) out.unlocked.push(unlock('perla')&&'perla');
       if(won&&S.P.some(q=>q.cpu)) out.unlocked.push(unlock('vesuvio')&&'vesuvio');
-      if(c.kind==='career'&&won){
-        if(c.opp+1>P.career){P.career=c.opp+1;out.careerUp=true}
-        if(c.opp>=6) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
-      }
+      if(won&&c.kind==='quick'&&c.lvl===2&&(p.legsTotal||0)>=3) out.unlocked.push(unlock('mezzanotte')&&'mezzanotte');
     });
     out.unlocked=out.unlocked.filter(Boolean);
     persist();

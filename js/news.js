@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    119:['Chiusura consigliata più grande, con un\'etichetta per freccetta','CPU più realistica a parità di media: sbaglia qualche doppio in più e fa più 180','Obiettivi rifatti da zero: 33 imprese nuove e più difficili','La carriera non c\'è più: i suoi personaggi li trovi nel Torneo del bar. Le freccette Mezzanotte si vincono battendo la CPU Esperto'],
     118:['Palmares: tolti anche i tornei vinti prima che gli avversari del Mondiale diventassero più forti. Obiettivi e freccette sbloccate restano tuoi'],
     117:['Palmares ripulito: tolti i tornei vinti prima del nuovo formato, quando il Mondiale era a 8 giocatori. Obiettivi e freccette sbloccate restano tuoi'],
     116:['Cambio turno senza scritte sul bersaglio: si illumina la scheda di chi deve tirare','Ogni allenamento ha la sua icona','Menu durante la partita con Abbandona in evidenza, finestre con un solo tasto per chiudere'],

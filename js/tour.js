@@ -3,13 +3,13 @@
    Le tue partite si giocano davvero; le altre si decidono con un calcolo sulla bravura dei due. */
 const Tour=(()=>{
   const LEVELS=[
-    {id:'bar',n:'Torneo del bar',d:'I personaggi della carriera, più morbidi del solito (la Leggenda non c\'è)',k:1.25,size:8},
+    {id:'bar',n:'Torneo del bar',d:'I sette clienti fissi del bar, ognuno con le sue manie: il livello giusto per cominciare',k:1.25,size:8},
     {id:'reg',n:'Torneo regionale',d:'Otto giocatori, tutti liguri',k:1,size:8},
     {id:'naz',n:'Torneo nazionale',d:'I 15 più forti d\'Italia, sempre loro: si parte dagli ottavi',k:1,size:16},
     {id:'mondo',n:'Mondiale',d:'128 giocatori e sette turni, come quello vero',k:.82,size:128}
   ];
   const BEST={bar:1,reg:2,naz:2,mondo:3}; // livello più alto vinto (per gli obiettivi il Mondiale resta 3)
-  /* personaggi inventati per i tornei maggiori (il torneo del bar usa quelli della carriera).
+  /* personaggi inventati per i tornei maggiori (il torneo del bar usa quelli di cpu.js).
      Il nazionale ha 15 italiani tutti suoi, più forti di quelli del regionale (medie da 88 a 106).
      reg: sig come in cpu.js (più è basso, più è preciso), tarato con partite simulate perché la media a 3 freccette sia circa avg.
      naz e mondo: e è la mira tarata allo stesso modo, prima di scegliere le freccette.
@@ -212,7 +212,7 @@ const Tour=(()=>{
   const cust=id=>(SET.wc||{})[id];
   const nameOf=id=>id===ME?SET.me:cust(id)?.n||opp(id).n;
   const flagOf=id=>id===ME?myFlag():okFlag(cust(id)?.fl)||opp(id).fl||'🇮🇹';
-  // i personaggi della carriera si adattano al livello del torneo; quelli dei tornei hanno già il loro
+  // i personaggi del bar si adattano al livello del torneo; quelli dei tornei hanno già il loro
   const ai=(id,t)=>{const o=opp(id);return {...o,sig:+(o.sig*(own.has(id)?1:lvl(t).k)).toFixed(2)}};
   const aim=(id,t)=>{const o=ai(id,t);return o.sig*feel(dById(o.dart)).sm}; // mira con le sue freccette
   const stats=()=>{const p=P();return p.tours=p.tours||{played:0,won:0,finals:0,semis:0,pv:1}};
@@ -252,8 +252,7 @@ const Tour=(()=>{
       const ids=fix.slice().sort((a,b)=>b.avg-a.avg).map(o=>o.id);
       draw=seeded(ids,L.size);ids.slice(0,L.size/4).forEach((id,i)=>sd[id]=i+1);
     }else{
-      // al bar tutti i personaggi della carriera tranne la Leggenda, troppo forte per questo livello
-      const pool=(ROSTER[level]||OPP.filter(o=>o.id!=='leggenda')).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
+      const pool=(ROSTER[level]||OPP).map(o=>o.id).sort(()=>Math.random()-.5).slice(0,L.size-1);
       draw=[ME,...pool].sort(()=>Math.random()-.5);
     }
     Susp.drop('tour');
@@ -273,10 +272,15 @@ const Tour=(()=>{
     }
     t.res[m.r]=res;
     (t.my=t.my||[])[m.r]={pts:me.st.pts,td:me.st.td,t180:me.st.t180,co:me.st.hiCo}; // le tue cifre, per il riepilogo del torneo
+    if(G.cfg.diff===0) t.ez=1;
+    else if(won){ // imprese di torneo, per gli obiettivi
+      if(t.lvl==='mondo'&&t.sd?.[m.o]===1) Ach.add(P(),'gigante');
+      if(m.r===last&&t.lvl!=='bar'&&op.sets===R.sets-1&&op.legs===R.legs-1) Ach.add(P(),'cinema');
+    }
     const st=stats(),out={round:m.r,won};
     if(!won){t.out=true;t.done=true;st.row=0;if(t.lvl!=='bar') st.rowUp=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
     else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';const k=recap(t);out.recap=expand(k);
-      (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc,k}); // palmares, con il percorso (k)
+      (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc,k,...(t.ez?{e:1}:{})}); // palmares, con il percorso (k). e: giocato anche con la mano ferma, non vale per gli obiettivi
       st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
       if(t.lvl!=='bar'){st.rowUp=(st.rowUp||0)+1;st.bestRowUp=Math.max(st.bestRowUp||0,st.rowUp)} // il bar non conta per Bis
       const d=Prof.TOUR_DART[t.lvl];if(d&&G.cfg.diff!==0) Prof.unlock(d)} // con la mano ferma niente freccette
