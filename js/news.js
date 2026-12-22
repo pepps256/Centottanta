@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    123:['Corretto lo sfondo rosso comparso per sbaglio nell\'elenco delle partite'],
     122:['Statistiche rifatte: la linea della tua media nelle ultime 20 partite, poi Punti, Chiusure e Partite'],
     121:['Il 180 ora si festeggia: scritta enorme, freccette illuminate e lampo sul bordo del bersaglio','Tornei: la tua prossima partita in cima, con bandiere, medie e il tasto per giocare','Scelta delle freccette più compatta: tocchi un set, leggi i dettagli e decidi se usarlo'],
     120:['Partita veloce: due avversari nuovi, Campione (media 100) e Fuoriclasse (media 115)','La media scritta sotto ogni livello ora è quella vera: prima cambiava con le freccette pescate dalla CPU','Il tasto «Inizia» resta sempre in vista','Icone anche in «Amici e online»'],
