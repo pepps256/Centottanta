@@ -85,12 +85,49 @@ const Ach=(()=>{
     top(P,'break3',breaks);
   }
   const done=(a,P)=>{const [c,t]=a.p(P);return c>=t};
+  /* festa: un bersaglio d'oro cala girando e la tua freccetta si pianta al centro. Uno alla volta; un tocco passa oltre, altrimenti va avanti da sola */
+  let Q=[],tm=0,t0=0,box=null;
+  const GOLD=(()=>{ // bersaglio d'oro: 20 spicchi, doppi, tripli e centro
+    const pt=(r,a)=>(60+r*Math.sin(a)).toFixed(2)+' '+(60-r*Math.cos(a)).toFixed(2),A=Math.PI/10;let w='';
+    for(let i=0;i<20;i++){const a=(i-.5)*A,b=a+A,sec=(r0,r1,f)=>`<path d="M${pt(r0,a)}L${pt(r1,a)}A${r1} ${r1} 0 0 1 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 0 0 ${pt(r0,a)}z" fill="${f}"/>`;
+      w+=sec(9,46,i%2?'#f3d57c':'#a87a22')+sec(41,46,i%2?'#8a5f14':'#fff0b8')+sec(25,29,i%2?'#8a5f14':'#fff0b8')}
+    return `<svg viewBox="0 0 120 120"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#d9aa3f"/><stop offset="1" stop-color="#7d5410"/></linearGradient></defs>`+
+      `<circle cx="60" cy="60" r="58" fill="url(#mg)"/><circle cx="60" cy="60" r="49" fill="#5b3c0b"/>${w}<circle cx="60" cy="60" r="9" fill="#fff0b8"/><circle cx="60" cy="60" r="4.5" fill="#c8201f"/><circle cx="60" cy="60" r="53.5" fill="none" stroke="#fff3c0" stroke-opacity=".6"/></svg>`;
+  })();
+  const drop=soft=>{clearTimeout(tm);const b=box;box=null;if(!b) return;
+    if(!soft||reduce||!b.animate) return b.remove(); // mentre sfuma ferma ancora i tocchi: sotto c'è «Rivincita»
+    b.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>b.remove()};
+  const stop=()=>{Q=[];drop()};
+  function next(){
+    drop(!Q.length);const e=Q.shift();if(!e) return;
+    box=document.createElement('div');box.id='medal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','medalT');
+    const sparks=Array.from({length:26},(_,i)=>{const a=i/26*6.283+Math.random()*.2,d=95+Math.random()*95;return `<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d+30).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;background:${['#ffd76a','#fff3c0','#e2332f','#efe0bb'][i%4]}"></i>`}).join('');
+    box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="coin">${GOLD}</div><div class="mdart">${dartSVG(dById(e.dart))}</div><div class="spk">${sparks}</div></div>`+
+      `<div class="mtx"><p>${e.a.length>1?'Altri obiettivi raggiunti':'Obiettivo raggiunto'}</p><h2 id="medalT">${e.a.length>1?'+'+e.a.length:e.a[0].n}</h2><span>${e.a.length>1?e.a.map(a=>a.n).join(' · '):e.a[0].d}</span><em>${e.n} di ${LIST.length}</em></div><button type="button">${Q.length?'Avanti':'Continua'}</button>`;
+    document.body.append(box);t0=performance.now();
+    $('say').textContent='Obiettivo raggiunto: '+e.a.map(a=>a.n).join(', ');
+    Sound.fx.medal(reduce?0:.98);
+    tm=setTimeout(next,e.a.length>1?6000:Q.length?4200:5500);
+    // il primo tocco non conta subito: potrebbe essere quello già partito per un tasto del riepilogo
+    box.addEventListener('click',()=>{if(performance.now()-t0>600) next()});
+  }
+  /* L: obiettivi nuovi. Se nel frattempo è partita un'altra partita niente festa, solo l'avviso */
+  function party(L,P,wait=1100){
+    const G=S,n=LIST.filter(a=>a.id in P.ach).length-L.length,one=L.length>4?L.slice(0,3):L,dart=P.dart&&dById(P.dart)?P.dart:'tricolore';
+    const add=one.map((a,i)=>({a:[a],n:n+i+1,dart}));if(L.length>4) add.push({a:L.slice(3),n:n+L.length,dart});
+    setTimeout(()=>{
+      if(S!==G&&!S.cfg.ready) return toast(L.length===1?'Obiettivo raggiunto: '+L[0].n+'!':L.length+' obiettivi raggiunti!',true);
+      Q.push(...add);if(!box) next();
+    },wait);
+  }
+  const again=(a,P)=>{stop();Q=[{a:[a],n:Object.keys(P.ach).length,dart:P.dart&&dById(P.dart)?P.dart:'tricolore'}];next()}; // dal profilo
+  document.addEventListener('keydown',e=>{if(box&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();next()}});
   /* segna i nuovi obiettivi; con quiet (lista appena cambiata) quelli già raggiunti entrano senza festa e senza data (0) */
   function check(P,quiet){
     P.ach=P.ach||{};const fresh=[];
     for(const a of LIST) if(!(a.id in P.ach)&&done(a,P)){P.ach[a.id]=quiet?0:Date.now();if(!quiet) fresh.push(a)}
     if(quiet||fresh.length) Prof.save();
-    if(fresh.length) setTimeout(()=>{Sound.fx.unlock();toast(fresh.length===1?'Obiettivo raggiunto: '+fresh[0].n+'!':fresh.length+' obiettivi raggiunti!',true)},1600);
+    if(fresh.length) party(fresh,P);
     return fresh;
   }
   /* lista nuova: via le medaglie della vecchia, una volta per profilo. Dopo il caricamento, perché serve la serie delle sfide del giorno */
@@ -108,11 +145,11 @@ const Ach=(()=>{
         const ok=a.id in P.ach,[c,t]=at(a,P),dt=P.ach[a.id];
         const pr=!ok&&t>1?`<span class="bar"><i style="width:${Math.min(100,Math.round(c/t*100))}%"></i></span><small>${Math.min(c,t)} su ${t}</small>`:'';
         const when=ok?`<small>${dt?'il '+new Date(dt).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'già raggiunto'}</small>`:'';
-        h+=`<div class="ac${ok?' ok':''}"><span class="md" aria-hidden="true">${ok?'★':''}</span><div><b>${a.n}</b><span>${a.d}</span>${when}${pr}</div></div>`;
+        h+=`<div class="ac${ok?' ok':''}"${ok&&!ro?` data-again="${a.id}" role="button" tabindex="0"`:''}><span class="md" aria-hidden="true">${ok?'★':''}</span><div><b>${a.n}</b><span>${a.d}</span>${when}${pr}</div></div>`;
       }
       h+='</div>';
     }
     return h+'</details>';
   }
-  return {LIST,VER,check,html,match,add,prog};
+  return {LIST,VER,check,html,match,add,prog,party,again,stop};
 })();

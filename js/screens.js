@@ -360,6 +360,8 @@ const Screens=(()=>{
     $('meTabs').querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
     $('me').querySelectorAll('.tabp').forEach(p=>p.hidden=p.dataset.p!==t);
   }
+  /* un tocco su un obiettivo raggiunto rifà vedere la sua festa */
+  $('meAch').addEventListener('click',e=>{const b=e.target.closest('[data-again]'),a=b&&Ach.LIST.find(x=>x.id===b.dataset.again);if(a) Ach.again(a,me())});
   $('meTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){showTab(b.dataset.tab);$('me').querySelector('.sheet').scrollTop=0}});
   function myProfile(tab){
     const P=me(),D=dById(myDart())||DARTS[0];
@@ -441,7 +443,7 @@ const Screens=(()=>{
   $('wcBtn').addEventListener('click',()=>Tour.custom());
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
-  function closeAll(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
+  function closeAll(){Ach.stop();document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
   return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

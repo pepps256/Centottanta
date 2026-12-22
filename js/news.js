@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    126:['Festa per gli obiettivi: un bersaglio d\'oro e la tua freccetta che si pianta al centro','Nel profilo tocca un obiettivo raggiunto per rivederla'],
     125:['Tornei: il tuo percorso turno per turno, con il turno di adesso in alto','Record di allenamento con le icone: tocca una riga per giocare'],
     124:['Elenco delle partite rifatto: divise per giorno, con il risultato e una coppa per i tornei','Fine allenamento: quanto manca al record e la linea degli ultimi tentativi','Quando perdi, una riga ti dice com\'è andata'],
     123:['Corretto lo sfondo rosso comparso per sbaglio nell\'elenco delle partite'],
