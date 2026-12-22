@@ -53,6 +53,7 @@ const App=(()=>{
     bwObs.observe(bw);layout();
     if(!S) App.defaultGame();
     else{
+      Nav.restore();
       if(S.pause&&!S.done){
         resumePause();
       }

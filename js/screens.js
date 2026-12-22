@@ -6,8 +6,10 @@ const Nav=(()=>{
   function show(v){nav.classList.toggle('open',v);btn.setAttribute('aria-expanded',v)}
   function focus(v){
     full=v;armed=false;show(false);document.body.classList.toggle('playing',v);
-    btn.hidden=!v;v?nav.append(quit):$('hintrow').append(quit);
+    btn.hidden=!v;v?nav.append(quit):$('hintrow').append(quit);store.set('full',v);
   }
+  /* riaprendo l'app a partita in corso si ritrova lo schermo com'era: a tutto schermo, se lo era */
+  function restore(){focus(!S.done&&S.cfg.kind!=='tutorial'&&store.get('full',!S.cfg.ready||S.log.length>0))}
   /* chiamata a ogni disegno: finito il tuo primo turno si passa a tutto schermo */
   function sync(){if(armed&&!full&&!S.turn.length&&!S.done) focus(true)}
   btn.addEventListener('click',()=>show(!nav.classList.contains('open')));
@@ -15,7 +17,7 @@ const Nav=(()=>{
   document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!e.target.closest('#nav,#navBtn')) show(false)},true); // un tocco altrove lo chiude
   on('newgame',G=>focus(!G.cfg.ready&&G.cfg.kind!=='tutorial'));
   on('land',({d})=>{const p=S.P[d.c];if(p&&!p.cpu&&!p.net&&S.cfg.kind!=='tutorial') armed=true});
-  return {focus,sync};
+  return {focus,sync,restore};
 })();
 /* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, carriera, impostazioni */
 const Screens=(()=>{
