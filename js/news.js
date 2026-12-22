@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    118:['Palmares: tolti anche i tornei vinti prima che gli avversari del Mondiale diventassero più forti. Obiettivi e freccette sbloccate restano tuoi'],
     117:['Palmares ripulito: tolti i tornei vinti prima del nuovo formato, quando il Mondiale era a 8 giocatori. Obiettivi e freccette sbloccate restano tuoi'],
     116:['Cambio turno senza scritte sul bersaglio: si illumina la scheda di chi deve tirare','Ogni allenamento ha la sua icona','Menu durante la partita con Abbandona in evidenza, finestre con un solo tasto per chiudere'],
     115:['Se chiudi l\'app a metà partita, quando la riapri ritrovi la partita a tutto schermo, senza il menu in alto'],

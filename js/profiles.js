@@ -18,9 +18,10 @@ const Prof=(()=>{
   for(const P of Object.values(all)){const t=P.tours;if(t&&!t.pv){
     const L=t.list||[],run=P.tour&&!P.tour.done?1:0; // un torneo in corso resta tra i giocati
     P.tours={played:L.length+run,won:L.length,finals:L.length,semis:L.length,best:Math.max(0,...L.map(x=>['bar','reg','mondo'].indexOf(x.l)+1)),list:L,pv:1}}}
-  /* via dal palmares i tornei vinti prima del cambio di formato (v85, 21/12/2026): il Mondiale era a 8 giocatori con la finale a 2 set.
+  /* via dal palmares i tornei vinti prima che gli avversari del Mondiale diventassero più forti (v89, 21/12/2026 alle 17:52 italiane).
+     Comprende quelli prima del cambio di formato (v85), quando il Mondiale era a 8 giocatori con la finale a 2 set.
      Vale a ogni avvio, così anche un backup vecchio si ripulisce. Restano da parte in t.old; obiettivi e freccette non si toccano */
-  const FMT=Date.UTC(2026,11,21,13,38),FIN={naz:3,mondo:4},oldFmt=x=>x.d<FMT||FIN[x.l]&&x.s&&x.s[0]!==FIN[x.l];
+  const FMT=Date.UTC(2026,11,21,16,52),FIN={naz:3,mondo:4},oldFmt=x=>x.d<FMT||FIN[x.l]&&x.s&&x.s[0]!==FIN[x.l];
   for(const P of Object.values(all)){const t=P.tours,out=(t?.list||[]).filter(oldFmt),n=out.length;if(!n) continue;
     t.list=t.list.filter(x=>!oldFmt(x));t.old=[...(t.old||[]),...out];
     for(const k of ['played','won','finals','semis']) t[k]=Math.max(t.list.length,(t[k]||0)-n);
