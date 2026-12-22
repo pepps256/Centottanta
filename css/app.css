@@ -330,15 +330,18 @@ details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;
 
 .btn.wide{width:100%;margin:4px 0 2px}#dailyOne{margin:4px 0 8px;text-align:center}
 /* messaggi rapidi nella partita live */
-#chatMsg{position:absolute;left:50%;bottom:12px;transform:translate(-50%,8px);max-width:92%;background:var(--cream);color:#24170f;border-radius:16px;padding:8px 16px 10px;text-align:center;font:400 20px/1.1 var(--slab);box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:5}
-#chatMsg.show{opacity:1;transform:translate(-50%,0)}
-#chatMsg.me{background:#2a1b11;color:var(--cream);border:1px solid var(--line);font-size:17px}
-#chatMsg small{display:block;font:600 12px Barlow,sans-serif;opacity:.7;margin-bottom:2px}
+#chatMsg{position:fixed;z-index:5;max-width:calc(100vw - 24px);background:var(--cream);color:#24170f;border-radius:12px;padding:4px 11px;font:700 13px/1.2 Barlow,system-ui,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;pointer-events:none}
+#chatMsg.show{opacity:1;transform:none}
+#chatMsg.me{background:#3a2618;color:var(--cream)}
+#chatMsg::after{content:'';position:absolute;left:22px;bottom:-5px;width:11px;height:11px;background:inherit;transform:rotate(45deg);border-radius:0 0 3px 0}#chatMsg.rt::after{left:auto;right:22px}
 #turn{position:relative}
 #chatPick{position:absolute;left:12px;right:12px;bottom:calc(100% - 4px);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:10px;border-radius:16px;background:rgba(26,16,10,.96);border:1px solid var(--line);box-shadow:0 -8px 30px rgba(0,0,0,.5);z-index:6}
 #chatPick[hidden]{display:none}
-#chatPick .btn{min-height:38px;padding:0 12px;font-size:13px}
+#chatPick .btn{min-height:38px;padding:0 10px;font-size:12.5px}
 #chatBtn{flex:none}#chatBtn[hidden]{display:none}
+#chatBtn.muted{position:relative;color:var(--dim)}#chatBtn.muted::after{content:'';position:absolute;left:50%;top:50%;width:28px;height:2.5px;border-radius:2px;background:#ff8a80;transform:translate(-50%,-50%) rotate(-45deg)}
+#chatPick .mute{background:none;color:var(--dim);border-style:dashed}
+#chatMsg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Amici e online */
 .feat{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:8px}
 .feat li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:inset 4px 0 0 var(--accent)}
