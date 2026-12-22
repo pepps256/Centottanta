@@ -137,7 +137,6 @@ table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--dim);font-weight:600}
-td.bust{color:#ff8a80}
 .heat{display:block;width:min(320px,100%);aspect-ratio:1;margin:0 auto}
 .lst{display:grid;gap:8px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer}
@@ -305,6 +304,7 @@ details.achd h3{font-size:16px;margin-top:14px}
 .vs2 thead th{font:600 14px/1.2 Barlow,system-ui,sans-serif;color:var(--cream);overflow-wrap:anywhere;vertical-align:top;padding-left:3px;padding-right:3px}.vs2 thead i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 5px}
 .vs2 thead td{width:25%}.vs2 tbody th{font:500 13px/1.2 Barlow,system-ui,sans-serif;color:var(--dim)}
 .vs2 tbody td{font:400 22px/1.1 var(--slab);color:var(--dim)}.vs2 tbody td.top{color:var(--cream)}.vs2 td.top::after{content:'';display:block;width:18px;height:2px;border-radius:2px;margin:4px auto 0;background:var(--win)}
+.vs2 tbody th{width:25%}.vs2 tbody tr:first-child>*{border-top:0}.vs2 thead+tbody tr:first-child>*{border-top:1px solid var(--line)}.vs2 small.w{color:var(--win)}
 .vs2 small{display:block;font:500 12px/1.2 Barlow,system-ui,sans-serif;color:var(--dim);margin-top:2px}
 details.achd .won>summary{gap:12px;padding:12px 14px;font:inherit}details.achd .won>summary em{font:400 22px var(--slab);color:var(--cream);margin-left:0}
 details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;transform:rotate(45deg)}details.achd .won[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}

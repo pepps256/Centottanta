@@ -118,16 +118,15 @@ const Screens=(()=>{
           (t180?`<p class="v180n">180: ${ord.map(p=>esc(p.name)+' '+p.st.t180).join(' · ')}</p>`:'')+'</div>';
       }
       if(rec.tour?.recap) body+='<h3>Il tuo torneo</h3>'+tourRecap(rec.tour.recap);
-      if(two) body+=versus(ord);
+      if(two) body+=versus(ord)+legTable(G,ord);
       else for(const p of G.P){
         const st=p.st,D=dById(p.dart);
         body+=`<div class="pblock"><h3><i style="background:${swatch(D)}"></i>${esc(p.name)}</h3><div class="figs">`;
-        body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.td,'freccette');
+        body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.bestLeg||'–','freccette nella leg più corta')+fig(st.td,'freccette tirate');
         body+='</div></div>';
       }
       if(rec.careerUp&&c.opp+1<OPP.length) body+=`<p class="note">Hai battuto ${esc(OPP[c.opp].n)}. Prossimo avversario: <b>${esc(OPP[c.opp+1].n)}</b>.</p>`;
       if(rec.careerUp&&c.opp+1===OPP.length) body+='<p class="note"><b>Hai battuto la Leggenda: la carriera è tua!</b></p>';
-      body+=turnTable(G);
     }
     if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
@@ -151,10 +150,30 @@ const Screens=(()=>{
   function versus(P){
     const [a,b]=P.map(p=>p.st),row=(l,va,vb,na,nb)=>`<tr><td class="${na>nb?'top':''}">${va}</td><th scope="row">${l}</th><td class="${nb>na?'top':''}">${vb}</td></tr>`;
     const same=(l,f)=>row(l,f(a)||0,f(b)||0,f(a)||0,f(b)||0),dp=s=>s.dAtt?s.dHit/s.dAtt:-1,dv=s=>pct(s.dHit,s.dAtt)+`<small>${s.dHit}/${s.dAtt}</small>`;
+    const lv=s=>s.bestLeg?s.bestLeg+'<small>freccette</small>':'–'; // la leg chiusa con meno freccette: qui vince il numero più basso
     const hd=p=>`<th scope="col"><i style="background:${swatch(dById(p.dart))}"></i>${esc(p.name)}</th>`;
     return `<h3>Statistiche</h3><table class="vs2"><thead><tr>${hd(P[0])}<td></td>${hd(P[1])}</tr></thead><tbody>`+
       row('media',avg(P[0]),avg(P[1]),parseFloat(avg(P[0]))||0,parseFloat(avg(P[1]))||0)+same('miglior turno',s=>s.best)+same('180',s=>s.t180)+same('140+',s=>s.t140+s.t180)+
-      row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('freccette',a.td,b.td,0,0)+'</tbody></table>';
+      row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('leg più corta',lv(a),lv(b),-(a.bestLeg||1e9),-(b.bestLeg||1e9))+row('freccette tirate',a.td,b.td,0,0)+'</tbody></table>';
+  }
+  /* la media di ogni leg, o di ogni set nelle partite a set. Con una leg sola è già la media della partita */
+  function legTable(G,P){
+    const c=G.cfg,sets=c.sets>1;if(!modeOf(G).x01||G.leg<2) return '';
+    const L=[]; // leg per leg: punti e freccette di ognuno e chi l'ha chiusa
+    for(const l of G.log){const x=L[l.leg-1]=L[l.leg-1]||{s:G.P.map(()=>[0,0]),w:-1};x.s[l.p][0]+=l.tot;x.s[l.p][1]+=l.ds.length;if(l.rem===0&&!l.bust) x.w=l.p}
+    let R=L.filter(Boolean).map(x=>({s:x.s,w:x.w,t:x.w<0?'':'vinta in '+x.s[x.w][1]}));
+    if(sets){ // le leg si sommano finché uno arriva a quelle che servono per il set
+      const out=[];let cur=null;
+      for(const x of R){
+        cur=cur||{s:G.P.map(()=>[0,0]),g:G.P.map(()=>0),w:-1,t:''};
+        x.s.forEach((v,i)=>{cur.s[i][0]+=v[0];cur.s[i][1]+=v[1]});
+        if(x.w>=0&&++cur.g[x.w]>=c.legs){cur.w=x.w;cur.t='vinto '+cur.g[x.w]+'–'+cur.g[1-x.w];out.push(cur);cur=null}
+      }
+      if(cur) out.push(cur);R=out;
+    }
+    const I=P.map(p=>G.P.indexOf(p)),m=v=>v[1]?v[0]/v[1]*3:0;
+    const td=(x,i,j)=>{const a=m(x.s[i]).toFixed(1),b=m(x.s[j]).toFixed(1);return `<td class="${+a>+b?'top':''}">${x.s[i][1]?a:'–'}${x.w===i?`<small class="w">${x.t}</small>`:''}</td>`};
+    return `<h3>Media ${sets?'set per set':'leg per leg'}</h3><table class="vs2"><tbody>${R.map((x,k)=>`<tr>${td(x,I[0],I[1])}<th scope="row">${sets?'Set':'Leg'} ${k+1}</th>${td(x,I[1],I[0])}</tr>`).join('')}</tbody></table>`;
   }
   /* torneo vinto: il percorso turno per turno e le tue cifre su tutto il torneo (anche nel palmares) */
   function tourRecap(R){
@@ -175,17 +194,6 @@ const Screens=(()=>{
   function rcTable(res){
     const band=CO_BANDS.map(b=>{const L=res.filter(x=>coBand(x.r)===b.id);return fig(L.filter(x=>x.ok).length+' su '+L.length,b.n)}).join('');
     return `<h3>Per fascia</h3><div class="figs b3">${band}</div><h3>Le tue chiusure</h3><div class="lst">${res.map(x=>`<div class="li"><span class="gr"><b>Da ${x.r}</b><span>${checkout(x.r,3).join(' · ')}</span></span><em class="${x.ok?'win':'loss'}">${x.ok?'chiusa':'mancata'}</em></div>`).join('')}</div>`;
-  }
-  function turnTable(G){
-    const n=G.P.length,rows=[];let leg=0,row=null,k=0;
-    for(const l of G.log){
-      if(l.leg!==leg){leg=l.leg;if(row)rows.push(row);row=null;if(G.leg>1)rows.push(`<tr><th colspan="${n+1}">Leg ${leg}</th></tr>`);k=0}
-      if(!row||row.filled.has(l.p)){if(row)rows.push(row);row={k:++k,cells:Array(n).fill(''),filled:new Set()}}
-      row.cells[l.p]=`<td${l.bust?' class="bust"':''}>${l.bust?'sballato':l.tot}${l.rem!=null?' <span style="opacity:.6">('+l.rem+')</span>':''}</td>`;row.filled.add(l.p);
-    }
-    if(row) rows.push(row);
-    const html=rows.map(r=>typeof r==='string'?r:`<tr><td>${r.k}</td>${r.cells.map(c=>c||'<td></td>').join('')}</tr>`).join('');
-    return `<h3>Turno per turno</h3><div class="scroll"><table><thead><tr><th>Turno</th>${G.P.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${html}</tbody></table></div>`;
   }
   $('sumAgain').addEventListener('click',()=>{
     const c=S.cfg;
