@@ -235,17 +235,23 @@ const Screens=(()=>{
   $('sumShare').addEventListener('click',()=>Social.shareResult(S,lastRec));
 
   /* ---------- statistiche ---------- */
-  /* forma recente: media e doppi delle ultime 5 partite a 501/301, confrontati con la media di sempre */
-  function last5(P,g){
-    const L=P.hist.slice(-5);if(!L.length) return '';
-    const d=L.reduce((s,r)=>s+(r.darts||0),0),p=L.reduce((s,r)=>s+(r.pts??r.avg*(r.darts||0)/3),0);
-    const avg=d?p/d*3:0,ca=g.darts?g.pts/g.darts*3:0;
+  /* forma recente: media e doppi delle ultime 5 partite a 501/301 */
+  function last5(P){
+    const L=P.hist.slice(-5),d=L.reduce((s,r)=>s+(r.darts||0),0),p=L.reduce((s,r)=>s+(r.pts??r.avg*(r.darts||0)/3),0);
     const D=L.filter(r=>r.da!=null),da=D.reduce((s,r)=>s+r.da,0),dh=D.reduce((s,r)=>s+r.dh,0);
-    const cmp=(v,c,u)=>{const x=+(v-c).toFixed(1);return '<small>'+(x>0?'+':x<0?'−':'±')+Math.abs(x)+u+' rispetto alla tua media</small>'};
-    const n=L.length<5?` (${L.length===1?'1 partita':L.length+' partite'})`:'';
-    const dl=!D.length?'doppi centrati<small>si conta dalla prossima partita</small>'
-      :'doppi centrati'+(da&&g.dAtt?cmp(Math.round(dh/da*100),Math.round(g.dHit/g.dAtt*100),' punti'):'')+(D.length<L.length?`<small>su ${D.length===1?'1 partita':D.length+' partite'}</small>`:'');
-    return `<h3>Ultime 5 partite${n}</h3><div class="figs last5">${fig(d?avg.toFixed(1):'–','media 3 freccette'+(d?cmp(avg,ca,''):''))}${fig(D.length?pct(dh,da):'–',dl)}</div>`;
+    return {n:L.length,avg:d?p/d*3:null,dbl:da?Math.round(dh/da*100):null};
+  }
+  /* linea delle medie partita per partita (fino a 20), con la media di sempre tratteggiata e la partita migliore segnata */
+  function trend(P,all){
+    const A=P.hist.slice(-20).map(h=>+h.avg).filter(v=>v>=0);if(A.length<3) return '';
+    const lo=Math.min(...A,all),hi=Math.max(...A,all),top=Math.max(...A),ib=A.lastIndexOf(top),f=n=>n.toFixed(1);
+    const X=i=>6+i*(306/(A.length-1)),Y=v=>hi===lo?41:66-(v-lo)/(hi-lo)*46,bx=X(ib);
+    return `<svg viewBox="0 0 318 72" role="img" aria-label="Media delle ultime ${A.length} partite: la migliore ${f(top)}, l'ultima ${f(A.at(-1))}">`+
+      `<line x1="0" x2="318" y1="${f(Y(all))}" y2="${f(Y(all))}" stroke="#6b5638" stroke-opacity=".5" stroke-dasharray="3 4"/>`+
+      `<polyline points="${A.map((v,i)=>f(X(i))+','+f(Y(v))).join(' ')}" fill="none" stroke="#c8201f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`+
+      `<circle cx="${f(bx)}" cy="${f(Y(top))}" r="5" fill="#c8201f" stroke="#efe0bb" stroke-width="2"/>`+
+      `<text class="hi" x="${f(Math.max(18,Math.min(bx,300)))}" y="${f(Y(top)-9)}" text-anchor="middle">${f(top)}</text>`+
+      `</svg><p class="tl"><span>ultime ${A.length} partite</span><span>l'ultima</span></p>`;
   }
   /* percentuale sui doppi, uno per uno (partite e allenamenti) */
   function dblGrid(D,ro){
@@ -269,11 +275,16 @@ const Screens=(()=>{
   function statsMain(P,pre){
     const g=P.g;
     if(!g.games) return `<div class="empty"><b>${pre==='me'?'Qui nascono le tue statistiche':'Ancora nessuna partita'}</b>${pre==='me'?'<p>Media, 180, doppi centrati, chiusura più alta: si riempie tutto dalla prima partita a 501 o 301.</p><button class="btn main" type="button" data-first>Gioca la prima partita</button>':''}</div>`;
-    const a=g.darts?(g.pts/g.darts*3).toFixed(1):'–';
-    let h=`<div class="figs">${fig(a,'media 3 freccette di sempre',true)}${fig(g.games+' / '+g.wins,'partite / vinte')}${fig(g.t180,'180')}${fig(g.t140,'140+')}${fig(g.t100,'100+')}${fig(pct(g.dHit,g.dAtt),'doppi centrati')}${fig(g.hiCo||'–','chiusura max')}<div class="fig wide"><b>${g.bestLeg||'–'}</b><span>miglior leg a 501 (freccette)</span></div></div>`;
-    h+=`<h3>Colpi da leggenda</h3><div class="figs legend">${fig(g.fish||0,'Big Fish<br><small>chiusura da 170: T20 · T20 · Bull</small>')}${fig(g.nine||0,'9 darter<br><small>leg da 501 in 9 freccette</small>')}</div>`;
-    h+=last5(P,g);
-    return h;
+    const all=g.darts?g.pts/g.darts*3:0,l=last5(P),dl=l.avg!=null?+(l.avg-all).toFixed(1):0;
+    const cells=(a,c)=>`<div class="sk${c||''}">${a.map(([v,t,gold])=>`<div${gold?' class="gold"':''}><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
+    const bar=(k,n,t,x)=>`<div class="smt"><i style="width:${n?Math.round(k/n*100):0}%"></i></div><p class="sq"><span>${t}</span><span><b>${pct(k,n)}</b>${x}</span></p>`;
+    return `<div class="shero"><div class="sr"><div><b class="n">${g.darts?all.toFixed(1):'–'}</b><span>media di sempre</span></div>`+
+        // con 5 partite o meno le ultime sono tutte: il confronto non direbbe niente
+        (l.avg!=null&&l.n===5&&g.games>5?`<div class="t"><b>${l.avg.toFixed(1)}</b><span>ultime 5 partite</span><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲ +':dl<0?'▼ −':'± '}${Math.abs(dl).toFixed(1)}</em></div>`:'')+`</div>${trend(P,all)}</div>`+
+      `<h3>Punti</h3><div class="sbox">${cells([[g.t180,'180',g.t180>0],[g.t140,'140+'],[g.t100,'100+']])}</div>`+
+      `<h3>Chiusure</h3><div class="sbox">${cells([[g.hiCo||'–','chiusura più alta'],[g.bestLeg||'–','freccette, miglior leg a 501'],[g.fish||0,'Big Fish: chiusura da 170',g.fish>0],[g.nine||0,'9 darter: 501 in 9 freccette',g.nine>0]],' two')}`+
+        bar(g.dHit,g.dAtt,'Doppi centrati',g.dAtt?` · ${g.dHit} su ${g.dAtt}`:'')+(l.dbl!=null&&l.n===5&&g.games>5?`<p class="sq"><span>Nelle ultime 5 partite</span><b>${l.dbl}%</b></p>`:'')+'</div>'+
+      `<h3>Partite</h3><div class="sbox">${cells([[g.games,g.games===1?'giocata':'giocate'],[g.wins,g.wins===1?'vinta':'vinte'],[g.legsWon||0,g.legsWon===1?'leg vinta':'leg vinte']])}${bar(g.wins,g.games,'Vittorie','')}</div>`;
   }
   // allenamento: record, doppi uno per uno e chiusure a caso, in una sezione che si apre come gli obiettivi
   function trainHTML(P,pre){
