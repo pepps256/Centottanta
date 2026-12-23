@@ -4,6 +4,8 @@ let W=0,H=0,dpr=1,cx=0,cy=0,R=0,sc=1,board=null;
 const MARG=24;
 /* festa del 180: {t0, c: colore}; FEST è la durata in ms */
 let fest=null;const FEST=1100;
+/* com'era il bersaglio all'ultimo disegno: se non è cambiato niente non si ridisegna, e la batteria ringrazia */
+let drawn='';
 const toX=x=>cx+x*sc,toY=y=>cy+y*sc;
 
 function layout(){
@@ -12,8 +14,9 @@ function layout(){
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   R=Math.max(60,Math.min(W/2-12,H/2-10));
   cx=W/2;cy=H/2;sc=R/BR;
-  board=boardCanvas(R,dpr,MARG,true);
+  board=boardCanvas(R,dpr,MARG,true);drawn='';
 }
+document.addEventListener('visibilitychange',()=>{drawn=''}); // al ritorno nell'app il telefono può aver svuotato la tela
 function wedge(g,i,r0,r1){
   const a=(-90+i*18-9)*Math.PI/180,b=a+18*Math.PI/180;
   g.beginPath();g.arc(0,0,r1,a,b);g.arc(0,0,r0,b,a,true);g.closePath();
@@ -109,9 +112,16 @@ function frame(t){
   requestAnimationFrame(frame);
   if(!board||!S) return;
   t=Clock.at(t);
+  const p=S.P[S.cur],gl=S.done?null:modeOf(S).glow(p,S);
+  const now=fest||fly||cpuAim||aiming?'':JSON.stringify([gl,S.hl,S.turn.map(d=>[d.x,d.y,dartOf(d.c).id])]);
+  if(now&&now===drawn) return;
+  drawn=now;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   ctx.drawImage(board,cx-R-MARG,cy-R-MARG,2*(R+MARG),2*(R+MARG));
-  const p=S.P[S.cur],gl=S.done?null:modeOf(S).glow(p,S);
+  if(S.hl){ // tutorial: l'anello dei doppi e il centro rosso accesi
+    ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.shadowColor='rgba(255,214,90,1)';ctx.shadowBlur=14*dpr;ctx.strokeStyle='rgba(255,214,90,.95)';ctx.lineWidth=9;
+    ctx.beginPath();ctx.arc(0,0,166,0,7);ctx.stroke();ctx.fillStyle='rgba(255,214,90,.95)';ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.fill();ctx.restore();
+  }
   if(gl){
     ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.fillStyle='rgba(255,214,90,.4)';
     if(gl.bull){ctx.beginPath();ctx.arc(0,0,15.9,0,7);ctx.fill()}

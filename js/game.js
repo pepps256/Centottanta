@@ -89,7 +89,7 @@ function land(x,y){
   const M=modeOf(S),h=hit(x,y),p=S.P[S.cur],d={x:+x.toFixed(1),y:+y.toFixed(1),l:h.l,v:h.v,c:S.cur};
   p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
   const tg=dblTarget(M,p,S);
-  const r=M.dart(p,h,d,S);
+  const was=p.score,r=M.dart(p,h,d,S);
   paceMark(p,S);
   if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++}
   if(r.v!=null) d.v=r.v;
@@ -98,13 +98,20 @@ function land(x,y){
   S.turn.push(d);
   Sound.fx.hit(h);
   emit('land',{h,d,r,x,y});
-  if(r.bust){toast('Sballato!');Sound.fx.bust();return r.done?trainDone(true):endTurn(true)} // sballato all'ultima freccetta dell'allenamento: finisce lì
+  if(r.bust){const w=bustWhy(p,h,was);toast('Sballato!',!!w,w,w?4200:0);Sound.fx.bust();return r.done?trainDone(true):endTurn(true,w?4300:0)} // sballato all'ultima freccetta dell'allenamento: finisce lì
   if(r.legWon) return legWon();
   if(r.done) return trainDone();
   if(r.next){toast('Chiuso! Ora da '+p.score);return endTurn()}
   if(r.msg) toast(r.msg);
   if(S.turn.length===3) return endTurn();
   render();save();
+}
+/* a chi è alle prime armi si spiega una volta cosa vuol dire sballare */
+function bustWhy(p,h,was){
+  if(p.cpu||p.net||S.cfg.mode==='train'||S.cfg.kind==='tutorial'||SET.bst||(Prof.get(p.name).g.games||0)>9) return '';
+  SET.bst=1;saveSet();
+  const l=was-h.v;
+  return (l<0?`Ti restavano ${was} punti e ne hai fatti ${h.v}.`:l===1?'Resterebbe 1 punto, e con 1 non si può chiudere con un doppio.':'Sei a zero, ma l\'ultima freccetta deve prendere un doppio.')+` Il turno non conta: torni a ${p.score}.`;
 }
 /* il doppio a cui si sta tirando: chiusura con una freccetta, o il doppio di un allenamento sui doppi */
 function dblTarget(M,p,S){
@@ -126,11 +133,11 @@ function closeTurn(bust){
   S.log.push({p:S.cur,leg:S.leg,ds:S.turn.map(d=>d.l),tot,bust:!!bust,rem:M.x01||['ladder','lc','lp'].includes(S.cfg.sub)?p.score:null});
   return tot;
 }
-function endTurn(bust){
+function endTurn(bust,ms){
   closeTurn(bust);
   S.pause=true;Clock.clear(timer);
   render();save();
-  timer=Clock.set(nextTurn,S.P[S.cur].cpu?1000:1200);
+  timer=Clock.set(nextTurn,ms||(S.P[S.cur].cpu?1000:1200));
 }
 function nextTurn(){
   if(!S||S.done) return;
@@ -140,6 +147,10 @@ function nextTurn(){
   S.start=S.P[S.cur].score;
   render();save();
   if(S.P.length>1) turnFlash();
+  if(!SET.nv&&S.cfg.kind!=='tutorial'){ // la prima volta che compare il 9 viola si dice cos'è
+    const m=S.P.find(q=>!q.cpu&&!q.net);
+    if(m&&nineOn(m)){SET.nv=1;saveSet();toast('Il 9 viola: puoi chiudere in 9 freccette',false,'',4500)}
+  }
 }
 /* cambio turno: un lampo sulla scheda di chi tira, il bersaglio resta libero. Il testo è solo per chi usa la lettura dello schermo */
 function turnFlash(){
@@ -161,11 +172,11 @@ function legWon(){
   p.legs++;p.legsTotal=(p.legsTotal||0)+1;
   // quante leg sotto si è stati al massimo (per la rimonta)
   S.P.forEach(q=>{const d=Math.max(...S.P.filter(o=>o!==q).map(o=>o.legsTotal||0))-(q.legsTotal||0);q.st.def=Math.max(q.st.def||0,d)});
-  let msg='Leg a '+p.name;
+  let msg=isTu(p.name)?'Leg tua':'Leg a '+p.name;
   if(p.legs>=S.cfg.legs){
     p.sets++;
     if(p.sets>=S.cfg.sets) return matchWon(wow);
-    msg='Set a '+p.name;S.P.forEach(q=>q.legs=0);
+    msg=isTu(p.name)?'Set tuo':'Set a '+p.name;S.P.forEach(q=>q.legs=0);
   }
   Sound.fx.leg();
   S.pause=true;render();save();
@@ -280,7 +291,7 @@ function render(){
   const p=S.P[S.cur];let h='';
   if(S.done){
     const q=Susp.all().tour; // a partita finita si resta qui: dove si va dopo
-    h=(c.mode==='train'?'Allenamento finito.':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`)+
+    h=(c.mode==='train'?'Allenamento finito.':isTu(S.P[S.winner].name)?'<b>Hai vinto!</b>':`<b>${esc(S.P[S.winner].name)}</b> ha vinto.`)+
       (q?` Contro ${esc(q.P[1].name)} sei in pausa: riprendi da Tornei.`:' Per un\'altra partita tocca <b>Gioca</b>.');
   }
   else if(S.bull){const w=S.bull.win;
@@ -316,10 +327,10 @@ function bigFx(i,txt){
         {opacity:1,transform:'translate(-50%,-50%) scale(1.02)',offset:.8},{opacity:0,transform:'translate(-50%,-50%) scale(1.12)'}],{duration:FEST,easing:'ease-out'});
   },90);
 }
-function toast(msg,big,small){
+function toast(msg,big,small,ms){
   const e=$('toast');e.textContent=msg;e.className='show'+(big?' big':'');
   if(small){const s=document.createElement('small');s.textContent=small;e.append(s)} // riga piccola sotto il titolo
-  Clock.clear(tt);tt=Clock.set(()=>e.className=big?'big':'',Math.max(big?1300:1400,(msg+(small||'')).length*40),Clock.paused);
+  Clock.clear(tt);tt=Clock.set(()=>e.className=big?'big':'',ms||Math.max(big?1300:1400,(msg+(small||'')).length*40),Clock.paused);
 }
 
 /* abbandona: in partita veloce contro la CPU, online e negli allenamenti; non entra nelle statistiche */

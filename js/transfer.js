@@ -102,7 +102,7 @@ const Backup=(()=>{
     $('bkMsg').textContent='Cerco il backup…';
     let r;try{r=await fetchCode($('bkIn').value)}catch(e){$('bkMsg').textContent=e.message;return}
     const P=r.d.prof||{},n=Object.keys(P).length,h=Object.values(P).reduce((a,p)=>a+(p.g?.games||0),0),name=Object.values(P)[0]?.name;
-    $('bkMsg').innerHTML=`Trovato${r.t?' (salvato '+when(r.t)+')':''}: ${n===1&&name?'il profilo di <b>'+esc(name)+'</b>':n+' profili'}, ${h} ${h===1?'partita':'partite'}. <b>Sostituisce i dati di questo telefono</b>: tocca Conferma.`;
+    $('bkMsg').innerHTML=`Trovato${r.t?' (salvato '+when(r.t)+')':''}: ${n===1?(name&&!isTu(name)?'il profilo di <b>'+esc(name)+'</b>':'il tuo profilo'):n+' profili'}, ${h} ${h===1?'partita':'partite'}. <b>Sostituisce i dati di questo telefono</b>: tocca Conferma.`;
     pend=r;$('bkGo').textContent='Conferma';arm=setTimeout(disarm,10000);
   });
   setTimeout(()=>run(),8000);setInterval(()=>run(),10*60000);

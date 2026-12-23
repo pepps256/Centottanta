@@ -1,0 +1,12 @@
+const {chromium,devices}=require('playwright');const W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x)};const D='out/z_';
+(async()=>{const b=await chromium.launch();const errs=[];
+const go=async(tg,dev,env,n,tr)=>{const c=await b.newContext({...dev,deviceScaleFactor:1});await c.addInitScript(e=>localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Tu',seenVer:999,env:e})),env);await c.route(/^https:\/\/[^/]*googleapis\.com\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(tg+e.message));await p.goto('http://127.0.0.1:8765/');await W(700);
+ await p.evaluate(([n,tr])=>{const P=Prof.get(SET.me);const H=Array.from({length:n},(_,i)=>({d:Date.now()-(n-i)*864e5,m:'501',avg:+(86+i*tr+Math.sin(i*2)*8).toFixed(1),w:i%3?1:0,darts:60,pts:Math.round((86+i*tr+Math.sin(i*2)*8)*20),da:9,dh:4,vs:'CPU'}));P.hist=H;P.g=Object.assign(P.g,{games:n,wins:H.filter(x=>x.w).length,legs:n*2,legsWon:n,darts:60*n,pts:H.reduce((s,x)=>s+x.pts,0),t180:n>1?1022:0,t140:80,t100:1160,dAtt:n>1?1190:0,dHit:n>1?475:0,hiCo:n>1?170:0,bestLeg:n>1?9:0,fish:n>9?1:0,nine:0});Prof.save();closeAll();Screens.myProfile()},[n,tr]);await W(250);await p.screenshot({path:D+tg+'1.png'});
+ const r=await p.evaluate(()=>{const b=$('meStats'),over=[...b.querySelectorAll('.sk>div,.shero,.sbox,.sq')].filter(e=>e.scrollWidth>e.clientWidth+1).length;return {over,svg:!!b.querySelector('.shero svg'),t:b.querySelector('.shero').innerText.replace(/\s+/g,' '),pt:b.querySelector('polyline')?.getAttribute('points').split(' ').length,nan:/NaN|undefined|Infinity/.test(b.innerHTML)}});
+ ok(tg+' riquadri',!r.over&&!r.nan&&r.svg===(n>=3)&&(r.pt||0)===(n>=3?Math.min(n,20):0),JSON.stringify(r));
+ ok(tg+' confronto solo oltre le 5',/ultime 5 partite/.test(r.t)===(n>5));
+ await p.evaluate(()=>{document.querySelector('#me .sheet').scrollTop=9999});await W(100);await p.screenshot({path:D+tg+'2.png'});
+ // la stessa vista nel profilo di un amico
+ ok(tg+' amico',await p.evaluate(()=>{const P=Prof.get(SET.me),x=Screens.statsHTML({...P,hist:P.hist.slice(-10),pr:Ach.prog(P)},'fr');return /shero/.test(x)&&!/NaN|undefined/.test(x)}));await c.close()};
+const se={...devices['iPhone SE'],viewport:{width:320,height:568}};
+await Promise.all([go('a',devices['iPhone 13'],'pub',24,.55),go('b',se,'torneo',40,-.3),go('c',devices['iPhone 13'],'garage',1,0),go('d',devices['iPhone 13'],'pub',4,3)].map(q=>q.catch(e=>{bad++;console.log('NO',e.message.slice(0,300))})));console.log('errori',errs,'falliti',bad);await b.close()})();

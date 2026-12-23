@@ -118,6 +118,8 @@ function dartSVG(D){
 const dartBars=D=>{const bar=(l,v)=>`<span>${l}</span><i><b style="width:${Math.round(v)}%"></b></i>`;return `<div class="st">${bar('Stabilità',30+(D.g-18)/8*70)}${bar('Presa',D.grip*100)}</div>`};
 
 /* impostazioni */
+/* «Tu» è il nome di chi non l'ha ancora scelto: le frasi si scrivono in seconda persona */
+const isTu=n=>n==='Tu';
 const SET=Object.assign({snd:true,vib:true,wake:true,env:'pub',me:'Tu',tut:false},store.get('set',{}));
 const saveSet=()=>store.set('set',SET);
 /* nazionalità: solo bandiere di questa lista (anche quelle che arrivano da un avversario online) */
@@ -132,7 +134,7 @@ const flagOpt=([f,n])=>`<option value="${f}">${f===NIR?'Nord Irlanda':f+' '+n}</
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=138; // stesso numero della cache in sw.js
+const APP_VER=139; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

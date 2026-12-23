@@ -31,7 +31,13 @@ const App=(()=>{
     if(g){Susp.bring(g);Nav.focus(false);return}
     const q=Screens.quick();newGame({kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[q.lvl]],...q,darts:[Screens.myDart(),'laguna'],ready:true}); // con le scelte dell'ultima partita veloce
   }
-  return {canInstall,install,wake,defaultGame,lockPortrait};
+  /* chiede al browser di non cancellare i dati quando fa spazio: una volta per apertura, quando c'è qualcosa da conservare */
+  let kept=false;
+  async function keepData(){
+    if(kept||inSandbox) return;kept=true;
+    try{if(!(await navigator.storage.persisted())) await navigator.storage.persist()}catch(_){}
+  }
+  return {canInstall,install,wake,defaultGame,lockPortrait,keepData,isIOS};
 })();
 
 {
@@ -69,7 +75,55 @@ const App=(()=>{
     News.check();Social.dot();Cloud.resume();
   }
   addEventListener('hashchange',readHash);
-  if('serviceWorker' in navigator&&!inSandbox){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+  if('serviceWorker' in navigator&&!inSandbox){
+    const sw=navigator.serviceWorker;let used=false,fresh=false,last=Date.now();
+    for(const t of ['pointerdown','keydown']) addEventListener(t,()=>{used=true},{capture:true,once:true});
+    const ready=w=>{if(!w) return;if(w.state==='installed') w.postMessage('skip');else w.addEventListener('statechange',()=>{if(w.state==='installed') w.postMessage('skip')})};
+    const calm=()=>!document.querySelector('.modal.open')&&S?.cfg.kind!=='online';
+    sw.register('sw.js').then(reg=>{
+      ready(reg.waiting);ready(reg.installing);reg.addEventListener('updatefound',()=>ready(reg.installing));
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden) return;
+        if(fresh&&calm()) return location.reload(); // si torna nell'app dopo un po': si riparte già aggiornati, la partita è salvata
+        if(Date.now()-last>6e5){last=Date.now();reg.update().catch(()=>{})}
+      });
+    }).catch(()=>{});
+    /* versione nuova pronta: se non hai ancora toccato niente si passa subito, se no alla prossima apertura */
+    sw.addEventListener('controllerchange',async()=>{
+      try{
+        fresh=(await caches.keys()).some(k=>+(k.match(/^freccette-v(\d+)$/)||[])[1]>APP_VER);
+        if(fresh&&!used&&calm()) location.reload();
+      }catch(_){}
+    });
+  }
+  /* tasto indietro di Android: chiude la finestra aperta, in partita mette in pausa, dalla pausa esce dall'app. Per riceverlo serve una
+     voce in più nella cronologia, che c'è solo quando c'è qualcosa da chiudere. Su iPhone il tasto non esiste e lo scorrimento dal bordo darebbe fastidio mentre si tira */
+  if(!inSandbox&&!App.isIOS){
+    const ms=[...document.querySelectorAll('.modal')],nav=$('nav');let ord=[],armed=history.state?.fr===1,quiet=false,tm=0;
+    const top=()=>{ord=ord.filter(m=>m.classList.contains('open'));for(const m of ms) if(m.classList.contains('open')&&!ord.includes(m)) ord.push(m);return ord.filter(m=>m.classList.contains('top')).at(-1)||ord.at(-1)};
+    const inGame=()=>document.body.classList.contains('playing')&&!!S&&!S.done&&!nav.classList.contains('open');
+    const need=()=>!!top()||inGame();
+    function back(){
+      const md=$('medal'),m=top();
+      if(md) return md.click();
+      if(m){const x=m.querySelector('.x,#linvNo');x?x.click():m.classList.remove('open');return}
+      if(inGame()) $('navBtn').click();
+    }
+    function sync(){
+      if(quiet) return;
+      const n=need();
+      if(n&&!armed){history.pushState({fr:1},'');armed=true}
+      else if(!n&&armed){clearTimeout(tm);tm=setTimeout(()=>{if(!quiet&&armed&&!need()){quiet=true;history.back()}},400)}
+    }
+    addEventListener('popstate',e=>{
+      if(quiet){quiet=false;armed=false;return sync()}
+      if(e.state?.fr===1){armed=true;return sync()} // tasto avanti
+      if(!armed) return;
+      armed=false;if(!/amico-|online-|sfida-/.test(location.hash)) back();
+      sync();
+    });
+    const ob=new MutationObserver(sync);for(const e of [...ms,nav,document.body]) ob.observe(e,{attributes:true,attributeFilter:['class']});
+  }
   window.claude?.hot?.snapshot?.(()=>S);
   window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

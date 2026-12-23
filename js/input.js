@@ -50,7 +50,7 @@ play.addEventListener('pointerup',e=>{
   else if(vy>F.hi){dy=-Math.min(40,(vy-F.hi)*15);msg='Troppo forte'}
   const sig=DIFF[S.cfg.diff??1].sig*F.sm;
   const tx=s0.ax+gs()*sig,ty=s0.ay+dy+gs()*sig;
-  if(msg) toast(msg);
+  if(msg){const a=hit(tx,ty-dy),b=hit(tx,ty);if(a.l!==b.l&&b.v<a.v) toast(msg)} // si dice solo se senza l'errore di forza sarebbe andata meglio
   emit('throw',{msg});
   fly={x0:px,y0:H+40,tx,ty,t0:now,d:reduce?0:240};
 });

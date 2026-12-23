@@ -1,2 +1,5 @@
 anteprima*.png
+node_modules/
 suoni-*.wav
+test/fb/*.log
+test/out/

@@ -101,7 +101,7 @@ const Social=(()=>{
       const gl=g.createRadialGradient(540,460,30,540,460,620);gl.addColorStop(0,c2+'66');gl.addColorStop(1,c2+'00');g.fillStyle=gl;g.fillRect(0,0,1080,1350);
       const im=await loadImg(Ach.cupSVG(rec.tour.champ));
       if(im){g.drawImage(im,310,190,460,488);txt(nm,540,190+187.5*2.3+15,44,{a:'center',w:250,c:'#24160a'})} // la targhetta della coppa
-      txt(nm+' ha vinto il',540,772,46,{a:'center',c:c2});txt(rec.tour.n,540,868,92,{a:'center',c:'#fff'});
+      txt(isTu(nm)?'Ho vinto il':nm+' ha vinto il',540,772,46,{a:'center',c:c2});txt(rec.tour.n,540,868,92,{a:'center',c:'#fff'});
       const L=R.path,n=L.length>4?4:L.length,bw=L.length>4?210:Math.min(240,(W-(n-1)*16)/n);
       for(let i=0;i<L.length;i+=n){const row=L.slice(i,i+n);let x=540-(row.length*bw+(row.length-1)*16)/2;
         for(const p of row){const y=918+i/n*132;box(x,y,bw,118,18,'rgba(0,0,0,.35)','rgba(243,233,210,.2)');txt(p.s[0]+'–'+p.s[1],x+bw/2,y+58,46,{a:'center',c:'#fff'});txt(Tour.shortR(p.n,L.length>4),x+bw/2,y+98,30,{a:'center',f:SANS,c:dim,w:bw-20});x+=bw+16}}
@@ -122,7 +122,7 @@ const Social=(()=>{
     function matchCard(){ // partita: risultato, statistiche affiancate e come si è chiusa
       const c=G.cfg,w=G.P[G.winner],P=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)),sets=c.sets>1,T=rec?.tour;
       txt(T?.n?T.n+' · '+T.rn:(c.kind==='online'?'Online':'Partita veloce')+' · '+c.mode,540,250,42,{a:'center',f:SANS,c:dim});
-      txt(w.name+(P.length>1?' vince':' chiude'),540,346,92,{a:'center'});
+      txt(isTu(w.name)?(P.length>1?'Ho vinto!':'Ho chiuso!'):w.name+(P.length>1?' vince':' chiude'),540,346,92,{a:'center'});
       box(X,392,W,300,28,'rgba(0,0,0,.35)','rgba(243,233,210,.2)');
       const nm=p=>p.name+(p.cpu&&p.ai&&c.kind==='quick'?' '+p.ai.n:'');
       P.forEach((p,i)=>{const x=i?774:306;txt(sets?p.sets:p.legsTotal||0,x,588,190,{a:'center',c:p===w?gold:dim});txt(nm(p),x,654,42,{a:'center',f:SANS,c:p===w?cr:dim,w:400})});
@@ -142,8 +142,8 @@ const Social=(()=>{
     }else{
       const w=G.P[G.winner];
       const l=G.P.find(p=>p!==w),n=p=>G.cfg.sets>1?p.sets:p.legsTotal||0,T=rec?.tour;
-      shareTxt=(T?.champ?`${w.name} ha vinto il ${T.n} su Centottanta! In finale ${n(w)}–${n(l)} contro ${l.name}`:
-        l?`${w.name} batte ${l.name} ${n(w)}–${n(l)} su Centottanta${T?.n?' ('+T.n+', '+T.rn.toLowerCase()+')':''}`:`${w.name} chiude a ${modeLabel(G)} su Centottanta`)+`, con media ${avg(w)}. ${APP_URL}`;
+      shareTxt=(T?.champ?`${isTu(w.name)?'Ho':w.name+' ha'} vinto il ${T.n} su Centottanta! In finale ${n(w)}–${n(l)} contro ${l.name}`:
+        l?`${isTu(w.name)?'Ho battuto '+l.name:isTu(l.name)?w.name+' mi ha battuto':w.name+' batte '+l.name} ${n(w)}–${n(l)} su Centottanta${T?.n?' ('+T.n+', '+T.rn.toLowerCase()+')':''}`:`${isTu(w.name)?'Ho chiuso':w.name+' chiude'} a ${modeLabel(G)} su Centottanta`)+`, con media ${avg(w)}. ${APP_URL}`;
     }
     const c=await card(G,rec);
     $('shareImg').src=c.toDataURL('image/png');

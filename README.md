@@ -10,3 +10,5 @@ Profilo e statistiche restano salvati sul telefono.
 
 È un sito statico (HTML, CSS e JavaScript, senza build): basta servire la cartella.
 Le icone si rigenerano con `node tools/board-logo.js` (serve Playwright).
+
+Le prove automatiche stanno in `test/`: `test/run.sh` le lancia tutte (vedi `test/README.md`). L'immagine di anteprima del link si rigenera con `node tools/preview.js`.

@@ -3,7 +3,7 @@
 @font-face{font-family:Barlow;src:url(../fonts/barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Barlow;src:url(../fonts/barlow-700.woff2) format("woff2");font-weight:700;font-display:swap}
 
-:root{color-scheme:dark;--ink:#f3e9d2;--dim:#c9b99a;--accent:#e2332f;--cream:#efe0bb;--card:rgba(0,0,0,.34);--line:rgba(243,233,210,.18);--sheet:#2a1b11;--win:#5fd17a;--loss:#ff6b5e;--slab:"Alfa Slab One",Georgia,serif}
+:root{color-scheme:dark;--ink:#f3e9d2;--dim:#c9b99a;--accent:#da2e2a;--cream:#efe0bb;--card:rgba(0,0,0,.34);--line:rgba(243,233,210,.18);--sheet:#2a1b11;--win:#5fd17a;--loss:#ff6b5e;--slab:"Alfa Slab One",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:#1a100a;color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -45,13 +45,13 @@ h1{font-size:24px}
 
 #players{display:flex;gap:8px;padding:0 16px}
 .pl{flex:1 1 0;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:8px 10px 9px;border-radius:12px;background:var(--card);border:1px solid var(--line);transition:background .2s}
-.pl.on{background:var(--accent);border-color:var(--accent)}
+.pl.on{background:#c92823;border-color:#c92823;color:#fff6e6}
 .pl b{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
 .pl .nx{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.pl .nx i{display:inline-block;vertical-align:.04em;margin-right:6px}.pl .nx .fl{margin-right:5px}.pl .nx.two{white-space:normal;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.pl .nx.brk{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}.pl .dn{margin-left:auto;flex:none;font-size:13px;font-weight:500;opacity:.8}
 .pl i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1.5px rgba(0,0,0,.4)}
 .pl .ln{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:1px}.pl strong{font:400 clamp(38px,12.4vw,50px)/1 var(--slab);white-space:nowrap}
 .pl .av3{flex:none;text-align:right;font-weight:700;font-size:19px;line-height:1.1}.pl .av3 small{font-size:12px;font-weight:500;line-height:1.1}
-.pl small{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl.on small{color:#fff;opacity:.85}
+.pl small{display:block;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl.on small{color:#fff6e6}.pl.on :is(.dn,.cnt em){opacity:1}
 .legs{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.legs u{width:8px;height:8px;border-radius:50%;border:1.5px solid currentColor;display:block}.legs u.w{background:currentColor}
 
 #play{flex:1;display:flex;flex-direction:column;min-height:0;touch-action:none;cursor:crosshair}
@@ -60,6 +60,7 @@ h1{font-size:24px}
 #toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(20,12,8,.9);border:1px solid var(--line);padding:8px 16px;border-radius:20px;font-weight:600;width:max-content;text-align:center;line-height:1.3;opacity:0;transition:opacity .25s;pointer-events:none;z-index:2;max-width:calc(100% - 32px);}
 #toast.show{opacity:1}
 #toast small{display:block;font:600 16px/1.3 Barlow,system-ui,sans-serif;margin-top:6px;opacity:.85}
+#toast:not(.big){top:auto;bottom:-7px;padding:5px 15px} /* sotto il bersaglio: in alto copriva il 20, proprio dove si mira */
 #toast.big{top:40%;width:max-content;max-width:calc(100% - 40px);font:400 26px/1.1 var(--slab);padding:14px 24px;border-radius:16px;white-space:normal;text-align:center}
 #turn{padding:6px 16px 14px}
 #slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);gap:8px}
@@ -562,3 +563,5 @@ button.tp{width:100%;margin:0;border:0;border-radius:0;background:none;font:500 
 #pcard h3{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px}#pcard h3 em{font:600 14px Barlow,system-ui,sans-serif;color:var(--dim)}#pcard .li em.td{font:500 14px Barlow,system-ui,sans-serif;color:var(--dim)}
 /* andamento: quante partite guardare */
 .trs{display:flex;gap:6px;margin:8px 0 4px}.trs button{flex:1;min-height:40px;border:1px solid rgba(36,23,15,.28);border-radius:9px;background:none;color:#24170f;font:600 15px Barlow,system-ui,sans-serif;cursor:pointer}.trs button[aria-pressed=true]{background:#24170f;border-color:#24170f;color:var(--cream)}.trs button:focus-visible{outline:2px solid #a81a17;outline-offset:2px}
+/* il nome, chiesto una volta nel primo riepilogo */
+.nmq{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.nmq label{display:block;font:400 19px/1.2 var(--slab);color:var(--cream);margin-bottom:8px}.nmq .note{margin:8px 0 0}.nmq p{margin:0}

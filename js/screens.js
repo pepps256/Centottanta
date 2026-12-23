@@ -179,6 +179,8 @@ const Screens=(()=>{
     if(rec.prog?.length) body+='<h3>Obiettivi in corso</h3>'+rec.prog.map(x=>`<details class="pg"><summary><b>${x.a.n}</b><em>${x.c} su ${x.t}</em><span class="bar"><i style="width:${(x.b/x.t*100).toFixed(1)}%"></i><i class="up" style="width:${((x.c-x.b)/x.t*100).toFixed(1)}%"></i></span></summary><p>${x.a.d}</p></details>`).join('');
     if(rec.easy) body='<p class="note">Partita con la <b>mano '+(c.diff===2?'tremante':'ferma')+'</b>: non conta nelle statistiche e non sblocca obiettivi o freccette.</p>'+body;
     if(rec.sk){const k=rec.sk,L=LVL[k.lvl];body=`<div class="skb"><p><b>${Math.abs(k.n)} ${k.n>0?'vittorie':'sconfitte'} di fila</b> al livello ${LVL[c.lvl].n}</p><button class="btn" type="button" id="sumLvl">Prova ${L.n}</button></div>`+body}
+    const ask=isTu(SET.me)&&!SET.nq; // il nome si chiede una volta sola, dopo la prima partita
+    if(ask){SET.nq=1;saveSet();body=`<form class="nmq" id="nmF" autocomplete="off"><label for="nmI">Come ti chiami?</label><div class="nr"><input class="tin" id="nmI" maxlength="14" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn main" type="submit">Salva</button></div><p class="note" id="nmM" role="status">Compare nel punteggio e nei tornei. Lo cambi quando vuoi dal profilo.</p></form>`+body}
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;
     $('sumHead').querySelector('.fx').innerHTML=mood==='won'?confetti():'';
@@ -186,7 +188,7 @@ const Screens=(()=>{
     $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id?'none':''; // le sfide ricevute dagli amici si giocano una volta
     Cloud.touch();
     $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':'Rivincita';
-    open('sum');
+    open('sum');App.keepData();
   }
   const confetti=()=>Array.from({length:22},(_,i)=>`<i style="left:${Math.round(i*4.6+Math.random()*4)}%;background:${['#efe0bb','#e2332f','#1f9e55','#ffd27a'][i%4]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.2).toFixed(2)}s"></i>`).join('');
   /* la chiusura della partita: con quanto, con quali freccette e in quante freccette nella leg */
@@ -433,16 +435,31 @@ const Screens=(()=>{
     showTab(tab||(wasOpen?meTab:'st'));
     if(!wasOpen) open('me');
   }
-  function rename(){
-    const v=$('meName').value.trim(),old=SET.me,msg=$('meMsg');
-    if(!v){msg.textContent='Scrivi un nome.';return}
-    if(v===old){msg.textContent='È già il tuo nome.';return}
-    if(/^cpu$/i.test(v)){msg.textContent='Questo nome è riservato agli avversari CPU.';return}
-    if(Prof.rename(old,v)==='exists'){msg.textContent='C\'è già un profilo che si chiama '+v+': scegli un altro nome.';return}
+  /* cambia il nome; se non si può, restituisce il perché */
+  function setName(v){
+    const old=SET.me;
+    if(!v) return 'Scrivi un nome.';
+    if(v===old) return 'È già il tuo nome.';
+    if(/^cpu$/i.test(v)) return 'Questo nome è riservato agli avversari CPU.';
+    if(Prof.rename(old,v)==='exists') return 'C\'è già un profilo che si chiama '+v+': scegli un altro nome.';
     SET.me=v;saveSet();
     if(S){S.P.forEach(p=>{if(!p.cpu&&p.name===old)p.name=v});if(S.cfg.names)S.cfg.names=S.cfg.names.map(n=>n===old?v:n);render();save()}
-    myProfile('pr');toast('Ora ti chiami '+v);Cloud.touch();
+    Cloud.touch();return '';
   }
+  function rename(){
+    const v=$('meName').value.trim(),err=setName(v);
+    if(err){$('meMsg').textContent=err;return}
+    myProfile('pr');toast('Ora ti chiami '+v);
+  }
+  $('sumBody').addEventListener('submit',e=>{
+    if(e.target.id!=='nmF') return;
+    e.preventDefault();
+    const v=$('nmI').value.trim(),old=SET.me,err=setName(v);
+    if(err){$('nmM').textContent=err;return}
+    $('nmI').blur();
+    const w=document.createTreeWalker($('sum'),4);let n;while(n=w.nextNode()) if(n.textContent.trim()===old) n.textContent=v; // anche nel riepilogo aperto
+    e.target.innerHTML='<p>Piacere, <b>'+esc(v)+'</b>.</p>';
+  });
   $('meFlag').innerHTML=FLAGS.map(flagOpt).join('');
   $('meFlag').addEventListener('change',e=>{
     SET.fl=okFlag(e.target.value)||'🇮🇹';saveSet();
@@ -460,7 +477,7 @@ const Screens=(()=>{
   /* ---------- allenamento ---------- */
   function train(){
     const P=me();
-    $('trainSub').textContent='Si gioca da soli, con il profilo di '+SET.me+'. I record restano nelle statistiche.';
+    $('trainSub').textContent='Si gioca da soli'+(isTu(SET.me)?'':', con il profilo di '+SET.me)+'. I record restano nelle statistiche.';
     $('trainList').innerHTML=TRAIN.map(t=>`<button type="button" class="li" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">${TRAIN_ICO[t.id]}</svg></i><span class="gr"><b>${t.n}</b><span>${t.d}</span>${P.train[t.id]!=null?`<em>Record: ${fmtScore(t,P.train[t.id])}</em>`:''}</span></button>`).join('');
     open('train');
   }

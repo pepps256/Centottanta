@@ -289,7 +289,7 @@ const Net=(()=>{
   $('netBody').addEventListener('input',e=>{if(e.target.id==='nCode'){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)}});
   $('netBody').addEventListener('keydown',e=>{if(e.target.id==='nCode'&&e.key==='Enter'){e.preventDefault();sel.code=e.target.value;join(sel.code)}});
   async function shareLink(){
-    const url=APP_URL+'#online-'+ses.code,text=SET.me+' ti sfida a Centottanta: entra con il codice '+ses.code;
+    const url=APP_URL+'#online-'+ses.code,text=(isTu(SET.me)?'Ti sfido':SET.me+' ti sfida')+' a Centottanta: entra con il codice '+ses.code;
     try{if(navigator.share){await navigator.share({text,url});return}}catch(_){return}
     try{await navigator.clipboard.writeText(text+' '+url);toast('Link copiato')}catch(_){toast('Codice: '+ses.code)}
   }
