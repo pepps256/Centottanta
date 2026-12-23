@@ -92,10 +92,21 @@ const Backup=(()=>{
   let arm=0,pend=null;
   function disarm(){clearTimeout(arm);arm=0;pend=null;$('bkGo').textContent='Ripristina'}
   function open(){disarm();$('bkMsg').textContent='';$('bkIn').value='';paint();if(B().st!=='other') run()}
-  $('bkCopy').addEventListener('click',async()=>{
-    const t=fmt(B().k);let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
-    $('bkCopyMsg').textContent=ok?'Copiato: incollalo in una nota o mandalo a te stesso.':'Tieni premuto sul codice per copiarlo.';
-  });
+  /* copia il codice di recupero; chi l'ha già fatto non vede il promemoria */
+  async function copy(msg){
+    let ok=false;try{await navigator.clipboard.writeText(fmt(B().k));ok=true}catch(_){}
+    if(ok){SET.bkc=1;saveSet()}
+    msg.textContent=ok?'Copiato: incollalo in una nota o mandalo a te stesso.':'Tieni premuto sul codice per copiarlo.';
+  }
+  $('bkCopy').addEventListener('click',()=>copy($('bkCopyMsg')));
+  /* il backup è automatico, ma senza codice non si riprende: si ricorda una volta sola, dalla decima partita, quando il codice c'è */
+  function remind(){
+    const b=B();
+    if(SET.bkr||SET.bkc||!b.k||!b.t||b.st==='other'||(Prof.get(SET.me).g.games||0)<10) return '';
+    SET.bkr=1;saveSet();
+    return `<div class="nmq" id="bkRem"><b>Salva il tuo codice di recupero</b><p>Se cambi o perdi il telefono, è l'unico modo per riprendere statistiche, tornei e freccette.</p><div class="nr"><div class="code">${fmt(b.k)}</div><button class="btn main" type="button" data-bkc>Copia</button></div><p class="note" role="status">Lo ritrovi quando vuoi in Opzioni.</p></div>`;
+  }
+  $('sumBody').addEventListener('click',e=>{if(e.target.closest('[data-bkc]')) copy($('bkRem').querySelector('.note'))});
   $('bkHere').addEventListener('click',()=>{B().st='ok';saveSet();run(true)});
   $('bkGo').addEventListener('click',async()=>{
     if(pend&&arm){const r=pend;disarm();restore(r);$('bkMsg').textContent='Dati ripresi. Riapro l\'app…';setTimeout(()=>location.reload(),300);return}
@@ -107,5 +118,5 @@ const Backup=(()=>{
   });
   setTimeout(()=>run(),8000);setInterval(()=>run(),10*60000);
   addEventListener('online',()=>run());
-  return {run,soon,open,paint,fmt,_dev:dev};
+  return {remind,run,soon,open,paint,fmt,_dev:dev};
 })();

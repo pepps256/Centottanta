@@ -181,6 +181,7 @@ const Screens=(()=>{
     if(rec.sk){const k=rec.sk,L=LVL[k.lvl];body=`<div class="skb"><p><b>${Math.abs(k.n)} ${k.n>0?'vittorie':'sconfitte'} di fila</b> al livello ${LVL[c.lvl].n}</p><button class="btn" type="button" id="sumLvl">Prova ${L.n}</button></div>`+body}
     const ask=isTu(SET.me)&&!SET.nq; // il nome si chiede una volta sola, dopo la prima partita
     if(ask){SET.nq=1;saveSet();body=`<form class="nmq" id="nmF" autocomplete="off"><label for="nmI">Come ti chiami?</label><div class="nr"><input class="tin" id="nmI" maxlength="14" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn main" type="submit">Salva</button></div><p class="note" id="nmM" role="status">Compare nel punteggio e nei tornei. Lo cambi quando vuoi dal profilo.</p></form>`+body}
+    if(!ask&&!rec.sk&&!rec.tour?.champ) body=Backup.remind()+body; // mai insieme ad altri avvisi o alla coppa
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;
     $('sumHead').querySelector('.fx').innerHTML=mood==='won'?confetti():'';
