@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    149:['«Triplete» e «Capolavoro»: se li avevi già fatti prima che esistessero, l\'app li cerca nelle partite conservate e te li assegna'],
     148:['Sfida del giorno: classifica della settimana con gli amici, a punti','Profilo, Partite: bilancio contro ogni avversario, filtro per tipo e tutte le partite conservate','Partite online: i messaggi dell\'amico arrivano quando hai finito il turno','Notizie dopo ogni turno anche nei tornei del bar, regionale e nazionale'],
     147:['Android: il tasto indietro mette in pausa anche durante il primo turno'],
     146:['Sfide tra amici: quando l\'altro risponde lo vedi in «Per te», e chi risponde può rilanciare subito','Obiettivi: prima quelli da raggiungere, dal più vicino; quelli già presi in fondo a ogni gruppo'],

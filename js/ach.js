@@ -185,6 +185,26 @@ const Ach=(()=>{
     let any=false;for(const P of Prof.list()) if(P.achv!==VER){P.ach={};P.achv=VER;delete P.x?.streak;any=true;check(P,true)}
     if(any) setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000);
   });
+  /* Triplete e Capolavoro sono arrivati nella v142: chi li aveva già fatti li ritrova, una volta sola per profilo. Le partite conservate non hanno
+     le singole freccette, quindi si guardano la chiusura (150), la leg più corta (9) e il turno da tre Bull; dell'ultima partita c'è tutto */
+  function recover(P,G){
+    if(P.tri) return [];
+    P.tri=1;const out={},o=P.o||{},HI=8,BL=9; // posti di hiCo e bestLeg in h.v, dopo le freccette usate
+    const put=(id,d)=>{if(!(id in (P.ach||{}))&&!out[id]) out[id]=d};
+    if(o.occhi&&o.dd?.Bull) for(const h of P.hist||[]){
+      const v=Array.isArray(h.v)?h.v[0]:null,near=P.ach?.occhi&&Math.abs(P.ach.occhi-h.d)<6e4;
+      if(v&&v[HI]===150){put('triplete',h.d);if(h.m==='501'&&v[BL]===9) put('capolav',h.d)}
+      else if(!v&&near&&h.m==='501'&&h.darts===9&&h.pts===501){put('triplete',h.d);put('capolav',h.d)} // tre Bull in un 9 darter possono essere solo la chiusura
+    }
+    const i=G?.done&&G.cfg.dout!==false&&['quick','tour','online'].includes(G.cfg.kind)&&G.cfg.diff!==0&&!(G.cfg.diff===2&&G.cfg.kind==='quick')?G.P.findIndex(q=>!q.cpu&&!q.net&&q.name===P.name):-1;
+    if(i>=0) for(const t of G.log) if(t.p===i&&t.rem===0&&!t.bust&&t.ds.length===3&&t.ds.every(d=>d==='Bull')){
+      put('triplete',Date.now());if(G.cfg.mode==='501'&&G.log.filter(q=>q.p===i&&q.leg===t.leg).reduce((a,q)=>a+q.ds.length,0)===9) put('capolav',Date.now());
+    }
+    const L=LIST.filter(a=>out[a.id]);
+    for(const a of L){add(P,a.id);P.ach=P.ach||{};P.ach[a.id]=out[a.id]}
+    Prof.save();return L;
+  }
+  addEventListener('DOMContentLoaded',()=>{const P=Prof.get(SET.me),L=recover(P,store.get('game',null));if(L.length) setTimeout(()=>party(L,P),900)});
   function html(P,ro){
     if(!ro) check(P);P.ach=P.ach||{};
     const n=LIST.filter(a=>a.id in P.ach).length;
