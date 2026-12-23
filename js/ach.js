@@ -17,6 +17,8 @@ const Ach=(()=>{
       {id:'q180',n:'180 volte 180',d:'Fai centottanta volte 180.',p:P=>[g(P).t180||0,180]}]],
     ['Chiusure',[
       {id:'perfetta',n:'La leg perfetta',d:'Chiudi un 501 in 9 freccette.',p:P=>[g(P).nine||0,1]},
+      {id:'triplete',n:'Triplete',d:'Chiudi una leg da 150 con tre Bull di fila.',p:ev('triplete')},
+      {id:'capolav',n:'Capolavoro',d:'Chiudi un 501 in 9 freccette finendo con tre Bull di fila.',p:ev('capolav')},
       {id:'acquario',n:'Acquario',d:'Chiudi almeno una volta da 170, da 167, da 164 e da 161.',p:P=>[FISH.filter(n=>o(P).acq?.[n]||n===170&&g(P).fish).length,4]},
       {id:'porte',n:'Tutte le porte',d:'Vinci una leg su ogni doppio, dal D1 al D20, e una sul Bull.',p:P=>[DBL.filter(l=>o(P).dd?.[l]).length,DBL.length]},
       {id:'scippo',n:'Scippo',d:'Chiudi da 100 o più quando all\'avversario mancano 40 punti o meno. Per 10 volte.',p:ev('scippo',10)},
@@ -77,6 +79,7 @@ const Ach=(()=>{
       (x.dd=x.dd||{})[end.ds.at(-1)]=1;
       if(FISH.includes(end.tot)) (x.acq=x.acq||{})[end.tot]=1;
       if(end.tot>=100){add(P,'ton');if(left<=40) add(P,'scippo');if(mine[0].tot===180&&mine.length>1) add(P,'az')}
+      if(end.ds.length===3&&end.ds.every(d=>d==='Bull')){add(P,'triplete');if(is501&&mine.reduce((a,t)=>a+t.ds.length,0)===9) add(P,'capolav')}
       if(end.tot===120&&end.ds.slice().sort().join()==='20,D20,T20') add(P,'shang120');
       if(is501&&mine.slice(0,-1).every(t=>t.tot>=140)) add(P,'metro');
       if(is501&&strong&&left>300) add(P,'fantasma');

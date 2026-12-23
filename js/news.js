@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    142:['Due obiettivi nuovi: «Triplete», chiudere da 150 con tre Bull di fila, e «Capolavoro», farlo per finire un 9 darter'],
     141:['In Opzioni c\'è «Avversari CPU veloci»: tirano con meno attese, ma sono forti come prima'],
     140:['Dopo dieci partite, una volta sola, l\'app ti ricorda di salvare il codice di recupero: serve per riprendere i dati su un altro telefono'],
     139:['L\'app si apre subito anche con poca rete, e su Android il tasto indietro chiude la finestra aperta o mette in pausa','Tutorial con le regole del 501, e la prima volta che sballi ti viene spiegato il perché','I messaggi stanno sotto il bersaglio: non coprono più il 20, e «Lancio debole» compare solo se ti ha rovinato il tiro','Dopo la prima partita puoi scrivere il tuo nome. Punteggi sulla scheda rossa più leggibili, meno batteria consumata'],
