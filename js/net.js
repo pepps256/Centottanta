@@ -208,13 +208,14 @@ const Net=(()=>{
     if(Date.now()-chatAt<CHAT_GAP) return toast('Un attimo, poi puoi mandarne un altro');
     chatAt=Date.now();send({t:'chat',g:ses.gid,i});bubble(i,true);
   }
-  /* un messaggio dell'amico: niente se è silenziato; se stai mirando aspetta che la freccetta sia arrivata */
+  /* un messaggio dell'amico: niente se è silenziato; durante il tuo turno aspetta che tu abbia finito di tirare */
+  const myTurn=()=>aiming||!!fly||!!S&&!S.done&&!S.pause&&!S.P[S.cur]?.net;
   function incoming(i){
     if(ses.mute) return;
     clearInterval(late);late=null;
-    if(!aiming&&!fly) return bubble(i,false);
+    if(!myTurn()) return bubble(i,false);
     const g=ses.gid;late=setInterval(()=>{
-      if(aiming||fly) return;
+      if(online()&&ses.gid===g&&myTurn()) return;
       clearInterval(late);late=null;
       if(online()&&ses.gid===g&&!ses.mute) bubble(i,false);
     },150);

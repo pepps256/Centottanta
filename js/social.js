@@ -29,6 +29,25 @@ const Social=(()=>{
       return `<div class="li"><span class="gr"><b>${esc(t.n)}</b><small>${t.rec===false?'bersaglio diverso ogni giorno · ':''}${n?'giocata '+(n===1?'una volta':n+' volte'):'mai giocata'}</small></span><em>${t.rec===false?'—':fmtScore(t,P.train[t.id]??null)}</em></div>`}).join('')}</div></details>`;
     return h;
   }
+  /* classifica della settimana tra amici: dal lunedì alle RESET_H. Ogni giorno 3 punti al primo, 2 al secondo, 1 a chi gioca; a pari risultato gli stessi punti */
+  function week(P,back=0){
+    const k=chalKey(),d=new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6,8)-back*7),dow=(d.getDay()+6)%7,days=[];
+    for(let i=0;i<(back?7:dow+1);i++) days.push(dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow+i)));
+    const R=[{name:SET.me,me:true,daily:P.daily},...Cloud.week()].map(x=>({...x,p:0,n:0,w:0}));
+    for(const q of days){
+      const t=daily(q).t,L=R.filter(x=>x.daily[q]?.t===t.id&&x.daily[q].v!=null);
+      for(const x of L){const up=L.filter(y=>better(t,y.daily[q].v,x.daily[q].v)).length;x.n++;x.p+=up===0?3:up===1?2:1;if(!up&&L.length>1) x.w++}
+    }
+    return R.filter(x=>x.n).sort((a,b)=>b.p-a.p||b.w-a.w||a.n-b.n);
+  }
+  function weekHTML(P){
+    if(!Cloud.week().length) return ''; // da soli non è una classifica
+    const L=week(P),O=week(P,1),win=O.filter(x=>x.p===O[0].p),pt=n=>n+(n===1?' punto':' punti');
+    const last=O.length>1?`<p class="note">Settimana scorsa: ${win.length>1?'pari tra '+win.map(x=>x.me?'te':esc(x.name)).join(' e '):win[0].me?'hai vinto tu':'ha vinto '+esc(win[0].name)}, ${pt(O[0].p)}.</p>`:'';
+    if(!L.length&&!last) return '';
+    return '<h3>Classifica della settimana</h3>'+(L.length?`<div class="lst">${L.map(x=>`<div class="li${x.me?' me':''}"><em>${1+L.filter(y=>y.p>x.p).length}</em><span class="gr"><b>${esc(x.name)}</b><small>${x.n===1?'una sfida':x.n+' sfide'}${x.w?' · '+(x.w===1?'una vinta':x.w+' vinte'):''}</small></span><em>${pt(x.p)}</em></div>`).join('')}</div>`:'')+
+      `<p class="note">Ogni giorno 3 punti al primo, 2 al secondo, 1 a chi gioca. Si riparte lunedì alle ${RESET_H}:00.</p>`+last;
+  }
   /* pallino rosso sul pulsante quando la sfida di oggi è ancora da giocare */
   function dot(){const b=$('dailyBtn');if(b) b.querySelector('.dot').hidden=!!Prof.get(SET.me).daily[chalKey()]}
   setInterval(dot,60000);
@@ -46,7 +65,7 @@ const Social=(()=>{
       ${res!=null?`<div class="fig"><b>${res}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>`:''}
       ${rec!=null?`<div class="fig"><b>${fmtScore(t,rec)}</b><span>il tuo record</span></div>`:''}</div>`;
     $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
-      ${myDailyHTML(P)}`;
+      ${weekHTML(P)}${myDailyHTML(P)}`;
     const live=mine&&mine.v==null&&S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day;
     $('dailyPlay').textContent=live?'Continua':mine0?'Già giocata':'Gioca';$('dailyPlay').disabled=!!mine0&&!live;$('dailyOne').hidden=!!mine0;
     Screens.open('daily');

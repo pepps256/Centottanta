@@ -578,3 +578,5 @@ button.tp{width:100%;margin:0;border:0;border-radius:0;background:none;font:500 
 .ac.ok{align-items:center;padding:7px 12px;min-height:44px}.ac.ok .md{width:26px;height:26px;font-size:14px}.ac.ok>b{flex:1;min-width:0}.ac.ok>small{flex:none;margin:0;font-size:13px}
 #amici .li small b{display:inline;font:inherit;font-weight:700;color:var(--cream)}#amici .li small b.win{color:#6fdc98}#amici .li small b.loss{color:#ff8a7e}
 @media (max-width:360px){#amici .li.hot>.btn.sm{flex:1}.ac.ok{gap:8px;padding:7px 10px}.ac.ok>small{font-size:12px}}
+.hm.e{box-shadow:inset 4px 0 0 var(--dim)}.hks{margin:0 0 4px}#meHist .btn.wide{width:100%;margin-top:10px}#balB h3:first-child{margin-top:10px}.nb{white-space:nowrap}
+.hks button{border-color:var(--line);background:var(--card);color:var(--cream)}.hks button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:#24170f}.hks button:focus-visible{outline-color:#ffd27a}

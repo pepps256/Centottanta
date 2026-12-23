@@ -108,6 +108,14 @@ const Prof=(()=>{
     const i=LVL_ORD.indexOf(c.lvl)+(w?1:-1),n=P.sk.n;
     return n%3===0&&LVL[LVL_ORD[i]]?{n,lvl:LVL_ORD[i]}:null; // ogni tre: chi va avanti lo stesso non se lo ritrova a ogni partita
   }
+  /* bilancio contro ogni livello della CPU: vinte, perse, punti e freccette. La prima volta si ricava dalle partite conservate */
+  const tally=(x,r)=>{r.w?x.w++:x.l++;x.p=(x.p||0)+(+r.pts||0);x.d=(x.d||0)+(+r.darts||0)};
+  function cpuBook(P){
+    if(P.cv) return P.cv;
+    P.cv={};
+    for(const r of P.hist||[]){const i=LV.indexOf(/^CPU (\S+)$|\((\S+)\)$/.exec(r.vs||'')?.slice(1).find(Boolean));if(i>=0) tally(P.cv[i]=P.cv[i]||{w:0,l:0},r)}
+    return P.cv;
+  }
   function recordMatch(S){
     const out={unlocked:[]},c=S.cfg;
     S.P.forEach((p,i)=>{
@@ -132,6 +140,7 @@ const Prof=(()=>{
         // risultato per l'elenco delle partite: set se si giocava a set, altrimenti leg; per i tornei anche livello e turno
         if(opp[0]){const n=q=>c.sets>1?q.sets||0:q.legsTotal||0;h.s=[n(p),n(opp[0])]}
         if(c.kind==='tour'&&P.tour){h.tl=P.tour.lvl;h.tr=Tour.rsh(c.tour);if(opp[0]?.ai?.id) Tour.addVs(P,opp[0].ai.id,h)}
+        else if(c.kind!=='tour'&&opp[0]?.cpu&&LVL[c.lvl]){const B=cpuBook(P);tally(B[c.lvl]=B[c.lvl]||{w:0,l:0},h)}
         // le cifre dei due giocatori, per riaprire la partita dall'elenco (dalla v133)
         if(opp[0]) h.v=[p,opp[0]].map(q=>[q.dart,...HV.map(k=>q.st[k]||0)]);
         P.hist.push(h);
@@ -176,5 +185,5 @@ const Prof=(()=>{
     persist();
     return out;
   }
-  return {histP,TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,streak,recordTraining,save:persist};
+  return {cpuBook,histP,TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,streak,recordTraining,save:persist};
 })();

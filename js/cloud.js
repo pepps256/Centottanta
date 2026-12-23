@@ -397,6 +397,8 @@ const Cloud=(()=>{
   }
   setInterval(quick,5000);
 
+  /* le sfide del giorno degli amici, per la classifica della settimana */
+  const week=()=>on()?data.friends.map(f=>({name:f.name,daily:clean(f).daily})):[];
   /* classifica della sfida del giorno: anche i risultati degli amici */
   function daily(day,tid){
     if(!on()) return [];
@@ -467,5 +469,5 @@ const Cloud=(()=>{
   };
   /* backup automatico: un documento per chiave (vedi Backup in transfer.js) */
   const bk={get:k=>api('GET','/backups/'+k).then(docOf),put:(k,o)=>patch('backups/'+k,o)};
-  return {canBack,back,bk,room,open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,status,pending,fmtCode,_dbg:()=>({acc,data})};
+  return {canBack,back,bk,room,open,openAdd,sync,touch,liveCancel,onResult,onQuit,resume,daily,week,status,pending,fmtCode,_dbg:()=>({acc,data})};
 })();

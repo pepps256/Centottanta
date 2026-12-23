@@ -385,11 +385,11 @@ const Screens=(()=>{
     return h+'</details>';
   }
   /* elenco delle partite, divise per giorno: avversario, risultato, media; una coppa per quelle di torneo */
-  function histHTML(P,n,pre){
-    if(!P.hist.length) return '<p class="note">Ancora nessuna partita a 501 o 301.</p>';
+  function histHTML(P,n,pre,H=P.hist){
+    if(!H.length) return '<p class="note">Ancora nessuna partita a 501 o 301.</p>';
     const day=d=>new Date(d).toDateString(),today=day(Date.now()),y=new Date();y.setDate(y.getDate()-1);
     const name=k=>k===today?'Oggi':k===y.toDateString()?'Ieri':new Date(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',...(new Date(k).getFullYear()!==y.getFullYear()?{year:'numeric'}:{})}).replace(/^./,m=>m.toUpperCase());
-    const L=P.hist.slice(-n).reverse(),G=[];for(const r of L){const k=day(r.d);G.at(-1)?.k===k?G.at(-1).l.push(r):G.push({k,l:[r]})}
+    const L=H.slice(-n).reverse(),G=[];for(const r of L){const k=day(r.d);G.at(-1)?.k===k?G.at(-1).l.push(r):G.push({k,l:[r]})}
     // i dettagli di una partita: le cifre dei due se ci sono (dalla v133), altrimenti quello che si era salvato
     const more=(r,vs)=>{
       const at=new Date(r.d).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
@@ -404,6 +404,27 @@ const Screens=(()=>{
     };
     return G.map(g=>{const w=g.l.filter(r=>r.w).length;return `<div class="hd"><span>${name(g.k)}</span><small>${g.l.length>1?w+' su '+g.l.length+' vinte':''}</small></div><div class="hl">${g.l.map(row).join('')}</div>`}).join('');
   }
+  /* le tue partite: filtro per tipo (solo quelli che hai giocato) e 30 alla volta */
+  const HK={quick:'Veloci',tour:'Tornei',online:'Online'},hKind=r=>r.tl||/\(torneo\)$/.test(r.vs||'')?'tour':r.ou||/\(online\)$/.test(r.vs||'')?'online':'quick';
+  let hF='all',hN=30;
+  function histPane(P){
+    const has=Object.keys(HK).filter(k=>P.hist.some(r=>hKind(r)===k));if(has.length<2||!has.includes(hF)) hF='all';
+    const L=hF==='all'?P.hist:P.hist.filter(r=>hKind(r)===hF),n=Math.min(hN,L.length);
+    return `<h3>${n<2?'Le tue partite':n<L.length?'Ultime '+n+' partite':n+' partite'}</h3>`+
+      (has.length>1?`<div class="trs hks" role="group" aria-label="Quali partite">${['all',...has].map(k=>`<button type="button" data-hk="${k}" aria-pressed="${k===hF}">${HK[k]||'Tutte'}</button>`).join('')}</div>`:'')+
+      histHTML(P,hN,'',L)+(L.length>n?`<button class="btn wide" type="button" data-hmore>Mostra altre ${Math.min(30,L.length-n)}</button>`:'');
+  }
+  /* bilancio contro ogni avversario: livelli della CPU in ordine di forza, poi i personaggi dei tornei dai più incontrati. Gli amici hanno il testa a testa */
+  let balAll=false;
+  function balHTML(P){
+    const B=Prof.cpuBook(P),C=LVL_ORD.filter(i=>B[i]).map(i=>({...B[i],n:LVL[i].n})),T=Tour.balance(P).sort((a,b)=>b.w+b.l-a.w-a.l||b.w-a.w||a.n.localeCompare(b.n,'it'));
+    if(!C.length&&!T.length) return '';
+    const row=x=>{const n=x.w+x.l;return `<div class="hm ${x.w>x.l?'w':x.w<x.l?'l':'e'}"><span class="gr"><b>${x.fl?flagHTML(x.fl):''}${esc(x.n)}</b><small>${n===1?'una partita':n+' partite'}${x.d?' · tua media '+(x.p/x.d*3).toFixed(1):''}</small></span><em class="${x.w>x.l?'win':x.w<x.l?'loss':''}" aria-label="${x.w} vinte, ${x.l} perse">${x.w}–${x.l}</em></div>`};
+    const TL=balAll?T:T.slice(0,10);
+    return (C.length?`<h3>CPU</h3><div class="hl">${C.map(row).join('')}</div>`:'')+
+      (T.length?`<h3>Tornei</h3><div class="hl">${TL.map(row).join('')}</div>`+(T.length>TL.length?`<button class="btn wide" type="button" data-ball>Mostra tutti e ${T.length}</button>`:''):'');
+  }
+  const meHist=P=>{const b=balHTML(P);return (b?`<details class="achd" id="balD"><summary>Contro ogni avversario</summary><div id="balB">${b}</div></details>`:'')+`<div id="hPane">${histPane(P)}</div>`};
   function statsHTML(P,pre){
     return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10,pre):'');
   }
@@ -422,7 +443,13 @@ const Screens=(()=>{
   // quando le schede restano agganciate in alto fanno posto alla ×
   $('me').querySelector('.sheet').addEventListener('scroll',e=>{const s=e.currentTarget;$('me').classList.toggle('stk',$('meTabs').getBoundingClientRect().top-s.getBoundingClientRect().top<4)},{passive:true});
   // la partita aperta in fondo all'elenco si porta in vista (toggle non risale: si ascolta in cattura)
-  $('meHist').addEventListener('toggle',e=>{if(e.target.open) e.target.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},true);
+  $('meHist').addEventListener('toggle',e=>{if(e.target.open&&e.target.matches('.hmx')) e.target.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},true);
+  $('meHist').addEventListener('click',e=>{
+    const k=e.target.closest('[data-hk]');
+    if(k){hF=k.dataset.hk;hN=30;$('hPane').innerHTML=histPane(me());$('hPane').querySelector('[data-hk][aria-pressed=true]')?.focus({preventScroll:true})}
+    else if(e.target.closest('[data-hmore]')){hN+=30;$('hPane').innerHTML=histPane(me())}
+    else if(e.target.closest('[data-ball]')){balAll=true;$('balB').innerHTML=balHTML(me())}
+  });
   $('meTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){showTab(b.dataset.tab);$('me').querySelector('.sheet').scrollTop=0}});
   function myProfile(tab){
     const P=me(),D=dById(myDart())||DARTS[0];
@@ -434,8 +461,8 @@ const Screens=(()=>{
     $('meDart').innerHTML=`<span style="width:150px;flex:none">${dartSVG(D)}</span><span><b style="font:400 18px var(--slab);color:var(--cream)">${D.n}</b><br><span class="note" style="margin:0">${D.g} g · ${esc(D.d)}</span></span>`;
     $('meStats').innerHTML=statsMain(P,'me')+trainHTML(P,'me');
     $('meAch').innerHTML=Ach.html(P);$('meAch').querySelector('details')?.setAttribute('open','');
-    $('meHist').innerHTML=`<h3>Ultime ${Math.min(30,P.hist.length)||''} partite</h3>`+histHTML(P,30);
-    const wasOpen=$('me').classList.contains('open');
+    const wasOpen=$('me').classList.contains('open');if(!wasOpen){hF='all';hN=30;balAll=false}
+    $('meHist').innerHTML=meHist(P);
     showTab(tab||(wasOpen?meTab:'st'));
     if(!wasOpen) open('me');
   }

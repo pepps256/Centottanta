@@ -333,16 +333,22 @@ const Tour=(()=>{
   /* precedenti con ogni avversario: vinte, perse, ultimo risultato. La prima volta si ricavano dallo storico delle partite.
      Se nel mondiale quel giocatore ha cambiato nome, è un altro: si riparte da zero */
   function book(P){
-    if(P.vs) return P.vs;
-    P.vs={};
-    for(const r of P.hist||[]){const n=/^(.*) \(torneo\)$/.exec(r.vs||'')?.[1],o=n&&(ALL.find(o=>nameOf(o.id)===n)||ALL.find(o=>o.n===n));if(o) put(P,o.id,r,n)}
+    if(P.vs&&P.vsa) return P.vs;
+    const old=P.vs;P.vs=old||{};P.vsa=1; // vsa: ci sono anche punti e freccette, per la media (dalla v148)
+    for(const r of P.hist||[]){
+      const n=/^(.*) \(torneo\)$/.exec(r.vs||'')?.[1],o=n&&(ALL.find(o=>nameOf(o.id)===n)||ALL.find(o=>o.n===n));if(!o) continue;
+      if(!old) put(P,o.id,r,n);else if(P.vs[o.id]?.n===n) sum(P.vs[o.id],r);
+    }
     return P.vs;
   }
+  const sum=(x,r)=>{x.p=(x.p||0)+(+r.pts||0);x.d=(x.d||0)+(+r.darts||0)};
   function put(P,id,r,n){
     let x=P.vs[id];if(!x||x.n!==n) x=P.vs[id]={n,w:0,l:0};
-    r.w?x.w++:x.l++;x.r=r.w?1:0;x.s=r.s||null;x.t=r.tr||'';
+    r.w?x.w++:x.l++;x.r=r.w?1:0;x.s=r.s||null;x.t=r.tr||'';sum(x,r);
   }
   const addVs=(P,id,r)=>{book(P);put(P,id,r,nameOf(id))};
+  /* tutti gli avversari dei tornei già incontrati, per il bilancio nel profilo */
+  const balance=P=>Object.entries(book(P)).filter(([,x])=>x.w+x.l).map(([id,x])=>({...x,fl:opp(id)&&x.n===nameOf(id)?flagOf(id):''}));
   function precHTML(id){
     const x=book(P())[id];if(!x||x.n!==nameOf(id)) return '';
     return `<p class="prec">Precedenti: <b>${x.w}</b> ${x.w===1?'vinta':'vinte'}, <b>${x.l}</b> ${x.l===1?'persa':'perse'}<span>l'ultima ${x.r?'vinta':'persa'}${x.s?' '+x.s[0]+'–'+x.s[1]:''}${x.t?' · '+esc(x.t):''}</span></p>`;
@@ -415,18 +421,23 @@ const Tour=(()=>{
       const [c,b,a]=x?['ok',q.join('–'),`vinta ${q[0]} a ${q[1]}`]:r===now?['now','<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z" fill="currentColor"/></svg>','da giocare adesso']:['',r===RS.length-1?CUP:'','da giocare'];
       return `<div role="listitem" class="${c}" aria-label="${R.n}: ${a}"><i>${b}</i>${n}</div>`}).join('')+'</div>';
   }
-  /* Mondiale: le notizie del turno appena finito (la sorpresa più grossa, il più forte rimasto) e chi puoi trovare al prossimo */
+  /* le notizie del turno appena finito (la sorpresa più grossa, il più forte rimasto) e chi puoi trovare al prossimo.
+     Al Mondiale contano le teste di serie, negli altri tornei le medie */
   function news(t,m){
-    if(t.draw.length<=16) return '';
-    const RS=rounds(t),L=[],sd=id=>t.sd?.[id]||0,nm=id=>flagHTML(flagOf(id))+`<b>${esc(nameOf(id))}</b>`;
+    const big=t.draw.length>16,av=id=>+opp(id).avg||0,md=id=>` (media ${av(id)})`,RS=rounds(t),L=[],sd=id=>t.sd?.[id]||0,nm=id=>(big?flagHTML(flagOf(id)):'')+`<b>${esc(nameOf(id))}</b>`;
     if(m.r){
       const f=field(t,m.r-1),G=t.res[m.r-1].map((x,i)=>{const a=f[i*2],b=f[i*2+1],k=x.w===a?0:1;return {w:x.w,l:k?a:b,s:x.s[k]+'–'+x.s[1-k]}}).filter(g=>g.w!==ME&&g.l!==ME);
-      const up=G.filter(g=>sd(g.l)&&(!sd(g.w)||sd(g.w)>sd(g.l))).sort((a,b)=>sd(a.l)-sd(b.l))[0]; // chi batte una testa di serie più alta
-      const top=G.filter(g=>sd(g.w)).sort((a,b)=>sd(a.w)-sd(b.w))[0];
+      if(!big){
+        const up=G.filter(g=>av(g.l)-av(g.w)>=4).sort((a,b)=>av(b.l)-av(b.w)-av(a.l)+av(a.w))[0],top=G.slice().sort((a,b)=>av(b.w)-av(a.w))[0];
+        if(up) L.push(`Sorpresa: ${nm(up.w)}${md(up.w)} elimina ${nm(up.l)}${md(up.l)} <span class="nb">${up.s}.</span>`);
+        if(top&&top!==up&&RS[m.r+1]) L.push(`Tra gli altri il più forte rimasto è ${nm(top.w)}${md(top.w)}: passa <span class="nb">${top.s}.</span>`);
+      }
+      const up=big&&G.filter(g=>sd(g.l)&&(!sd(g.w)||sd(g.w)>sd(g.l))).sort((a,b)=>sd(a.l)-sd(b.l))[0]; // chi batte una testa di serie più alta
+      const top=big&&G.filter(g=>sd(g.w)).sort((a,b)=>sd(a.w)-sd(b.w))[0];
       if(up) L.push(`Sorpresa: fuori il n. ${sd(up.l)} ${nm(up.l)}. Passa ${nm(up.w)} ${up.s}.`);
       if(top&&top!==up) L.push(sd(top.w)===1?`Il n. 1 ${nm(top.w)} passa ${top.s}.`:`Il più forte ancora in gara è il n. ${sd(top.w)} ${nm(top.w)}: passa ${top.s}.`);
     }
-    const n=L.length,g=field(t,m.r),j=(m.i^1)*2,q=id=>nm(id)+(sd(id)?` (n. ${sd(id)})`:'');
+    const n=L.length,g=field(t,m.r),j=(m.i^1)*2,q=id=>nm(id)+(!big?md(id):sd(id)?` (n. ${sd(id)})`:'');
     if(RS[m.r+1]) L.push(`Se vinci, ${RS[m.r+1].a} trovi ${q(g[j])} o ${q(g[j+1])}.`);
     if(!L.length) return '';
     const from=m.r&&(RS[m.r-1].a==='in semifinale'?'dalle semifinali':RS[m.r-1].a.replace(/^a/,'da'));
@@ -578,5 +589,5 @@ const Tour=(()=>{
   });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR,addVs};
+  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR,addVs,balance};
 })();

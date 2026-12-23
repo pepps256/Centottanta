@@ -52,6 +52,7 @@ await throwAll(A,0,-100);await W(2500);
 await B.evaluate(()=>Cloud.sync());await W(500);
 await B.evaluate(()=>{Screens.closeAll();Social.openDaily()});await W(300);
 console.log('B classifica:',(await B.textContent('#dailyBody')).replace(/\s+/g,' ').match(/Classifica di oggi.{0,80}/)?.[0]);
+{const w=(await B.textContent('#dailyBody')).replace(/\s+/g,' ').match(/Classifica della settimana.{0,90}/)?.[0]||'';console.log((/Classifica della settimana ?1.*punti/.test(w)?'ok ':'NO ')+' B classifica della settimana:',w)}
 
 // B sfida A a Tripli 20 senza rete: la sfida parte quando torna la rete
 await B.evaluate(()=>{Screens.closeAll();Cloud.open()});await W(1500);await B.click('[data-f]');await W(500);
