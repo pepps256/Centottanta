@@ -19,7 +19,20 @@ const Prof=(()=>{
   /* via dal palmares i tornei vinti prima che gli avversari del Mondiale diventassero più forti (v89, 21/12/2026 alle 17:52 italiane).
      Comprende quelli prima del cambio di formato (v85), quando il Mondiale era a 8 giocatori con la finale a 2 set.
      Vale a ogni avvio, così anche un backup vecchio si ripulisce. Restano da parte in t.old; obiettivi e freccette non si toccano */
-  const FMT=Date.UTC(2026,11,21,16,52),FIN={naz:3,mondo:4},oldFmt=x=>x.d<FMT||FIN[x.l]&&x.s&&x.s[0]!==FIN[x.l];
+  const FMT=Date.UTC(2026,11,21,16,52),oldFmt=x=>x.d<FMT||x.l==='mondo'&&x.s&&x.s[0]!==4; // il nazionale è nato con il formato nuovo: per lui basta la data
+  /* dalla v117 alla v135 la pulizia toglieva per errore anche i nazionali vinti con il formato giusto: da t.old tornano nel palmares, con i conti e le strisce */
+  for(const P of Object.values(all)){const t=P.tours,isNaz=x=>x.l==='naz'&&!oldFmt(x),id=x=>x.l+x.d;if(!t?.old?.some(isNaz)) continue;
+    const L=t.list=t.list||[],had=new Set(L.map(id)),n0=L.length;
+    for(const x of t.old) if(isNaz(x)&&!had.has(id(x))){had.add(id(x));L.push(x)}
+    t.old=t.old.filter(x=>!isNaz(x));const n=L.length-n0;if(!n) continue;
+    L.sort((a,b)=>a.d-b.d);for(const k of ['played','won','finals','semis']) t[k]=(t[k]||0)+n;
+    t.best=Math.max(t.best||0,2);
+    // vittorie di fila: quelle dopo l'ultimo torneo perso o lasciato
+    const T=P.tour,since=up=>{const no=(P.hist||[]).filter(h=>h.tl&&!h.w&&(!up||h.tl!=='bar')).map(h=>h.d);if(T?.done&&!T.champ&&(!up||T.lvl!=='bar')) no.push(T.start);
+      const d=Math.max(0,...no);return L.filter(x=>x.d>d&&(!up||x.l!=='bar')).length};
+    t.row=Math.max(t.row||0,since(false));t.bestRow=Math.max(t.bestRow||0,t.row,1);
+    t.rowUp=Math.max(t.rowUp||0,since(true));t.bestRowUp=Math.max(t.bestRowUp||0,t.rowUp,1);
+    setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000)}
   for(const P of Object.values(all)){const t=P.tours,out=(t?.list||[]).filter(oldFmt),n=out.length;if(!n) continue;
     t.list=t.list.filter(x=>!oldFmt(x));t.old=[...(t.old||[]),...out];
     for(const k of ['played','won','finals','semis']) t[k]=Math.max(t.list.length,(t[k]||0)-n);
