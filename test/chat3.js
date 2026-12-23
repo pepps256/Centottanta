@@ -3,7 +3,7 @@ let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x??'')};
 (async()=>{const b=await chromium.launch();
 const mk=async(n,d)=>{const c=await b.newContext({...devices[d]});await c.addInitScript(n=>{if(!localStorage.getItem('fr-set'))localStorage.setItem('fr-set',JSON.stringify({tut:true,me:n,seenVer:999}))},n);const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));await p.goto(URL);await W(800);return p};
 const [A,B]=await Promise.all([mk('Dario','iPhone SE'),mk('Marco','iPhone 13')]);
-await A.evaluate(()=>Net.open());await W(300);await A.click('[data-n=create]');await A.click('[data-n=host]');
+await A.evaluate(()=>Net.open());await W(300);await A.click('[data-n=host]');
 for(let i=0;i<20;i++){await W(300);if(/^[A-Z0-9]{4}$/.test((await A.textContent('.ncode')).trim()))break}
 const code=(await A.textContent('.ncode')).trim();await B.evaluate(c=>Net.openJoin(c),code);
 for(let i=0;i<40;i++){await W(250);if(await A.evaluate(()=>S?.cfg.kind==='online')&&await B.evaluate(()=>S?.cfg.kind==='online'))break}

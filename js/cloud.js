@@ -115,13 +115,14 @@ const Cloud=(()=>{
   const fFlag=f=>okFlag(f?.fl);
 
   /* ---------- sincronizzazione ---------- */
-  let busy=null,lastErr='';
+  let busy=null,lastErr='',beat=0;
   function sync(){
     if(!on()) return Promise.resolve();
     return busy||(busy=(async()=>{
       try{
         await ensure();
         await flush();
+        if(Date.now()-beat>11e4){beat=Date.now();patch('users/'+acc.uid,{upd:beat},['upd'],true).catch(()=>{})} // sono in linea
         const me=acc.uid,[A,B,CI,CO]=await Promise.all([query('friends','a',me),query('friends','b',me),query('chals','to',me),query('chals','from',me)]);
         const ids=[...A.filter(x=>x.ok).map(x=>x.b),...B.filter(x=>x.ok).map(x=>x.a)];
         const friends=(await Promise.all(ids.map(uid=>getDoc('users/'+uid).then(d=>({uid,name:str(d.name,14),fl:okFlag(d.fl),code:str(d.code,6),upd:num(d.upd),s:str(d.s,400000)})).catch(()=>({uid,name:(A.find(x=>x.b===uid)?.bn)||(B.find(x=>x.a===uid)?.an)||'Amico',fl:'',s:''})))))
@@ -171,7 +172,9 @@ const Cloud=(()=>{
   async function add(raw){
     const code=normCode(raw),msg=$('fcMsg');
     const say=t=>{msgTxt=t;if($('fcMsg')) $('fcMsg').textContent=t};
-    if(code.length!==6) return say('Il codice ha 6 caratteri, per esempio K7Q-2MX.');
+    if(code.length===4){Screens.close('amici');return Net.openJoin(code)} // è il codice di una partita
+    if(code.length!==6) return say('Il codice di un amico ha 6 caratteri, quello di una partita 4.');
+    if(!on()){pendingCode=code;return say('È il codice di un amico: tocca «Attiva gli amici» e lo aggiungo.')}
     if(code===acc.code) return say('Questo è il tuo codice: mandalo a un amico.');
     say('Cerco…');
     try{
@@ -244,47 +247,54 @@ const Cloud=(()=>{
     code:`<path d="M9.5 4L7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16" ${ln}/>`
   };
   const ico=(k,t)=>`<i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24">${(t&&Screens.TRAIN_ICO[t])||ICO[k]}</svg></i>`; // t: l'icona dell'allenamento, se c'è
-  function open(){Screens.closeAll();msgTxt='';render();Screens.open('amici');if(on()) sync().catch(()=>{})}
+  /* chi ha l'app aperta lo segna ogni due minuti (vedi sync): dopo quattro non è più in linea */
+  const live4=f=>f.upd>Date.now()-4*6e4;
+  function seen(f){
+    const m=Math.floor((Date.now()-f.upd)/6e4),h=Math.floor(m/60),d=Math.floor(h/24);
+    return !f.upd?'':live4(f)?'in linea':(m<60?m+' minuti fa':h<24?(h===1?'un\'ora fa':h+' ore fa'):d===1?'ieri':d<30?d+' giorni fa':'più di un mese fa');
+  }
+  let pan=''; // il pannello aperto in fondo: 'add' (aggiungi un amico) o 'code' (partita con un codice)
+  function open(){Screens.closeAll();msgTxt='';pan='';render();Screens.open('amici');if(on()) sync().catch(()=>{})}
+  const field=(ph,go,lb)=>`<div class="nr"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" aria-label="${lb}"><button class="btn" type="button" data-c="add">${go}</button></div><p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>`;
+  /* partita con un codice da dettare: per chi non è tra gli amici */
+  const byCode=()=>`<div class="apan"><p>Per giocare in diretta con chiunque: uno crea la partita e detta il codice all'altro.</p><button class="btn main wide" type="button" data-c="new">Crea una partita</button><p class="or">oppure entra in quella di un altro</p>${field('Codice','Entra','Codice della partita')}</div>`;
+  const addPan=()=>`<div class="apan"><p>Manda il tuo codice: chi apre il link ti chiede l'amicizia, e tu accetti qui.</p>${acc.code?`<div class="mycode"><span>Il tuo codice<b>${fmtCode(acc.code)}</b></span><button class="btn main sm" type="button" data-c="share">Mandalo</button></div>`:''}<p class="or">oppure scrivi il suo</p>${field('Codice','Aggiungi','Codice di un amico')}${data.outReq.length?`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`:''}</div>`;
+  const no=(a,t)=>`<button class="btn ico no" type="button" ${a} aria-label="${t}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+  /* tutto quello che aspetta una risposta, in un solo elenco */
+  function forYou(){
+    const ns=Net.status(),L=[];
+    if(/^In /.test(ns)) L.push(`<div class="li hot">${ico('code')}<span class="gr"><b>La tua partita</b><small>${esc(ns)}</small></span><button class="btn main sm" type="button" data-c="net">Apri</button></div>`);
+    if(on()){
+      for(const c of invites()) L.push(`<div class="li hot">${ico('live')}<span class="gr"><b>${flagHTML(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>ti invita: ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button>${no(`data-ln="${c.id}"`,'Non ora')}</div>`);
+      for(const c of todo()) L.push(`<div class="li hot">${ico('sfida',c.t)}<span class="gr"><b>${flagHTML(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>ti sfida: ${esc(tName(c.t,c.par))}, da battere ${fmtScore(tById(c.t),c.v)}</small></span><button class="btn main sm" type="button" data-play="${c.id}">Gioca</button></div>`);
+      for(const r of data.inReq) L.push(`<div class="li hot"><i class="av" aria-hidden="true">${esc((r.name||'?')[0].toUpperCase())}</i><span class="gr"><b>${flagHTML(r.fl)}${esc(r.name)}</b><small>ti chiede l'amicizia</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button>${no(`data-rej="${r.id}"`,'Rifiuta')}</div>`);
+    }
+    return L.length?`<h3>Per te</h3><div class="lst">${L.join('')}</div>`:'';
+  }
+  const pbtn=(k,i,t)=>`<button class="btn" type="button" data-pan="${k}" aria-expanded="${pan===k}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${i}</svg>${t}</button>`;
   function render(){
     const b=$('amiciBody');if(!b) return;
+    let h=forYou();
     if(!on()){
-      b.innerHTML=`<p class="sub">Gioca con i tuoi amici, ognuno sul suo telefono.</p>
-        <ul class="feat">
-          <li>${ico('live')}<b>Partite live</b><span>501 o 301 in diretta, con i messaggi rapidi</span></li>
-          <li>${ico('sfida')}<b>Sfide</b><span>fai un allenamento: il tuo amico deve batterti</span></li>
-          <li>${ico('prof')}<b>Profili</b><span>le sue statistiche e il vostro testa a testa</span></li>
-        </ul>
+      h+=`<ul class="feat"><li>${ico('live')}<b>Partite in diretta</b><span>501 o 301, ognuno sul suo telefono</span></li>
+          <li>${ico('sfida')}<b>Sfide</b><span>fai un esercizio, il tuo amico prova a batterti quando vuole</span></li></ul>
         <button class="btn main wide" type="button" data-c="on">Attiva gli amici</button>
-        <p class="note">Niente email né password: le tue statistiche le vedono solo gli amici che accetti.</p>`+byCode();
-      return;
+        <p class="note">Niente email né password. Solo gli amici che accetti vedono le tue statistiche e quando sei in linea.</p>
+        <div class="apb">${pbtn('code',ICO.code,'Partita a codice')}</div>`+(pan==='code'?byCode():'');
+    }else{
+      const F=[...data.friends].sort((x,y)=>live4(y)-live4(x)||(y.upd||0)-(x.upd||0));
+      if(F.length) h+=(h?'<h3>I tuoi amici</h3>':'')+`<div class="lst">${F.map(f=>{const [w,l]=h2hRec(f),s=seen(f);
+          return `<button type="button" class="li fr" data-f="${f.uid}"><i class="av${live4(f)?' on':''}" aria-hidden="true">${esc((f.name||'?')[0].toUpperCase())}</i><span class="gr"><b>${flagHTML(f.fl)}${esc(f.name)}</b>${s?`<small${live4(f)?' class="onl"':''}>${s}</small>`:''}</span>${w+l?`<span class="tv"><b>${w}–${l}</b><small>tra voi</small></span>`:''}</button>`}).join('')}</div>`;
+      else h+=`<h3>Aggiungi il primo amico</h3>`;
+      const p=F.length?pan:pan||'add';
+      if(!F.length&&p==='add') h+=addPan();
+      h+=`<div class="apb">${F.length?pbtn('add','<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>','Nuovo amico'):p==='code'?pbtn('add','<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>','Nuovo amico'):''}${pbtn('code',ICO.code,'Partita a codice')}</div>`;
+      if(p==='code') h+=byCode();else if(F.length&&p==='add') h+=addPan();
+      if(lastErr) h+=`<p class="note">${esc(lastErr)}</p>`;else if(!acc.code) h+='<p class="note">Mi collego…</p>';
     }
-    const fl=f=>flagHTML(f);
-    let h='';
-    if(!acc.code) h+=`<p class="note">${lastErr?esc(lastErr):'Mi collego…'}</p>`;
-    /* prima le novità: richieste, inviti e sfide */
-    if(data.inReq.length) h+=`<h3>Richieste di amicizia</h3><div class="lst">${data.inReq.map(r=>`<div class="li hot"><span class="gr"><b>${fl(r.fl)}${esc(r.name)}</b><small>vuole essere tuo amico</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button><button class="btn sm" type="button" data-rej="${r.id}" aria-label="Rifiuta">No</button></div>`).join('')}</div>`;
-    const lv=invites();
-    if(lv.length) h+=`<h3>Inviti a giocare</h3><div class="lst">${lv.map(c=>`<div class="li hot">${ico('live')}<span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>partita live · ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button><button class="btn sm" type="button" data-ln="${c.id}" aria-label="Non ora">No</button></div>`).join('')}</div>`;
-    const td=todo();
-    if(td.length) h+=`<h3>Sfide da giocare</h3><div class="lst">${td.map(c=>`<button type="button" class="li hot" data-play="${c.id}">${ico('sfida',c.t)}<span class="gr"><b>${fl(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>${esc(tName(c.t,c.par))} · da battere: ${fmtScore(tById(c.t),c.v)}</small></span><em>Gioca</em></button>`).join('')}</div>`;
-    const add=`<div class="addc"><h3>Aggiungi un amico</h3>
-      <div class="nr"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" placeholder="Il suo codice" aria-label="Codice di un amico"><button class="btn main" type="button" data-c="add">Aggiungi</button></div>
-      <p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>
-      ${acc.code?`<div class="mycode"><span>Il tuo codice<b>${fmtCode(acc.code)}</b></span><button class="btn sm" type="button" data-c="share">Mandalo</button></div>`:''}
-      ${data.outReq.length?`<p class="note">In attesa di risposta: ${data.outReq.map(r=>`codice ${fmtCode(r.code)||'?'} <button class="lnk" type="button" data-rej="${r.id}">annulla</button>`).join(', ')}</p>`:''}</div>`;
-    if(data.friends.length){
-      h+=`<h3>I tuoi amici</h3><div class="lst">${data.friends.map(f=>{
-        const P=clean(f),a=P.g.darts?(P.g.pts/P.g.darts*3).toFixed(1):'–',n=td.filter(c=>c.from===f.uid).length,[w,l]=h2hRec(f);
-        return `<div class="li fr"><button type="button" class="gr frb" data-f="${f.uid}" aria-label="Profilo di ${esc(f.name)}"><i class="av" aria-hidden="true">${esc((f.name||'?')[0].toUpperCase())}</i><span><b>${fl(f.fl)}${esc(f.name)}</b><small>${P.g.games?'media '+a:'nessuna partita'}${w+l?` · tu ${w}–${l}`:''}${n?' · <b>'+n+(n===1?' sfida':' sfide')+' per te</b>':''}</small></span></button><button class="btn main sm" type="button" data-lp="${f.uid}" aria-label="Partita live con ${esc(f.name)}">Live</button></div>`}).join('')}</div>
-        <p class="note">Tocca un nome per profilo, sfide e testa a testa.</p>`+add;
-    }else h+=add.replace('<h3>Aggiungi un amico</h3>','<h3>Aggiungi il primo amico</h3><p class="note" style="margin-top:0">Scrivi il suo codice qui sotto, oppure mandagli il tuo.</p>');
-    h+=byCode()+(lastErr&&acc.code?`<p class="note">${esc(lastErr)}</p>`:'');
-    const v=$('fcIn')?.value||'';b.innerHTML=h;if(v) $('fcIn').value=v;
-  }
-  /* partita online con un codice da dettare: per chi non è tra gli amici (prima era la voce «Gioca online») */
-  function byCode(){
-    const ns=Net.status(),busy=/^In /.test(ns);
-    return `<div class="bycode${busy?' hot':''}">${ico('code')}<span><b>Gioca con un codice</b><small>${busy?esc(ns):'Con chi non è tra i tuoi amici'}</small></span><button class="btn${busy?' main':''} sm" type="button" data-c="net">${busy?'Apri':'Crea o entra'}</button></div>`;
+    if(b._h===h) return; // niente di nuovo: non si tocca, così la tastiera resta aperta
+    const i=$('fcIn'),v=i?.value||'',f=i&&document.activeElement===i;b._h=h;b.innerHTML=h;
+    if(v&&$('fcIn')){$('fcIn').value=v;if(f) $('fcIn').focus({preventScroll:true})}
   }
   let cur=null,dropArm=0,msgTxt='';
   /* testa a testa: le partite live con questo amico, dallo storico di questo telefono.
@@ -297,32 +307,33 @@ const Cloud=(()=>{
     const w=H.filter(x=>x.w).length,l=H.length-w,mean=a=>a.length?(a.reduce((s,v)=>s+v,0)/a.length).toFixed(1):'–';
     const R=H.slice(0,5),oa=R.filter(x=>x.oa!=null).map(x=>x.oa),dt=x=>new Date(x.d).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
     return `<h3>Testa a testa</h3>
-      <div class="v180 h2h"><div class="${w>=l?'top':''}"><b>${w}</b><span>Tu</span></div><em>–</em><div class="${l>=w?'top':''}"><b>${l}</b><span>${esc(f.name)}</span></div></div>
-      <div class="figs"><div class="fig"><b>${mean(R.map(x=>x.avg))}</b><span>la tua media${R.length>1?' nelle ultime '+R.length:''}</span></div>${oa.length?`<div class="fig"><b>${mean(oa)}</b><span>la sua media${oa.length>1?' nelle ultime '+oa.length:''}</span></div>`:''}</div>
-      <div class="lst">${R.map(x=>`<div class="li"><span class="gr"><b class="${x.w?'win':'loss'}">${x.w?'Vinta':'Persa'}${x.l&&x.l[0]+x.l[1]>1?' '+x.l[0]+'-'+x.l[1]:''}</b><small>${dt(x)} · ${x.m} · media tu ${x.avg}${x.oa!=null?', '+esc(f.name)+' '+x.oa:''}</small></span></div>`).join('')}</div>`;
+      <div class="v180 h2h"><div class="${w>=l?'top':''}"><b>${w}</b><span>Tu</span><small>media ${mean(R.map(x=>x.avg))}</small></div><em>–</em><div class="${l>=w?'top':''}"><b>${l}</b><span>${esc(f.name)}</span>${oa.length?`<small>media ${mean(oa)}</small>`:''}</div></div>
+      <div class="lst">${R.map(x=>`<div class="li"><span class="gr"><b class="${x.w?'win':'loss'}">${x.w?'Vinta':'Persa'}${x.l&&x.l[0]+x.l[1]>1?' '+x.l[0]+'–'+x.l[1]:''}</b><small>${x.m} · media ${x.avg}${x.oa!=null?' contro '+x.oa:''}</small></span><small>${dt(x)}</small></div>`).join('')}</div>`;
   }
+  const lv=()=>({m:SET.lv?.m||'501',l:SET.lv?.l||1}),lvTxt=L=>L.m+' · '+Net.legsName(L.l).toLowerCase();
   function profile(uid,refresh){
     const f=friend(uid);if(!f){Screens.close('fprof');return}
     cur=uid;const P=clean(f);
     const mine=[...data.chIn,...data.chOut].filter(c=>c.t&&(c.from===uid||c.to===uid)).sort((a,b)=>b.at-a.at).slice(0,10);
     const sc=mine.filter(c=>c.rat>0).map(outcome),w=sc.filter(o=>o.res==='vinta').length,l=sc.filter(o=>o.res==='persa').length;
     $('fpT').innerHTML=flagHTML(f.fl)+esc(f.name);
-    let h=`<p class="sub">Codice ${fmtCode(f.code)}${f.upd?' · aggiornato '+new Date(f.upd).toLocaleDateString('it-IT',{day:'numeric',month:'long'}):''}</p>`;
-    h+=`<div class="row" style="margin-top:4px"><button class="btn main" type="button" data-sfida>Sfida</button><button class="btn main" type="button" data-live>Partita live</button></div>`;
-    h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="lmode" value="${v}"${(SET.lv?.m||'501')===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
-      <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${(SET.lv?.l||1)===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset>
-      <div class="row"><button class="btn main" type="button" data-linv>Invita ${esc(f.name)}</button></div>
-      <p class="note">Gli arriva subito un invito: quando accetta giocate in diretta. Conta nelle tue statistiche.</p></div>`;
+    const L=lv(),op=refresh?['fpLive','fpGames'].filter(i=>$(i)&&!$(i).hidden):[]; // aggiornando, quello che era aperto resta aperto
+    let h=seen(f)?`<p class="sub${live4(f)?' onl':''}">${live4(f)?'In linea adesso':'Ultimo accesso '+seen(f)}</p>`:'';
+    h+=`<button class="btn main wide two" type="button" data-linv>Invita a giocare<small id="fpFmt">${lvTxt(L)}</small></button>
+      <p class="note fmt">${live4(f)?'Giocate in diretta.':'Non è in linea: l\'invito vale 10 minuti, meglio avvisare prima.'} <button class="lnk" type="button" data-live aria-expanded="false">Cambia gioco o lunghezza</button></p>`;
+    h+=`<div id="fpLive" hidden><fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="lmode" value="${v}"${L.m===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
+      <fieldset><legend>Lunghezza</legend><div class="seg">${[1,2,3].map(v=>`<label><input type="radio" name="llegs" value="${v}"${L.l===v?' checked':''}>${Net.legsName(v)}</label>`).join('')}</div></fieldset></div>`;
+    h+=`<button class="btn wide two" type="button" data-sfida aria-expanded="false">Manda una sfida<small>fai un esercizio adesso, ${esc(f.name)} risponde quando vuole</small></button>`;
     h+=`<div class="lst" id="fpGames" hidden>${GAMES().map(t=>`<button type="button" class="li" data-g="${t.id}">${ico('sfida',t.id)}<span class="gr"><b>${esc(t.n)}</b><small>${esc(gDesc(t))}</small></span><em>Gioca</em></button>`).join('')}</div>`;
     const hh=h2h(f);h+=hh;
-    if(!hh&&!mine.length) h+='<p class="note" style="margin-top:14px">Non avete ancora giocato insieme: inizia con una partita live o una sfida.</p>';
+    if(!hh&&!mine.length) h+='<p class="note" style="margin-top:14px">Non avete ancora giocato insieme.</p>';
     else h+=`<h3>Le vostre sfide${sc.length?` <small class="note">vinte ${w} · perse ${l}</small>`:''}</h3>`;
     h+=!hh&&!mine.length?'':mine.length?`<div class="lst">${mine.map(c=>{const o=outcome(c),me=c.from!==uid;
         return `<div class="li"${c.to===acc.uid&&c.rat==null?` data-play="${c.id}" role="button" tabindex="0"`:''}><span class="gr"><b>${esc(tName(c.t,c.par))}</b><small>${me?'sfida tua':'sfida sua'} · ${new Date(c.at).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}${o.res?' · '+o.res:''}</small></span><em class="${o.cls}">${o.txt}</em></div>`}).join('')}</div>`
       :'<p class="note">Ancora nessuna sfida tra voi.</p>';
     h+=`<h3>Le statistiche di ${esc(f.name)}</h3>`+Screens.statsHTML(P,'fr');
     h+=`<div class="row" style="margin-top:16px"><button class="btn" type="button" data-drop>Togli dagli amici</button></div>`;
-    $('fpBody').innerHTML=h;
+    $('fpBody').innerHTML=h;for(const i of op) $(i).hidden=false;
     if(!refresh) Screens.open('fprof');
   }
   /* ---------- partita live con un amico ---------- */
@@ -381,9 +392,11 @@ const Cloud=(()=>{
   /* ---------- eventi ---------- */
   $('amiciBody').addEventListener('click',e=>{
     const q=s=>e.target.closest(s);
-    if(q('[data-c=on]')){acc={...(acc||{}),on:true,out:acc?.out||[],seen:acc?.seen||[]};keep();render();sync().then(()=>{toast('Amici attivati');if(pendingCode){const c=pendingCode;pendingCode='';$('fcIn').value=fmtCode(c);add(c)}}).catch(()=>render());return}
+    if(q('[data-c=on]')){pan='';acc={...(acc||{}),on:true,out:acc?.out||[],seen:acc?.seen||[]};keep();render();sync().then(()=>{toast('Amici attivati');if(pendingCode){const c=pendingCode;pendingCode='';pan='add';render();$('fcIn').value=fmtCode(c);add(c)}}).catch(()=>render());return}
     if(q('[data-c=add]')) return add($('fcIn').value);
     if(q('[data-c=net]')){Screens.close('amici');return Net.open()}
+    if(q('[data-c=new]')){Screens.close('amici');return Net.create()}
+    const pb=q('[data-pan]');if(pb){pan=pan===pb.dataset.pan?'':pb.dataset.pan;msgTxt='';render();$('amiciBody').lastElementChild.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});return}
     if(q('[data-c=share]')){
       const link=APP_URL+'#amico-'+acc.code,txt=`Aggiungimi su Centottanta: il mio codice amico è ${fmtCode(acc.code)}. ${link}`;
       if(navigator.share) navigator.share({text:txt}).catch(()=>{});
@@ -396,19 +409,17 @@ const Cloud=(()=>{
     if(x=q('[data-play]')) return play(x.dataset.play);
     if(x=q('[data-lj]')) return liveJoin(x.dataset.lj);
     if(x=q('[data-ln]')) return liveNo(x.dataset.ln);
-    if(x=q('[data-lp]')){profile(x.dataset.lp);const g=$('fpLive');if(g){g.hidden=false;setTimeout(()=>g.scrollIntoView({behavior:'smooth',block:'nearest'}),250)}return} // Gioca: profilo con la partita live già aperta
     if(x=q('[data-f]')) return profile(x.dataset.f);
   });
   $('amiciBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='fcIn'){e.preventDefault();add(e.target.value)}});
+  $('fpBody').addEventListener('change',()=>{ // la prossima volta propone le stesse scelte
+    const v=n=>$('fpBody').querySelector(`[name=${n}]:checked`).value;SET.lv={m:v('lmode'),l:+v('llegs')};saveSet();$('fpFmt').textContent=lvTxt(lv());
+  });
   $('fpBody').addEventListener('click',e=>{
     const q=s=>e.target.closest(s);let x;
     if(q('[data-sfida]')){const g=$('fpGames');g.hidden=!g.hidden;$('fpLive').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
     if(q('[data-live]')){const g=$('fpLive');g.hidden=!g.hidden;$('fpGames').hidden=true;if(!g.hidden) g.scrollIntoView({behavior:'smooth',block:'nearest'});return}
-    if(q('[data-linv]')){
-      const m=$('fpBody').querySelector('[name=lmode]:checked').value,l=+$('fpBody').querySelector('[name=llegs]:checked').value;
-      SET.lv={m,l};saveSet(); // la prossima volta propone le stesse scelte
-      return liveInvite(cur,m,l);
-    }
+    if(q('[data-linv]')) return liveInvite(cur,lv().m,lv().l);
     if(x=q('[data-g]')) return challenge(cur,x.dataset.g);
     if(x=q('[data-play]')) return play(x.dataset.play);
     if(x=q('[data-drop]')){
@@ -421,10 +432,11 @@ const Cloud=(()=>{
   function openAdd(code){
     open();
     if(!on()){toast('Attiva gli amici per aggiungere '+fmtCode(normCode(code)));pendingCode=normCode(code);return}
-    setTimeout(()=>{$('fcIn').value=fmtCode(normCode(code));add(code)},300);
+    pan='add';render();setTimeout(()=>{$('fcIn').value=fmtCode(normCode(code));add(code)},300);
   }
   let pendingCode='';
-  const status=()=>!on()?'Partite live e sfide con i tuoi amici':pending()?pending()+' novità per te':data.friends.length?(data.friends.length===1?'1 amico':data.friends.length+' amici')+' · partite live e sfide':'Aggiungi il primo amico';
+  const onNow=()=>data.friends.filter(live4);
+  const status=()=>!on()?'Partite live e sfide con i tuoi amici':pending()?pending()+' novità per te':onNow().length?(onNow().length===1?onNow()[0].name+' è in linea':onNow().length+' amici in linea'):data.friends.length?(data.friends.length===1?'1 amico':data.friends.length+' amici')+' · partite live e sfide':'Aggiungi il primo amico';
   function resume(){if(on()){badge();setTimeout(()=>sync().catch(()=>{}),1500)}}
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});

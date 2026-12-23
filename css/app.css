@@ -353,17 +353,13 @@ details.achd .won>summary::after{width:8px;height:8px;flex:none;margin:-4px 0 0;
 /* Amici e online */
 .feat{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:8px}
 .feat li{display:grid;gap:2px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
-.feat .ti{grid-row:span 2;margin:0}#amici .li .ti,#fprof .li .ti,.bycode .ti{flex:none;margin:0}#amici,#fprof{--ico:#ff6b5e}
+.feat .ti{grid-row:span 2;margin:0}#amici .li .ti,#fprof .li .ti{flex:none;margin:0}#amici,#fprof{--ico:#ff6b5e}
 .feat b{font:400 17px/1.15 var(--slab);color:var(--cream)}.feat span{font-size:14px;color:var(--dim)}
 .btn.wide{width:100%}
 .frb{display:flex;align-items:center;gap:12px}.frb>span{min-width:0}.frb>span b,.frb>span small{display:block;overflow:hidden;text-overflow:ellipsis}
 .av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cream);color:#24170f;font:400 19px/1 var(--slab);font-style:normal}
-.addc{margin-top:6px}
 .mycode{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;margin-top:4px}
 .mycode span{display:grid;font-size:13px;color:var(--dim)}.mycode b{font:400 24px/1.1 var(--slab);letter-spacing:.1em;color:var(--cream);user-select:all}
-.bycode{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:18px}
-.bycode>span{display:grid;gap:2px;min-width:0;flex:1}.bycode b{font:400 17px/1.15 var(--slab);color:var(--cream)}.bycode small{font-size:13px;color:var(--dim)}
-.bycode.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
 details.tdet{margin:8px 0 4px}
 /* partita a tutto schermo: il tasto in basso ferma la partita e apre la schermata di pausa, con il simbolo al centro del bersaglio (--py) */
 #navBtn{flex:none}#navBtn[hidden]{display:none}
@@ -566,3 +562,14 @@ button.tp{width:100%;margin:0;border:0;border-radius:0;background:none;font:500 
 /* il nome, chiesto una volta nel primo riepilogo */
 .nmq{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}.nmq label{display:block;font:400 19px/1.2 var(--slab);color:var(--cream);margin-bottom:8px}.nmq .note{margin:8px 0 0}.nmq p{margin:0}
 #bkRem>b{display:block;font:400 19px/1.2 var(--slab);color:var(--cream)}#bkRem>p:not(.note){margin:5px 0 10px;font-size:15px;line-height:1.4}#bkRem .code{flex:1;min-width:0;margin:0;padding:9px 8px;font-size:14px;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
+/* amici e online */
+#amici .lst .li>.btn{margin:0}#amici .li .btn.no{flex:0 0 38px;width:38px;min-height:38px;padding:0;display:grid;place-items:center}#amici .li.hot{gap:10px}
+#amici .li small,#fprof .li small{font-size:14px;line-height:1.3}.li.fr{cursor:pointer}.li.fr::after{content:'';flex:none;width:9px;height:9px;border-right:2.5px solid var(--dim);border-top:2.5px solid var(--dim);transform:rotate(45deg);margin:0 3px 0 -2px}
+.av{position:relative}.av.on::after{content:'';position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;background:#41c777;box-shadow:0 0 0 3px #1a100a}.onl,.sub.onl{color:#6fdc98!important}
+.tv{flex:none;text-align:center;display:grid;gap:1px}.tv b{font:400 20px/1 var(--slab);color:var(--cream)}#amici .tv small{font-size:12.5px;color:var(--dim)}
+.apb{display:flex;gap:10px;margin-top:14px}.apb .btn{flex:1 1 0;min-width:0;min-height:52px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.15;font-size:15px}.apb svg{flex:none}.apb .btn[aria-expanded=true]{border-color:var(--cream)}
+.apan{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}h3+.apan{margin-top:0}.apan>p{margin:0 0 12px;font-size:15px;line-height:1.4}.apan .or{margin:12px 0 8px;font-size:14px;color:var(--dim)}.apan .note{margin:8px 0 0;font-size:14px;color:var(--dim)}.apan .note:empty{display:none}.apan .mycode{margin:0;background:rgba(0,0,0,.25)}
+.btn.two{display:grid;justify-items:center;gap:2px;padding:10px 14px;font-size:18px;line-height:1.2;margin:0}.btn.two small{font-size:14px;font-weight:500;opacity:.92}.btn.main.two small{opacity:1}#fprof .fmt{margin:8px 0 14px}#fpLive{margin:-4px 0 14px}#fpGames{margin-top:10px}
+.h2h small{display:block;font-size:14px;color:var(--dim);margin-top:2px}#netMsg:empty{display:none}
+.mycode b{white-space:nowrap}
+@media (max-width:360px){#amici h2{font-size:25px}#amici .li.hot{flex-wrap:wrap}#amici .li.hot .gr{flex:1 1 calc(100% - 60px)}#amici .li.hot>.btn.main{flex:1}.li.fr{gap:9px}.li.fr .gr b{font-size:16px}.apan .mycode{padding:10px 12px}.apan .mycode b{font-size:18px;letter-spacing:.04em}.apan .ncin{letter-spacing:.06em}#fpLive .seg span,#fpLive .seg label,#netBody .seg label{font-size:13px;padding-left:2px;padding-right:2px}}

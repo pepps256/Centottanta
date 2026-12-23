@@ -7,7 +7,7 @@ Aprono l'app in un browser vero (Chromium, con Playwright), giocano e controllan
 
 Servono Node, Playwright e Python 3. Registri e immagini finiscono in `test/out/`, che non va nel repository.
 
-Le prove online (`cloud1`, `live3`, `chat3`, `bk`, `rema`) non toccano mai il Firebase vero: usano l'emulatore, da avviare prima in un altro terminale (serve anche Java):
+Le prove online (`cloud1`, `live3`, `chat3`, `bk`, `rema`, `v144`) non toccano mai il Firebase vero: usano l'emulatore, da avviare prima in un altro terminale (serve anche Java):
 
     cd test/fb && npx firebase-tools emulators:start --only auth,firestore --project centottanta-154af
 

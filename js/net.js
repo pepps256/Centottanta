@@ -252,9 +252,7 @@ const Net=(()=>{
   /* ---------- finestra ---------- */
   function ui(){
     let h='';
-    if(view==='menu') h=`<p class="sub">Contro un amico, ognuno sul suo telefono: uno crea la partita, l'altro entra con il codice.</p>
-      <div class="col"><button class="btn main" type="button" data-n="create">Crea partita</button><button class="btn" type="button" data-n="joinv">Entra con un codice</button></div>`+
-      '';
+    if(view==='menu') h=`<div class="col"><button class="btn main" type="button" data-n="menu">Torna agli amici</button></div>`; // solo dopo un avviso: rifiuto, errore, partita chiusa
     else if(view==='create') h=`<fieldset><legend>Gioco</legend><div class="seg">${['501','301'].map(v=>`<label><input type="radio" name="nmode" value="${v}"${sel.mode===v?' checked':''}>${v}</label>`).join('')}</div></fieldset>
       <fieldset><legend>Lunghezza</legend><div class="seg">${LEGS.map(l=>`<label><input type="radio" name="nlegs" value="${l.v}"${sel.legs===l.v?' checked':''}>${l.n}</label>`).join('')}</div></fieldset>
       <div class="col"><button class="btn main" type="button" data-n="host">Crea il codice</button><button class="btn" type="button" data-n="menu">Indietro</button></div>`;
@@ -263,27 +261,25 @@ const Net=(()=>{
       <div class="col"><button class="btn" type="button" data-n="cancel">Annulla</button></div>
       ${ses?.code?'<p class="note">Non gli arriva? <button class="lnk" type="button" data-n="share">Mandagli il link</button></p>':''}`;
     else if(view==='wait') h=`<p class="sub">Il codice della partita:</p><div class="ncode" aria-label="Codice ${ses?.code.split('').join(' ')}">${ses?.code||'…'}</div>
-      <p class="note">Il tuo amico apre Gioca → Amici e online → Crea o entra con un codice e scrive questo codice. Oppure mandagli il link.</p>
+      <p class="note">Il tuo amico apre Gioca → Amici e online → Partita a codice e scrive questo. Oppure mandagli il link.</p>
       <div class="col"><button class="btn main" type="button" data-n="share">Manda il link</button><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
     else if(view==='joining') h=`<p class="sub">Partita <b>${esc(ses?.code||sel.code||'')}</b></p>
       <div class="col"><button class="btn" type="button" data-n="cancel">Annulla</button></div>`;
     else if(view==='join') h=`<p class="sub">Scrivi il codice che vedi sul telefono del tuo amico.</p>
       <div class="nr"><input class="tin ncin" id="nCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Codice della partita" value="${esc(sel.code||'')}"><button class="btn main" type="button" data-n="join">Entra</button></div>
       <div class="col"><button class="btn" type="button" data-n="menu">Indietro</button></div>`;
-    $('netBody').innerHTML=h+`<p class="note" id="netMsg" role="status">${msg}</p>`;
+    const m=`<p class="note" id="netMsg" role="status">${msg}</p>`;$('netBody').innerHTML=view==='menu'?m+h:h+m;
   }
   $('netBody').addEventListener('click',e=>{
     const b=e.target.closest('[data-n]');if(!b) return;
     const a=b.dataset.n;
-    if(a==='create'){view='create';msg='';ui()}
-    else if(a==='joinv'){view='join';msg='';ui();setTimeout(()=>$('nCode')?.focus(),50)}
-    else if(a==='menu'){view='menu';msg='';ui()}
+    if(a==='menu'){Screens.close('net');Cloud.open()}
     else if(a==='host'){
       sel.mode=$('netBody').querySelector('[name=nmode]:checked').value;sel.legs=+$('netBody').querySelector('[name=nlegs]:checked').value;
       setMsg('Creo la partita…');host();
     }
     else if(a==='join'){sel.code=$('nCode').value;join(sel.code)}
-    else if(a==='cancel'){leave();view='menu';setMsg('')}
+    else if(a==='cancel'){leave();Screens.close('net');Cloud.open()}
     else if(a==='share') shareLink();
   });
   $('netBody').addEventListener('input',e=>{if(e.target.id==='nCode'){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)}});
@@ -295,7 +291,7 @@ const Net=(()=>{
   }
   function open(){
     if(ses&&!ses.gid&&ses.code) view=ses.role==='host'?'wait':'joining';
-    else if(!live()){view='menu';msg=''}
+    else if(!live()){view='create';msg=''}
     ui();Screens.open('net');
   }
   /* invito dagli Amici: crea la partita e restituisce il codice da mandare all'amico */
@@ -311,5 +307,6 @@ const Net=(()=>{
   const legsName=v=>(LEGS.find(l=>l.v===v)||LEGS[0]).n;
   /* link ricevuto: #online-K7Q2 */
   function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code)}
-  return {chatUI,open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
+  const create=()=>{if(live()) return toast('Sei già in una partita online');open()};
+  return {chatUI,create,open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
 })();

@@ -14,7 +14,7 @@ await B.fill('#fcIn',codeA);await B.click('[data-c=add]');await W(2000);
 await A.evaluate(()=>Cloud.sync());await W(500);await A.click('[data-acc]');await W(2000);
 await B.evaluate(()=>Cloud.sync());await W(500);
 // A invita B dal profilo
-await A.evaluate(()=>Cloud.sync());await W(500);await A.screenshot({path:D+'l_list.png'});await A.click('[data-lp]');await W(800);
+await A.evaluate(()=>Cloud.sync());await W(500);await A.screenshot({path:D+'l_list.png'});await A.click('[data-f]');await W(400);await A.click('[data-live]');await W(400);
 console.log('opzioni aperte:',await A.isVisible('#fpLive'));
 await A.click('#fpLive label:has([value="301"])');await A.click('#fpLive label:has([name=llegs][value="2"])');
 await A.screenshot({path:D+'l_a_opts.png'});
@@ -34,11 +34,11 @@ console.log('debug',await A.evaluate(async()=>{await Cloud.sync();return JSON.st
 console.log('invito cancellato?',await A.evaluate(()=>Cloud._dbg().data.chOut.length),'->',await A.evaluate(async()=>{await Cloud.sync();return Cloud._dbg().data.chOut.filter(c=>c.live).length}));
 // esci online e prova il rifiuto
 await A.evaluate(()=>{Net.leave();App.defaultGame()});await B.evaluate(()=>{Net.leave();App.defaultGame()});await W(800);
-await A.evaluate(()=>{Screens.closeAll();Cloud.open()});await W(1500);await A.click('[data-lp]');await W(800);console.log('ricorda:',await A.evaluate(()=>document.querySelector('[name=lmode]:checked').value+' '+document.querySelector('[name=llegs]:checked').value));await A.click('[data-linv]');await W(2500);
+await A.evaluate(()=>{Screens.closeAll();Cloud.open()});await W(1500);await A.click('[data-f]');await W(400);await A.click('[data-live]');await W(400);console.log('ricorda:',await A.evaluate(()=>document.querySelector('[name=lmode]:checked').value+' '+document.querySelector('[name=llegs]:checked').value));await A.click('[data-linv]');await W(2500);
 for(let i=0;i<40;i++){await W(500);if(await B.isVisible('#linv'))break}
 await B.click('#linvNo');await W(500);
 for(let i=0;i<40;i++){await W(500);if(/non può giocare/.test(await A.textContent('#netMsg')))break}
 console.log('A dopo rifiuto:',await A.textContent('#netMsg'));
-console.log('dopo rifiuto torna al menu:',await A.isVisible('#netBody [data-n=create]'));await W(1500);
+console.log('dopo rifiuto torna al menu:',await A.isVisible('#netBody [data-n=menu]'));await W(1500);
 console.log('A inviti rimasti',await A.evaluate(async()=>{await Cloud.sync();return Cloud._dbg().data.chOut.filter(c=>c.live).length}));
 console.log('errs',A.errs,B.errs);await b.close();})();

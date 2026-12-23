@@ -8,11 +8,11 @@ const mk=async(name)=>{const c=await b.newContext({...devices['iPhone 13']});
   await p.goto(URL);await W(800);return p};
 const A=await mk('Dario'),B=await mk('Marco');
 await A.evaluate(()=>{closeAll();Net.open()});await W(200);
-await A.click('[data-n=create]');await A.click('#netBody label:has([value="301"])');await A.click('#netBody label:has([name=nlegs][value="1"])');await A.click('[data-n=host]');
+await A.click('#netBody label:has([value="301"])');await A.click('#netBody label:has([name=nlegs][value="1"])');await A.click('[data-n=host]');
 await A.waitForSelector('.ncode');await W(1500);
 const code=(await A.textContent('.ncode')).trim();console.log('codice',code,'|',await A.textContent('#netMsg'));
 await A.screenshot({path:'out/on_wait.png'});
-await B.evaluate(()=>{closeAll();Net.open()});await B.click('[data-n=joinv]');await B.fill('#nCode',code.toLowerCase());await B.click('[data-n=join]');
+await B.evaluate(()=>{closeAll();Cloud.open()});await B.click('[data-pan=code]');await B.fill('#fcIn',code.toLowerCase());await B.click('[data-c=add]');
 for(let i=0;i<40;i++){await W(250);if(await A.evaluate(()=>S.cfg.kind==='online')&&await B.evaluate(()=>S.cfg.kind==='online'))break}
 const st=p=>p.evaluate(()=>({cur:S.cur,sc:S.P.map(q=>q.score),legs:S.P.map(q=>q.legsTotal||0),darts:S.P.reduce((a,q)=>a+q.st.darts,0),done:S.done,names:S.P.map(q=>q.name+(q.net?'*':'')),mode:$('mode').textContent,hint:$('hint').innerText}));
 console.log('A',JSON.stringify(await st(A)));console.log('B',JSON.stringify(await st(B)));
