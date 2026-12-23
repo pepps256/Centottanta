@@ -261,7 +261,7 @@ function modeLabel(S){
   const c=S.cfg;
   if(c.kind==='tutorial') return 'Tutorial';
   if(c.mode==='train') return (c.kind==='daily'?'Sfida del giorno · ':c.kind==='challenge'?'Sfida · ':'')+tName(c.sub,c.par);
-  const base=c.mode+(c.dout?' · doppio':'')+(c.diff===0?' · mano ferma':'');
+  const base=c.mode+(c.dout?' · doppio':'')+(c.diff===0?' · mano ferma':c.diff===2&&c.kind==='quick'?' · mano tremante':'');
   if(c.kind==='tour') return 'Torneo · '+Tour.rsh(c.tour);
   if(c.kind==='online') return 'Online · '+base;
   return base;

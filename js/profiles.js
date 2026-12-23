@@ -100,7 +100,7 @@ const Prof=(()=>{
   }
   const HV=['td','pts','best','t180','t140','dAtt','dHit','hiCo','bestLeg'];
   const histP=(v,name)=>({name,dart:v[0],st:Object.fromEntries(HV.map((k,i)=>[k,+v[i+1]||0]))});
-  /* partite veloci di fila vinte (+) o perse (−) allo stesso livello, anche con la mano ferma: servono solo a proporre un livello diverso */
+  /* partite veloci di fila vinte (+) o perse (−) allo stesso livello, anche con la mano ferma o tremante: servono solo a proporre un livello diverso */
   function streak(S){
     const c=S.cfg;if(c.kind!=='quick'||!S.P[1]?.cpu||!LVL[c.lvl]) return null;
     const P=get(S.P[0].name),k=c.lvl+'/'+(c.diff??1),w=S.winner===0,x=P.sk?.k===k?P.sk.n:0;

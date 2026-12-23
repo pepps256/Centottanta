@@ -63,7 +63,7 @@ const Screens=(()=>{
   /* ---------- partita veloce ---------- */
   $('lvlSeg').innerHTML=LVL_ORD.map(i=>`<label><input type="radio" name="lvl" id="l${i}" value="${i}"${i===1?' checked':''}><span>${LVL[i].n}<small>media circa ${LVL[i].avg}</small></span></label>`).join('');
   function sync(){
-    $('diffNote').hidden=!$('d0').checked;
+    $('diffNote').hidden=$('d1').checked;
     const lg=+document.querySelector('input[name=legs]:checked').value,st=+document.querySelector('input[name=sets]:checked').value;
     $('fmtNote').textContent=st>1?`Ogni set va a chi vince prima ${lg} leg; la partita a chi vince prima ${st} set.`:lg>1?`Vince chi arriva prima a ${lg} leg (al meglio di ${2*lg-1}).`:'Una sola leg: chi chiude per primo vince.';
   }
@@ -162,7 +162,7 @@ const Screens=(()=>{
     if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
     if(rec.prog?.length) body+='<h3>Obiettivi in corso</h3>'+rec.prog.map(x=>`<details class="pg"><summary><b>${x.a.n}</b><em>${x.c} su ${x.t}</em><span class="bar"><i style="width:${(x.b/x.t*100).toFixed(1)}%"></i><i class="up" style="width:${((x.c-x.b)/x.t*100).toFixed(1)}%"></i></span></summary><p>${x.a.d}</p></details>`).join('');
-    if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
+    if(rec.easy) body='<p class="note">Partita con la <b>mano '+(c.diff===2?'tremante':'ferma')+'</b>: non conta nelle statistiche e non sblocca obiettivi o freccette.</p>'+body;
     if(rec.sk){const k=rec.sk,L=LVL[k.lvl];body=`<div class="skb"><p><b>${Math.abs(k.n)} ${k.n>0?'vittorie':'sconfitte'} di fila</b> al livello ${LVL[c.lvl].n}</p><button class="btn" type="button" id="sumLvl">Prova ${L.n}</button></div>`+body}
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;

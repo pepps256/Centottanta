@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    137:['Partita veloce: con la mano tremante la partita non conta nelle statistiche, come con la mano ferma'],
     136:['Palmares: i tornei nazionali vinti non spariscono più, e quelli spariti tornano da soli'],
     135:['Tornei: tocca un giocatore nel tabellone per la sua scheda','Statistiche: l\'andamento della media anche su 50 partite o su tutte','Obiettivi da raggiungere più facili da leggere'],
     134:['Mondiale: le notizie del turno e chi puoi trovare al prossimo','«Personalizza il mondiale»: cerca un giocatore o guarda solo quelli cambiati','Dopo tre vittorie o tre sconfitte di fila puoi provare un altro livello','Scorrendo i pannelli, la × non copre più i testi'],

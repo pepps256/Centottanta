@@ -198,8 +198,9 @@ function newLeg(){
 }
 /* chi ha giocato meno di 3 partite vede ancora come si tira */
 const newbie=()=>{const P=Prof.get(SET.me);return (P.g.games||0)+Object.keys(P.train||{}).length<3};
-/* mano ferma: partita per divertirsi, non conta per statistiche e freccette da sbloccare */
-const easy=()=>S&&S.cfg.diff===0;
+/* mano ferma o tremante: partita per divertirsi, non conta per statistiche, obiettivi e freccette da sbloccare.
+   La tremante si sceglie solo in Partita veloce: altrove (tornei, allenamenti, online) può esserci solo da una vecchia impostazione, e lì si conta */
+const easy=()=>S&&(S.cfg.diff===0||S.cfg.diff===2&&S.cfg.kind==='quick');
 function matchWon(wow){
   S.done=true;S.winner=S.cur;S.pause=false;
   stopCpu();render();save();
