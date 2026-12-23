@@ -181,14 +181,14 @@ const Screens=(()=>{
     if(rec.sk){const k=rec.sk,L=LVL[k.lvl];body=`<div class="skb"><p><b>${Math.abs(k.n)} ${k.n>0?'vittorie':'sconfitte'} di fila</b> al livello ${LVL[c.lvl].n}</p><button class="btn" type="button" id="sumLvl">Prova ${L.n}</button></div>`+body}
     const ask=isTu(SET.me)&&!SET.nq; // il nome si chiede una volta sola, dopo la prima partita
     if(ask){SET.nq=1;saveSet();body=`<form class="nmq" id="nmF" autocomplete="off"><label for="nmI">Come ti chiami?</label><div class="nr"><input class="tin" id="nmI" maxlength="14" autocomplete="nickname" placeholder="Il tuo nome"><button class="btn main" type="submit">Salva</button></div><p class="note" id="nmM" role="status">Compare nel punteggio e nei tornei. Lo cambi quando vuoi dal profilo.</p></form>`+body}
-    if(!ask&&!rec.sk&&!rec.tour?.champ) body=Backup.remind()+body; // mai insieme ad altri avvisi o alla coppa
+    if(!ask&&!rec.sk&&!rec.tour?.champ&&c.mode!=='train') body=Backup.remind()+body; // mai insieme ad altri avvisi o alla coppa, né sopra il punteggio di un allenamento
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;
     $('sumHead').querySelector('.fx').innerHTML=mood==='won'?confetti():'';
     Nav.focus(false);
-    $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id?'none':''; // le sfide ricevute dagli amici si giocano una volta
+    $('sumAgain').style.display=c.kind==='daily'||c.cloud?.id&&!Cloud.canBack(c)?'none':''; // le sfide ricevute dagli amici si giocano una volta, ma si possono rilanciare
     Cloud.touch();
-    $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.mode==='train'?'Riprova':'Rivincita';
+    $('sumAgain').textContent=c.kind==='tour'?(rec.tour?.next?'Prossima partita':'Tabellone'):c.cloud?.id?'Rilancia':c.mode==='train'?'Riprova':'Rivincita';
     open('sum');App.keepData();
   }
   const confetti=()=>Array.from({length:22},(_,i)=>`<i style="left:${Math.round(i*4.6+Math.random()*4)}%;background:${['#efe0bb','#e2332f','#1f9e55','#ffd27a'][i%4]};animation-delay:${(Math.random()*.7).toFixed(2)}s;animation-duration:${(1.9+Math.random()*1.2).toFixed(2)}s"></i>`).join('');
@@ -251,6 +251,7 @@ const Screens=(()=>{
     const c=S.cfg;
     if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
     if(c.kind==='online') return Net.rematch();
+    if(c.cloud?.id) return Cloud.back(c);
     const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
     delete n.ready;if(n.kind==='quick') n.first=1-(S.first||0);
     newGame(n);

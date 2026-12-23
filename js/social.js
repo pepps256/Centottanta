@@ -68,7 +68,7 @@ const Social=(()=>{
   function compare(t,res,ch){
     const win=better(t,res,ch.v)&&res!=null,tie=res===ch.v;
     return `<div class="figs"><div class="fig"><b>${fmtScore(t,res)}</b><span>tu</span></div><div class="fig"><b>${fmtScore(t,ch.v)}</b><span>${esc(ch.from)}</span></div></div>
-      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> ${esc(ch.from)} vede il risultato tra i suoi amici.</p>`;
+      <p class="note"><b>${tie?'Pari! Serve la bella.':win?'Hai vinto la sfida!':'Questa volta vince '+esc(ch.from)+'.'}</b> ${esc(ch.from)} riceve il risultato.</p>`;
   }
 
   /* ---------- immagine e testo da condividere ---------- */

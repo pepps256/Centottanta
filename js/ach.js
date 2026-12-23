@@ -191,11 +191,14 @@ const Ach=(()=>{
     let h=`<details class="achd"><summary>Obiettivi <em>${n} / ${LIST.length}</em></summary>`;
     for(const [t,L] of GROUPS){
       h+=`<h3>${t} <em>${L.filter(a=>a.id in P.ach).length} / ${L.length}</em></h3><div class="ach">`;
-      for(const a of L){
-        const ok=a.id in P.ach,[c,t]=at(a,P),dt=P.ach[a.id];
-        const pr=!ok&&t>1?`<span class="bar"><i style="width:${Math.min(100,Math.round(c/t*100))}%"></i></span><small>${Math.min(c,t)} su ${t}</small>`:'';
-        const when=ok?`<small>${dt?'il '+new Date(dt).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'già raggiunto'}</small>`:'';
-        h+=`<div class="ac${ok?' ok':''}"${ok&&!ro?` data-again="${a.id}" role="button" tabindex="0"`:''}><span class="md" aria-hidden="true">${ok?'★':''}</span><div><b>${a.n}</b><span>${a.d}</span>${when}${pr}</div></div>`;
+      const far=a=>{const [c,t]=at(a,P);return c/t}; // prima quelli da raggiungere, dal più vicino; quelli già presi in fondo, su una riga
+      for(const a of L.filter(a=>!(a.id in P.ach)).sort((x,y)=>far(y)-far(x))){
+        const [c,t]=at(a,P),pr=t>1?`<span class="bar"><i style="width:${Math.min(100,Math.round(c/t*100))}%"></i></span><small>${Math.min(c,t)} su ${t}</small>`:'';
+        h+=`<div class="ac"><span class="md" aria-hidden="true"></span><div><b>${a.n}</b><span>${a.d}</span>${pr}</div></div>`;
+      }
+      for(const a of L.filter(a=>a.id in P.ach)){
+        const dt=P.ach[a.id];
+        h+=`<div class="ac ok"${!ro?` data-again="${a.id}" role="button" tabindex="0"`:''}><span class="md" aria-hidden="true">★</span><b>${a.n}</b><small>${dt?new Date(dt).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'fatto'}</small></div>`;
       }
       h+='</div>';
     }
