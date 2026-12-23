@@ -346,6 +346,29 @@ const Tour=(()=>{
     const x=book(P())[id];if(!x||x.n!==nameOf(id)) return '';
     return `<p class="prec">Precedenti: <b>${x.w}</b> ${x.w===1?'vinta':'vinte'}, <b>${x.l}</b> ${x.l===1?'persa':'perse'}<span>l'ultima ${x.r?'vinta':'persa'}${x.s?' '+x.s[0]+'–'+x.s[1]:''}${x.t?' · '+esc(x.t):''}</span></p>`;
   }
+  /* paese e descrizione. Se l'hai rinominato, quella del personaggio non c'entra */
+  function about(id){
+    const o=opp(id),c=cust(id),from=!o.from?'':c?.fl||c?.n?(FLAGS.find(x=>x[0]===flagOf(id))||[,''])[1]:o.from,bio=c?.n?'':o.bio||'';
+    return from||bio?`<p class="note">${from?'<b>'+esc(from)+(bio?'.':'')+'</b> ':''}${esc(bio)}</p>`:'';
+  }
+  /* scheda di un giocatore del tabellone: chi è, i vostri precedenti e il suo percorso nel torneo */
+  function player(id){
+    const t=T(),o=opp(id);if(!t||!o||!t.draw.includes(id)) return;
+    const RS=rounds(t),L=[];let state='Ancora in gara';
+    for(let r=0;r<RS.length;r++){
+      const f=field(t,r),i=f.indexOf(id);if(i<0) break;
+      const v=f[i^1],x=t.res[r]?.[i>>1],w=x&&x.w===id;
+      L.push(`<div class="li"><span class="gr"><b>${RS[r].n}</b><span>${flagHTML(flagOf(v))}${esc(nameOf(v))}</span></span>`+(x?`<em class="${w?'win':'loss'}">${x.s[i&1]}–${x.s[i&1^1]}${RS[r].sets>1?' set':''}</em>`:`<em class="td">${t.done?'non giocata':'da giocare'}</em>`)+'</div>');
+      if(!x){if(t.done) state='Torneo interrotto';break}
+      if(!w){state='Fuori '+RS[r].a;break}
+      if(r===RS.length-1) state='Ha vinto il torneo';
+    }
+    $('pcT').innerHTML=flagHTML(flagOf(id))+' '+esc(nameOf(id));
+    $('pcBody').innerHTML=`<div class="pcf"><div><b>${o.avg}</b><span>media</span></div>${t.sd?.[id]?`<div><b>${t.sd[id]}</b><span>testa di serie</span></div>`:''}</div>${about(id)}`+
+      `<h3>Tra voi</h3>${precHTML(id)||'<p class="note">Nessun precedente: non vi siete ancora incontrati.</p>'}`+
+      `<h3>In questo torneo <em>${state}</em></h3><div class="lst">${L.join('')}</div>`;
+    Screens.open('pcard');
+  }
   function view(){
     const t=T(),run=t&&!t.done;
     $('tourNext').hidden=!run;
@@ -356,13 +379,11 @@ const Tour=(()=>{
       $('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=rounds(t)[m.r];
-      const o=opp(m.o),g=P().g,cn=id=>(FLAGS.find(x=>x[0]===flagOf(id))||[,''])[1];
+      const o=opp(m.o),g=P().g;
       const side=(id,av,sub)=>`<div class="vsp${id===ME?' me':''}">${flagHTML(flagOf(id))}<b${/[^\s-]{12}/.test(nameOf(id))?' class="lng"':''}>${esc(nameOf(id))}</b><span class="av3">${av}</span><small>${sub}</small></div>`;
       $('tourVs').innerHTML=`<p class="vst"><b>${R.n}</b><span>${esc(lvl(t).n)} · ${R.f}</span></p><div class="vsr">`+
         side(ME,g.darts?(g.pts/g.darts*3).toFixed(0):'–','la tua media')+'<em aria-label="contro">vs</em>'+side(m.o,o.avg,'media'+(t.sd?.[m.o]?' · n. '+t.sd[m.o]:''))+'</div>'+precHTML(m.o);
-      // rinominato: la descrizione del personaggio non c'entra
-      const from=o.from&&!cust(m.o)?.fl&&!cust(m.o)?.n?o.from:o.from?cn(m.o):'',bio=cust(m.o)?.n?'':o.bio||'';
-      $('tourBio').innerHTML=from||bio?`<p class="note">${from?'<b>'+esc(from)+'.</b> ':''}${esc(bio)}</p>`:'';
+      $('tourBio').innerHTML=about(m.o);
       $('tourBody').innerHTML=path(t,m.r)+news(t,m)+bracket(t,m.r);
       const c=cfgOf(t,m);$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
@@ -414,7 +435,7 @@ const Tour=(()=>{
   function bracket(t,now){
     const RS=rounds(t),big=t.draw.length>16;
     const sd=id=>t.sd?.[id]?`<small class="sd">${t.sd[id]}</small>`:'';
-    const tm=(res,a,b)=>{const nm=(id,k)=>`<span class="tp${res&&res.w===id?' w':''}${id===ME?' me':''}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}${sd(id)}</span>${res?' <em>'+res.s[k]+'</em>':''}</span>`;
+    const tm=(res,a,b)=>{const nm=(id,k)=>{const b=id!==ME;return `<${b?`button type="button" data-pl="${id}"`:'span'} class="tp${res&&res.w===id?' w':''}${b?'':' me'}"><span>${flagHTML(flagOf(id))}${esc(nameOf(id))}${sd(id)}</span>${res?' <em>'+res.s[k]+'</em>':''}</${b?'button':'span'}>`};
       return `<div class="tm">${nm(a,0)}${nm(b,1)}</div>`};
     const H=RS.map((R,r)=>{
       if(r>0&&!t.res[r-1]?.length) return '';
@@ -424,12 +445,12 @@ const Tour=(()=>{
       return `<h3>${R.n}</h3>`+(mine?`<div class="tb">${mine}</div>`:'')+
         `<details class="achd sm tdet"><summary>${t.res[r].length?'Tutti i risultati':'Tutti gli incontri'} <em>${rows.length}</em></summary><div class="tb">${rows.join('')}</div></details>`;
     });
-    if(now!=null) return H[now]+(now?`<details class="achd"><summary>Turni già giocati <em>${now}</em></summary>${H.slice(0,now).join('')}</details>`:'');
+    if(now!=null) return H[now]+'<p class="note">Tocca un giocatore per vedere la sua scheda.</p>'+(now?`<details class="achd"><summary>Turni già giocati <em>${now}</em></summary>${H.slice(0,now).join('')}</details>`:'');
     return H.join('')+(t.done&&t.res[RS.length-1]?.length?`<p class="note">Vincitore: ${flagHTML(flagOf(t.res[RS.length-1][0].w))}<b>${esc(nameOf(t.res[RS.length-1][0].w))}</b></p>`:'');
   }
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
   function open(){view();Screens.open('tour');$('tour').querySelector('.sheet').scrollTop=0}
-  $('tourBody').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b) return;create(b.dataset.lv);view()});
+  $('tourBody').addEventListener('click',e=>{const q=e.target.closest('[data-pl]');if(q) return player(q.dataset.pl);const b=e.target.closest('[data-lv]');if(!b) return;create(b.dataset.lv);view()});
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{
     if(!quitArm){$('tourQuit').textContent='Tocca ancora per ritirarti';quitArm=setTimeout(disarm,3000);return}

@@ -26,6 +26,7 @@ function newGame(cfg){
   if(S.bull) toast('Tiro al centro',true,'chi va più vicino al Bull inizia');
   else if(S.P.length>1) toast(startsTxt(),true);
   else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da Tornei');
+  else if($('toast').classList.contains('big')){clearTimeout(tt);$('toast').className=''} // via la scritta della partita di prima
   emit('newgame',S);
 }
 function save(){store.set('game',S)}

@@ -266,12 +266,24 @@ const Screens=(()=>{
       `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="#c8201f" stroke="#efe0bb" stroke-width="2"/>`+
       `<text x="${f(Math.max(18,Math.min(x,300)))}" y="${f(y-9)}" text-anchor="middle">${txt}</text></svg>`;
   }
-  /* medie partita per partita (fino a 20), con la media di sempre tratteggiata e la partita migliore segnata */
-  function trend(P,all){
-    const A=P.hist.slice(-20).map(h=>+h.avg).filter(v=>v>=0);if(A.length<3) return '';
-    const top=Math.max(...A);
-    return line(A,all,A.lastIndexOf(top),top.toFixed(1),`Media delle ultime ${A.length} partite: la migliore ${top.toFixed(1)}, l'ultima ${A.at(-1).toFixed(1)}`)+
-      `<p class="tl"><span>ultime ${A.length} partite</span><span>l'ultima</span></p>`;
+  /* andamento della media, con quella di sempre tratteggiata. Fino a 20 partite: una per una, con la migliore segnata.
+     Sui periodi lunghi ogni punto è la media di più partite di fila, così si vede la direzione e non i singoli alti e bassi */
+  function trend(P,all,own){
+    const H=P.hist.filter(h=>+h.avg>=0),n=H.length;if(n<3) return '';
+    const O=own&&n>20?[20,...(n>50?[50]:[]),n]:[20],k=own&&SET.trn?SET.trn==='all'?n:+SET.trn:20,sel=O.includes(k)?k:O.at(-1),A=H.slice(-sel);
+    let g;
+    if(sel<=20){
+      const V=A.map(h=>+h.avg),top=Math.max(...V);
+      g=line(V,all,V.lastIndexOf(top),top.toFixed(1),`Media delle ultime ${V.length} partite: la migliore ${top.toFixed(1)}, l'ultima ${V.at(-1).toFixed(1)}`)+
+        `<p class="tl"><span>ultime ${V.length} partite</span><span>l'ultima</span></p>`;
+    }else{
+      const w=Math.max(5,Math.round(sel/15)),pt=h=>h.pts!=null?h.pts:h.avg*(h.darts||0)/3,V=[];
+      for(let i=w;i<=sel;i++){const q=A.slice(i-w,i),d=q.reduce((a,h)=>a+(h.darts||0),0);V.push(d?q.reduce((a,h)=>a+pt(h),0)/d*3:q.reduce((a,h)=>a+ +h.avg,0)/w)}
+      g=line(V,all,V.length-1,V.at(-1).toFixed(1),`Andamento sulle ultime ${sel} partite, ${w} alla volta: da ${V[0].toFixed(1)} a ${V.at(-1).toFixed(1)}`)+
+        `<p class="tl"><span>ultime ${sel} partite</span><span>media di ${w} alla volta</span></p>`;
+    }
+    const lab=v=>v===n&&v!==20&&v!==50?(P.g.games>n?n:'Tutte'):v;
+    return `<div class="trd">${g}${O.length>1?`<div class="trs" role="group" aria-label="Quante partite">${O.map(v=>`<button type="button" data-rg="${v===n?'all':v}" aria-pressed="${v===sel}">${lab(v)}</button>`).join('')}</div>`:''}</div>`;
   }
   /* fine allenamento: il risultato, la distanza dal record e la linea dei tentativi */
   const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi']};
@@ -330,7 +342,7 @@ const Screens=(()=>{
     const bar=(k,n,t,x)=>`<div class="smt"><i style="width:${n?Math.round(k/n*100):0}%"></i></div><p class="sq"><span>${t}</span><span><b>${pct(k,n)}</b>${x}</span></p>`;
     return `<div class="shero"><div class="sr"><div><b class="n">${g.darts?all.toFixed(1):'–'}</b><span>media di sempre</span></div>`+
         // con 5 partite o meno le ultime sono tutte: il confronto non direbbe niente
-        (l.avg!=null&&l.n===5&&g.games>5?`<div class="t"><b>${l.avg.toFixed(1)}</b><span>ultime 5 partite</span><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲ +':dl<0?'▼ −':'± '}${Math.abs(dl).toFixed(1)}</em></div>`:'')+`</div>${trend(P,all)}</div>`+
+        (l.avg!=null&&l.n===5&&g.games>5?`<div class="t"><b>${l.avg.toFixed(1)}</b><span>ultime 5 partite</span><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲ +':dl<0?'▼ −':'± '}${Math.abs(dl).toFixed(1)}</em></div>`:'')+`</div>${trend(P,all,pre==='me')}</div>`+
       `<h3>Punti</h3><div class="sbox">${cells([[g.t180,'180',g.t180>0],[g.t140,'140+'],[g.t100,'100+']])}</div>`+
       `<h3>Chiusure</h3><div class="sbox">${cells([[g.hiCo||'–','chiusura più alta'],[g.bestLeg||'–','freccette, miglior leg a 501'],[g.fish||0,'Big Fish: chiusura da 170',g.fish>0],[g.nine||0,'9 darter: 501 in 9 freccette',g.nine>0]],' two')}`+
         bar(g.dHit,g.dAtt,'Doppi centrati',g.dAtt?` · ${g.dHit} su ${g.dAtt}`:'')+(l.dbl!=null&&l.n===5&&g.games>5?`<p class="sq"><span>Nelle ultime 5 partite</span><b>${l.dbl}%</b></p>`:'')+'</div>'+
@@ -372,7 +384,9 @@ const Screens=(()=>{
   function statsHTML(P,pre){
     return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10,pre):'');
   }
-  $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-first]')){close('me');return setup()}const r=e.target.closest('[data-tr]')?.dataset.tr||(e.target.closest('[data-wd]')?'wd':'');if(r){close('me');startTraining(r,{kind:'train'})}});
+  $('meStats').addEventListener('click',e=>{
+    const rg=e.target.closest('[data-rg]');if(rg){const P=me();SET.trn=rg.dataset.rg;saveSet();rg.closest('.trd').outerHTML=trend(P,P.g.darts?P.g.pts/P.g.darts*3:0,true);$('meStats').querySelector('[data-rg][aria-pressed=true]')?.focus({preventScroll:true});return}
+    if(e.target.closest('[data-first]')){close('me');return setup()}const r=e.target.closest('[data-tr]')?.dataset.tr||(e.target.closest('[data-wd]')?'wd':'');if(r){close('me');startTraining(r,{kind:'train'})}});
   /* ---------- il tuo profilo ---------- */
   let meTab='st';
   function showTab(t){

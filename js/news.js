@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    135:['Tornei: tocca un giocatore nel tabellone per la sua scheda','Statistiche: l\'andamento della media anche su 50 partite o su tutte','Obiettivi da raggiungere più facili da leggere'],
     134:['Mondiale: le notizie del turno e chi puoi trovare al prossimo','«Personalizza il mondiale»: cerca un giocatore o guarda solo quelli cambiati','Dopo tre vittorie o tre sconfitte di fila puoi provare un altro livello','Scorrendo i pannelli, la × non copre più i testi'],
     133:['Allenamenti: il record da battere sempre in vista e quanto sei avanti o indietro','Tornei: i precedenti con il prossimo avversario','Partite: toccane una nel profilo per rivedere le statistiche'],
     132:['Negli esercizi sui doppi il riquadro del turno conta i doppi presi, non i punti'],
