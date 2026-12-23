@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    138:['Il tasto in basso ora mette in pausa: si ferma tutto, anche le freccette in volo e i tiri dell\'avversario, e riparte da dove era','Statistiche: con un Big Fish non compare più la chiusura più alta, con un 9 darter non compare più la miglior leg'],
     137:['Partita veloce: con la mano tremante la partita non conta nelle statistiche, come con la mano ferma'],
     136:['Palmares: i tornei nazionali vinti non spariscono più, e quelli spariti tornano da soli'],
     135:['Tornei: tocca un giocatore nel tabellone per la sua scheda','Statistiche: l\'andamento della media anche su 50 partite o su tutte','Obiettivi da raggiungere più facili da leggere'],

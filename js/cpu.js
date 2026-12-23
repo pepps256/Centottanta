@@ -44,7 +44,7 @@ function fitDart(o){
 }
 OPP.forEach(fitDart);
 let cpuT=0,cpuAim=null;
-function stopCpu(){clearTimeout(cpuT);cpuT=0;cpuAim=null;fly=null}
+function stopCpu(){Clock.clear(cpuT);cpuT=0;cpuAim=null;fly=null}
 /* mira vera della CPU, da quella tarata (E0, in mm) e dai nervi sui doppi (q). La media a 3 freccette resta quella dichiarata, ma i doppi
    centrati sono quelli dei giocatori veri (circa 38% con 90 di media, 45% con 105, 52% con 120) e i 180 arrivano a mucchi:
    metà dei turni è calda e metà fredda (HOT). Formule ricavate dal calcolo esatto di media, doppi e 180 per ogni mira */
@@ -73,17 +73,17 @@ function cpuPlan(p){
 function cpuTick(){
   if(cpuT||cpuAim||fly||!S||S.done||S.pause||S.wait||!S.P[S.cur].cpu) return;
   const ai=S.P[S.cur].ai||LVL[1],sp=reduce?.3:ai.speed;
-  cpuT=setTimeout(()=>{
+  cpuT=Clock.set(()=>{
     cpuT=0;if(fly||S.pause||S.done||!S.P[S.cur].cpu) return;
     const p=S.P[S.cur],lab=cpuPlan(p),a=spot(lab);
     const onFinish=!S.bull&&modeOf(S).x01&&fin(p.score)&&(lab[0]==='D'||lab==='Bull');
-    cpuAim={x0:a.x*.4,y0:60,x:a.x,y:a.y,t0:performance.now(),sp};
-    cpuT=setTimeout(()=>{
+    cpuAim={x0:a.x*.4,y0:60,x:a.x,y:a.y,t0:Clock.now(),sp};
+    cpuT=Clock.set(()=>{
       cpuT=0;cpuAim=null;
       const E0=ai.e||ai.sig*feel(dartOf(S.cur)).sm,k=cpuSkill(E0,ai.dbl);
       if(!S.turn.length||!S.form) S.form=HOT[Math.random()<.5?0:1];
       const sig=S.bull?E0:onFinish?k.d:k.e*S.form*(ai.pref===19&&!ai.only?1.065:1);
-      fly={x0:W/2,y0:H+40,tx:a.x+gs()*sig,ty:a.y+gs()*sig,t0:performance.now(),d:reduce?0:240};
+      fly={x0:W/2,y0:H+40,tx:a.x+gs()*sig,ty:a.y+gs()*sig,t0:Clock.now(),d:reduce?0:240};
     },700*sp);
   },(S.turn.length?450:750)*sp);
 }

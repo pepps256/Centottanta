@@ -12,6 +12,33 @@ const store={
   set(k,v){try{localStorage.setItem('fr-'+k,JSON.stringify(v))}catch(_){}}
 };
 
+/* orologio di gioco: mira, freccette in volo, attese tra i turni e scritte seguono questo. In pausa si ferma tutto e poi riparte
+   dallo stesso istante. live: attese che non si fermano mai (messaggi mostrati mentre la partita è in pausa) */
+const Clock=(()=>{
+  let off=0,at=0,n=0,anims=[];const q=new Map(),real=()=>performance.now();
+  const go=(id,e)=>{e.t=real();e.h=setTimeout(()=>{q.delete(id);e.fn()},e.ms)};
+  return {
+    get paused(){return at>0},
+    now:()=>(at||real())-off,
+    at:t=>(at||t)-off, // istante di un fotogramma
+    set(fn,ms,live){const id=++n,e={fn,ms,live,h:0};q.set(id,e);if(live||!at) go(id,e);return id},
+    clear(id){const e=q.get(id);if(e){clearTimeout(e.h);q.delete(id)}},
+    pause(){
+      if(at) return;
+      at=real();
+      for(const e of q.values()) if(!e.live){clearTimeout(e.h);e.h=0;e.ms=Math.max(0,e.ms-(at-e.t))}
+      anims=(document.getAnimations?.()||[]).filter(a=>a.playState==='running'&&a.effect?.target?.closest?.('#players,#bw,#slots'));
+      anims.forEach(a=>a.pause());
+    },
+    resume(){
+      if(!at) return;
+      off+=real()-at;at=0;
+      for(const [id,e] of q) if(!e.h) go(id,e);
+      anims.forEach(a=>{try{if(a.playState==='paused') a.play()}catch(_){}});anims=[];
+    }
+  };
+})();
+
 /* bersaglio: misure in mm */
 const SEG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const BR=225;
@@ -105,7 +132,7 @@ const flagOpt=([f,n])=>`<option value="${f}">${f===NIR?'Nord Irlanda':f+' '+n}</
 
 /* indirizzo da cui condividere i link: l'app ospitata (anche quando gira dentro claude.ai) */
 const ARTIFACT_URL='https://claude.ai/artifact/TyV65Bn9vZgtA98YeN17d2';
-const APP_VER=137; // stesso numero della cache in sw.js
+const APP_VER=138; // stesso numero della cache in sw.js
 const PAGES_URL='https://pepps256.github.io/Centottanta/';
 const inFrame=(()=>{try{return window.top!==window}catch(_){return true}})();
 const inSandbox=inFrame||/claudeusercontent|claude\.ai|claude\.site/.test(location.hostname)||location.protocol==='file:'||location.protocol==='blob:';

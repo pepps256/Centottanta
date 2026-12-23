@@ -25,19 +25,19 @@ play.addEventListener('pointerdown',e=>{
   if(e.target.closest('button')||!S||S.pause||S.done||fly||S.P[S.cur].cpu||S.P[S.cur].net) return;
   e.preventDefault();
   try{play.setPointerCapture(e.pointerId)}catch(_){}
-  pos(e);aiming=true;hist=[];downAt={x:px,y:py};fx=px;fy=py;ft=performance.now();sample(ft);
+  pos(e);aiming=true;hist=[];downAt={x:px,y:py};fx=px;fy=py;ft=Clock.now();sample(ft);
   emit('aimstart');
 });
 play.addEventListener('pointermove',e=>{
   if(!aiming) return;
-  follow(performance.now());pos(e);sample(performance.now());
+  follow(Clock.now());pos(e);sample(Clock.now());
   if(downAt&&Math.hypot(px-downAt.x,py-downAt.y)>25){emit('aimmove');downAt=null}
 });
 play.addEventListener('pointercancel',()=>{aiming=false});
 play.addEventListener('pointerup',e=>{
   if(!aiming) return;
   pos(e);aiming=false;
-  const now=performance.now();sample(now);
+  const now=Clock.now();sample(now);
   // inizio dello scorrimento: si risale finché il dito saliva; la mira è quella di quell'istante
   let j=hist.length-1;
   while(j>0){let k=j;while(k>0&&hist[j].t-hist[k].t<40)k--;if(hist[k].py-hist[j].py>3)j=k;else break}

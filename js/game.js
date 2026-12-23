@@ -16,7 +16,7 @@ function newGame(cfg){
   S.P.forEach(p=>M.initLeg(p,S));
   if(cfg.mode!=='train'||cfg.sub!=='ladder') S.start=S.P[0].score;
   if(cfg.mode==='train') S.rec=recStart(S);
-  clearTimeout(timer);stopCpu();
+  Clock.clear(timer);stopCpu();
   // chi inizia: nei tornei si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
   const duel=S.P.length===2&&M.x01;
   if(duel&&cfg.kind==='tour') S.bull={by:0};
@@ -26,7 +26,7 @@ function newGame(cfg){
   if(S.bull) toast('Tiro al centro',true,'chi va più vicino al Bull inizia');
   else if(S.P.length>1) toast(startsTxt(),true);
   else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da Tornei');
-  else if($('toast').classList.contains('big')){clearTimeout(tt);$('toast').className=''} // via la scritta della partita di prima
+  else if($('toast').classList.contains('big')){Clock.clear(tt);$('toast').className=''} // via la scritta della partita di prima
   emit('newgame',S);
 }
 function save(){store.set('game',S)}
@@ -44,7 +44,7 @@ function bullLand(x,y){
   const [a,b]=S.turn,A=Math.hypot(a.x,a.y),B=Math.hypot(b.x,b.y),tie=A===B||(a.l===b.l&&(a.l==='Bull'||a.l==='25'));
   S.bull.win=tie?-1:A<B?a.c:b.c;
   S.pause=true;render();save();
-  clearTimeout(timer);timer=setTimeout(bullNext,2200);
+  Clock.clear(timer);timer=Clock.set(bullNext,2200);
 }
 function bullNext(){
   if(!S||!S.bull) return;
@@ -69,14 +69,14 @@ const Susp=(()=>{
   const live=cfg=>keep(S)&&same(S.cfg,cfg); // è proprio la partita sul bersaglio
   function bring(g){
     drop(g.cfg.kind);park();
-    S=g;clearTimeout(timer);stopCpu();closeAll();legClear();
+    S=g;Clock.clear(timer);stopCpu();closeAll();legClear();
     if(S.pause) resumePause();
     render();save();emit('newgame',S);
     toast('Si riprende',true,'contro '+S.P[1].name+', da dove eri rimasto');
   }
   /* avvia una partita di torneo: se è già in corso si continua, se era in pausa si riprende */
   function play(cfg){
-    if(live(cfg)){closeAll();return 'on'}
+    if(live(cfg)){closeAll();Nav.resume();return 'on'}
     const g=peek(cfg);if(g){bring(g);return 'back'}
     newGame(cfg);return 'new';
   }
@@ -128,9 +128,9 @@ function closeTurn(bust){
 }
 function endTurn(bust){
   closeTurn(bust);
-  S.pause=true;clearTimeout(timer);
+  S.pause=true;Clock.clear(timer);
   render();save();
-  timer=setTimeout(nextTurn,S.P[S.cur].cpu?1000:1200);
+  timer=Clock.set(nextTurn,S.P[S.cur].cpu?1000:1200);
 }
 function nextTurn(){
   if(!S||S.done) return;
@@ -171,7 +171,7 @@ function legWon(){
   S.pause=true;render();save();
   if(wow) bigFx(S.cur,wow);
   legCard(msg,wow,S.cur);
-  clearTimeout(timer);timer=setTimeout(newLeg,wow&&!reduce?2900:1900);
+  Clock.clear(timer);timer=Clock.set(newLeg,wow&&!reduce?2900:1900);
 }
 /* leg o set vinto: il risultato che cambia, con il pallino nuovo che si accende. Sta nella pausa tra una leg e l'altra */
 function legClear(){$('legc').className='';$('legc').innerHTML=''}
@@ -307,9 +307,9 @@ const party180=i=>bigFx(i,'180');
 /* la scritta grande sul bersaglio: 180, Big Fish, 9 darter */
 function bigFx(i,txt){
   const p=S.P[i],e=$('big180'),opp=!!(p.cpu||p.net);
-  setTimeout(()=>{
+  Clock.set(()=>{
     if($('toast').classList.contains('big')) $('toast').className='big';
-    fest={t0:performance.now(),c:opp?'239,224,187':'255,202,74'};
+    fest={t0:Clock.now(),c:opp?'239,224,187':'255,202,74'};
     e.className=(opp?'opp':'')+(txt==='180'?'':' txt');e.firstChild.textContent=txt;e.lastChild.textContent=p.name;$('say').textContent=txt+'! '+p.name;
     e.animate(reduce?[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}]
       :[{opacity:0,transform:'translate(-50%,-50%) scale(2.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(.92)',offset:.17},{transform:'translate(-50%,-50%) scale(1.04)',offset:.26},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.34},
@@ -319,7 +319,7 @@ function bigFx(i,txt){
 function toast(msg,big,small){
   const e=$('toast');e.textContent=msg;e.className='show'+(big?' big':'');
   if(small){const s=document.createElement('small');s.textContent=small;e.append(s)} // riga piccola sotto il titolo
-  clearTimeout(tt);tt=setTimeout(()=>e.className=big?'big':'',Math.max(big?1300:1400,(msg+(small||'')).length*40));
+  Clock.clear(tt);tt=Clock.set(()=>e.className=big?'big':'',Math.max(big?1300:1400,(msg+(small||'')).length*40),Clock.paused);
 }
 
 /* abbandona: in partita veloce contro la CPU, online e negli allenamenti; non entra nelle statistiche */
@@ -330,7 +330,7 @@ function disarmQuit(){clearTimeout(quitArm);quitArm=0;const b=$('quitBtn');b.tex
 $('quitBtn').addEventListener('click',()=>{
   if(!canQuit()) return disarmQuit();
   const b=$('quitBtn'),train=isTrain();
-  if(!quitArm){b.textContent='Conferma';b.classList.add('arm');toast(train?'Tocca ancora per abbandonare l\'allenamento':'Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
+  if(!quitArm){b.textContent='Conferma';b.classList.add('arm');if(!Clock.paused) toast(train?'Tocca ancora per abbandonare l\'allenamento':'Tocca ancora per abbandonare la partita');quitArm=setTimeout(disarmQuit,3000);return}
   disarmQuit();stopCpu();Cloud.onQuit(S.cfg);
   const net=S.cfg.kind==='online';if(net) Net.leave();
   if(!train&&!easy()&&(net||(S.P[1].ai?.avg||0)>=90)){const P=Prof.get(SET.me);if(P.o?.fila){P.o.fila=0;Prof.save()}} // chi abbandona contro un avversario forte interrompe la serie di vittorie

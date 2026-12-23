@@ -178,7 +178,7 @@ const Net=(()=>{
     const done=S.P.reduce((a,p)=>a+p.st.darts,0);if(done>=ses.log.length) return;
     const [p,x,y]=ses.log[done];
     if(p!==S.cur) return;
-    fly={x0:W/2,y0:H+40,tx:x,ty:y,t0:performance.now(),d:reduce?0:240}; // dal basso, come i tuoi tiri e quelli della CPU
+    fly={x0:W/2,y0:H+40,tx:x,ty:y,t0:Clock.now(),d:reduce?0:240}; // dal basso, come i tuoi tiri e quelli della CPU
   }
   setInterval(pump,120);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses){start();if(again) flush()}});

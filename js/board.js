@@ -108,6 +108,7 @@ function wobble(t){
 function frame(t){
   requestAnimationFrame(frame);
   if(!board||!S) return;
+  t=Clock.at(t);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
   ctx.drawImage(board,cx-R-MARG,cy-R-MARG,2*(R+MARG),2*(R+MARG));
   const p=S.P[S.cur],gl=S.done?null:modeOf(S).glow(p,S);
@@ -136,7 +137,7 @@ function frame(t){
     const k=fly.d?Math.min(1,(t-fly.t0)/fly.d):1,e=1-Math.pow(1-k,2);
     const X=fly.x0+(toX(fly.tx)-fly.x0)*e,Y=fly.y0+(toY(fly.ty)-fly.y0)*e;
     drawDart(X,Y,dartOf(S.cur),2.4-1.4*e);
-    if(k>=1){const f=fly;fly=null;land(f.tx,f.ty)}
+    if(k>=1&&!Clock.paused){const f=fly;fly=null;land(f.tx,f.ty)}
   }
   if(cpuAim){
     const k=Math.min(1,(t-cpuAim.t0)/(450*cpuAim.sp)),e=1-(1-k)**3,[wx,wy]=wobble(t);

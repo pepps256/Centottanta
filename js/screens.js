@@ -3,21 +3,36 @@
 const Nav=(()=>{
   let full=false,armed=false; // full: a tutto schermo
   const nav=$('nav'),btn=$('navBtn'),quit=$('quitBtn');
-  function show(v){nav.classList.toggle('open',v);btn.setAttribute('aria-expanded',v)}
+  const online=()=>S?.cfg.kind==='online'; // di là c'è una persona vera: il menu si apre, ma la partita non si può fermare
+  /* a tutto schermo il tasto in basso ferma la partita: il menu è la schermata di pausa */
+  function show(v){
+    if(v&&(!S||S.done)) return;
+    if(v){const r=cv.getBoundingClientRect();nav.style.setProperty('--py',Math.round(r.top+cy)+'px')} // il simbolo sta al centro del bersaglio
+    nav.classList.toggle('open',v);btn.setAttribute('aria-expanded',v);
+    if(v&&!online()){aiming=false;Clock.pause();store.set('pz',S.id)}
+    else{Clock.resume();if(store.get('pz',0)) store.set('pz',0)}
+    if(!v&&quitArm) disarmQuit();
+  }
   function focus(v){
     full=v;armed=false;show(false);document.body.classList.toggle('playing',v);
     btn.hidden=!v;v?nav.append(quit):$('hintrow').append(quit);store.set('full',v);
+    const o=online();document.body.classList.toggle('netg',o);btn.setAttribute('aria-label',o?'Menu':'Pausa');
+    $('pzT').textContent=o?'Menu':'In pausa';$('pzS').textContent=o?'La partita online continua':'Tocca per riprendere';
   }
-  /* riaprendo l'app a partita in corso si ritrova lo schermo com'era: a tutto schermo, se lo era */
-  function restore(){focus(!S.done&&S.cfg.kind!=='tutorial'&&store.get('full',!S.cfg.ready||S.log.length>0))}
+  /* riaprendo l'app a partita in corso si ritrova lo schermo com'era: a tutto schermo e in pausa, se lo era */
+  function restore(){
+    const pz=store.get('pz',0)===S.id;
+    focus(!S.done&&S.cfg.kind!=='tutorial'&&store.get('full',!S.cfg.ready||S.log.length>0));
+    if(pz&&full) show(true);
+  }
   /* chiamata a ogni disegno: finito il tuo primo turno si passa a tutto schermo */
   function sync(){if(armed&&!full&&!S.turn.length&&!S.done) focus(true)}
-  btn.addEventListener('click',()=>show(!nav.classList.contains('open')));
-  nav.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b&&b!==quit) show(false)});
-  document.addEventListener('pointerdown',e=>{if(nav.classList.contains('open')&&!e.target.closest('#nav,#navBtn')) show(false)},true); // un tocco altrove lo chiude
+  btn.addEventListener('click',()=>show(true));
+  /* le voci aprono le loro finestre sopra la pausa, che resta sotto; un tocco altrove fa ripartire */
+  nav.addEventListener('click',e=>{if(!full) return;const b=e.target.closest('.btn');if(!b||b!==quit&&online()) show(false)});
   on('newgame',G=>focus(!G.cfg.ready&&G.cfg.kind!=='tutorial'));
   on('land',({d})=>{const p=S.P[d.c];if(p&&!p.cpu&&!p.net&&S.cfg.kind!=='tutorial') armed=true});
-  return {focus,sync,restore};
+  return {focus,sync,restore,resume:()=>show(false)};
 })();
 /* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, impostazioni */
 const Screens=(()=>{
@@ -339,12 +354,14 @@ const Screens=(()=>{
     if(!g.games) return `<div class="empty"><b>${pre==='me'?'Qui nascono le tue statistiche':'Ancora nessuna partita'}</b>${pre==='me'?'<p>Media, 180, doppi centrati, chiusura più alta: si riempie tutto dalla prima partita a 501 o 301.</p><button class="btn main" type="button" data-first>Gioca la prima partita</button>':''}</div>`;
     const all=g.darts?g.pts/g.darts*3:0,l=last5(P),dl=l.avg!=null?+(l.avg-all).toFixed(1):0;
     const cells=(a,c)=>`<div class="sk${c||''}">${a.map(([v,t,gold])=>`<div${gold?' class="gold"':''}><b>${v}</b><span>${t}</span></div>`).join('')}</div>`;
+    // con un Big Fish la chiusura più alta è per forza 170, con un 9 darter la miglior leg è 9: non dicono più niente
+    const co=[!g.fish&&[g.hiCo||'–','chiusura più alta'],!g.nine&&[g.bestLeg||'–','freccette, miglior leg a 501'],[g.fish||0,'Big Fish: chiusura da 170',g.fish>0],[g.nine||0,'9 darter: 501 in 9 freccette',g.nine>0]].filter(Boolean);
     const bar=(k,n,t,x)=>`<div class="smt"><i style="width:${n?Math.round(k/n*100):0}%"></i></div><p class="sq"><span>${t}</span><span><b>${pct(k,n)}</b>${x}</span></p>`;
     return `<div class="shero"><div class="sr"><div><b class="n">${g.darts?all.toFixed(1):'–'}</b><span>media di sempre</span></div>`+
         // con 5 partite o meno le ultime sono tutte: il confronto non direbbe niente
         (l.avg!=null&&l.n===5&&g.games>5?`<div class="t"><b>${l.avg.toFixed(1)}</b><span>ultime 5 partite</span><em class="${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲ +':dl<0?'▼ −':'± '}${Math.abs(dl).toFixed(1)}</em></div>`:'')+`</div>${trend(P,all,pre==='me')}</div>`+
       `<h3>Punti</h3><div class="sbox">${cells([[g.t180,'180',g.t180>0],[g.t140,'140+'],[g.t100,'100+']])}</div>`+
-      `<h3>Chiusure</h3><div class="sbox">${cells([[g.hiCo||'–','chiusura più alta'],[g.bestLeg||'–','freccette, miglior leg a 501'],[g.fish||0,'Big Fish: chiusura da 170',g.fish>0],[g.nine||0,'9 darter: 501 in 9 freccette',g.nine>0]],' two')}`+
+      `<h3>Chiusure</h3><div class="sbox">${cells(co,co.length===3?'':' two')}`+
         bar(g.dHit,g.dAtt,'Doppi centrati',g.dAtt?` · ${g.dHit} su ${g.dAtt}`:'')+(l.dbl!=null&&l.n===5&&g.games>5?`<p class="sq"><span>Nelle ultime 5 partite</span><b>${l.dbl}%</b></p>`:'')+'</div>'+
       `<h3>Partite</h3><div class="sbox">${cells([[g.games,g.games===1?'giocata':'giocate'],[g.wins,g.wins===1?'vinta':'vinte'],[g.legsWon||0,g.legsWon===1?'leg vinta':'leg vinte']])}${bar(g.wins,g.games,'Vittorie','')}</div>`;
   }
