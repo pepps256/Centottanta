@@ -72,7 +72,7 @@ function cpuPlan(p){
 }
 function cpuTick(){
   if(cpuT||cpuAim||fly||!S||S.done||S.pause||S.wait||!S.P[S.cur].cpu) return;
-  const ai=S.P[S.cur].ai||LVL[1],sp=reduce?.3:ai.speed;
+  const ai=S.P[S.cur].ai||LVL[1],sp=reduce?.3:ai.speed*(SET.fast?.3:1); // «Avversari CPU veloci»: cambiano solo le attese, non la mira
   cpuT=Clock.set(()=>{
     cpuT=0;if(fly||S.pause||S.done||!S.P[S.cur].cpu) return;
     const p=S.P[S.cur],lab=cpuPlan(p),a=spot(lab);

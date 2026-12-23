@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    141:['In Opzioni c\'è «Avversari CPU veloci»: tirano con meno attese, ma sono forti come prima'],
     140:['Dopo dieci partite, una volta sola, l\'app ti ricorda di salvare il codice di recupero: serve per riprendere i dati su un altro telefono'],
     139:['L\'app si apre subito anche con poca rete, e su Android il tasto indietro chiude la finestra aperta o mette in pausa','Tutorial con le regole del 501, e la prima volta che sballi ti viene spiegato il perché','I messaggi stanno sotto il bersaglio: non coprono più il 20, e «Lancio debole» compare solo se ti ha rovinato il tiro','Dopo la prima partita puoi scrivere il tuo nome. Punteggi sulla scheda rossa più leggibili, meno batteria consumata'],
     138:['Il tasto in basso ora mette in pausa: si ferma tutto, anche le freccette in volo e i tiri dell\'avversario, e riparte da dove era','Statistiche: con un Big Fish non compare più la chiusura più alta, con un 9 darter non compare più la miglior leg'],

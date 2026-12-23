@@ -137,7 +137,7 @@ function endTurn(bust,ms){
   closeTurn(bust);
   S.pause=true;Clock.clear(timer);
   render();save();
-  timer=Clock.set(nextTurn,ms||(S.P[S.cur].cpu?1000:1200));
+  timer=Clock.set(nextTurn,ms||(S.P[S.cur].cpu?SET.fast?650:1000:1200));
 }
 function nextTurn(){
   if(!S||S.done) return;

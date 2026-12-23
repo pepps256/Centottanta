@@ -498,7 +498,7 @@ const Screens=(()=>{
   /* ---------- impostazioni ---------- */
   function settings(){
     $('env'+SET.env).checked=true;
-    $('oSnd').checked=SET.snd;$('oVib').checked=SET.vib;$('oWake').checked=SET.wake;
+    $('oSnd').checked=SET.snd;$('oVib').checked=SET.vib;$('oWake').checked=SET.wake;$('oFast').checked=!!SET.fast;
     $('appVer').textContent='Versione '+APP_VER;
     $('newsBtn').onclick=()=>{close('settings');News.latest()};
     $('insBtn').hidden=!App.canInstall();
@@ -508,7 +508,7 @@ const Screens=(()=>{
   $('settings').addEventListener('change',e=>{
     const t=e.target;
     if(t.name==='env'){SET.env=t.value;document.body.dataset.env=t.value}
-    if(t.id==='oSnd')SET.snd=t.checked;if(t.id==='oVib')SET.vib=t.checked;
+    if(t.id==='oSnd')SET.snd=t.checked;if(t.id==='oVib')SET.vib=t.checked;if(t.id==='oFast')SET.fast=t.checked;
     if(t.id==='oWake'){SET.wake=t.checked;App.wake()}
     saveSet();Sound.init();
   });
