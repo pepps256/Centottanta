@@ -101,13 +101,13 @@ const App=(()=>{
   if(!inSandbox&&!App.isIOS){
     const ms=[...document.querySelectorAll('.modal')],nav=$('nav');let ord=[],armed=history.state?.fr===1,quiet=false,tm=0;
     const top=()=>{ord=ord.filter(m=>m.classList.contains('open'));for(const m of ms) if(m.classList.contains('open')&&!ord.includes(m)) ord.push(m);return ord.filter(m=>m.classList.contains('top')).at(-1)||ord.at(-1)};
-    const inGame=()=>document.body.classList.contains('playing')&&!!S&&!S.done&&!nav.classList.contains('open');
+    const inGame=()=>Nav.begun()||document.body.classList.contains('playing')&&!!S&&!S.done&&!nav.classList.contains('open');
     const need=()=>!!top()||inGame();
     function back(){
       const md=$('medal'),m=top();
       if(md) return md.click();
       if(m){const x=m.querySelector('.x,#linvNo');x?x.click():m.classList.remove('open');return}
-      if(inGame()) $('navBtn').click();
+      if(inGame()) Nav.pause();
     }
     function sync(){
       if(quiet) return;
@@ -122,6 +122,7 @@ const App=(()=>{
       armed=false;if(!/amico-|online-|sfida-/.test(location.hash)) back();
       sync();
     });
+    on('land',sync);on('newgame',sync); // la prima freccetta non cambia lo schermo, ma da lì c'è una partita da fermare
     const ob=new MutationObserver(sync);for(const e of [...ms,nav,document.body]) ob.observe(e,{attributes:true,attributeFilter:['class']});
   }
   window.claude?.hot?.snapshot?.(()=>S);

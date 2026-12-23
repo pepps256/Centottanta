@@ -27,12 +27,14 @@ const Nav=(()=>{
   }
   /* chiamata a ogni disegno: finito il tuo primo turno si passa a tutto schermo */
   function sync(){if(armed&&!full&&!S.turn.length&&!S.done) focus(true)}
+  /* primo turno già cominciato, con i tasti in alto ancora visibili */
+  const begun=()=>!!S&&!full&&!S.done&&S.cfg.kind!=='tutorial'&&(S.turn.length>0||S.log.length>0);
   btn.addEventListener('click',()=>show(true));
   /* le voci aprono le loro finestre sopra la pausa, che resta sotto; un tocco altrove fa ripartire */
   nav.addEventListener('click',e=>{if(!full) return;const b=e.target.closest('.btn');if(!b||b!==quit&&online()) show(false)});
   on('newgame',G=>focus(!G.cfg.ready&&G.cfg.kind!=='tutorial'));
   on('land',({d})=>{const p=S.P[d.c];if(p&&!p.cpu&&!p.net&&S.cfg.kind!=='tutorial') armed=true});
-  return {focus,sync,restore,resume:()=>show(false)};
+  return {focus,sync,restore,begun,pause:()=>{if(begun()) focus(true);show(true)},resume:()=>show(false)};
 })();
 /* Finestre: menu, partita veloce, freccette, riepilogo, statistiche, allenamento, impostazioni */
 const Screens=(()=>{

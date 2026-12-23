@@ -1,0 +1,17 @@
+/* Android: indietro durante il primo turno mette in pausa invece di uscire */
+const {chromium,devices}=require('playwright');const W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x)};
+(async()=>{const b=await chromium.launch();const errs=[];const c=await b.newContext({...devices['Pixel 7'],deviceScaleFactor:1,serviceWorkers:'block'});await c.addInitScript(()=>{try{if(!localStorage.getItem('fr-set'))localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Piero',seenVer:999,nv:1,nq:1}))}catch(_){}});await c.route(/^https:\/\/[^/]*googleapis\.com\//,r=>r.abort());
+c.setDefaultTimeout(5000);const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));const U='http://127.0.0.1:8765/';await p.goto('about:blank');await p.goto(U);await W(600);
+const back=async()=>{await p.evaluate(()=>history.back()).catch(()=>{});await W(350)},st=()=>p.evaluate(()=>({pl:document.body.classList.contains('playing'),nav:$('nav').classList.contains('open'),stop:Clock.paused,n:S.turn.length,m:[...document.querySelectorAll('.modal.open')].map(m=>m.id).join()})).catch(()=>null);
+const tiro=async()=>{const n0=await p.evaluate(()=>S.turn.length);await p.mouse.move(206,430);await p.mouse.down();await W(200);await p.mouse.move(206,310,{steps:5});await p.mouse.up();await p.waitForFunction(n=>S.turn.length>n,n0,{timeout:4000}).catch(()=>{});await W(150)};
+await tiro();let s=await st();ok('primo turno: i tasti in alto restano',!s.pl&&s.n===1,JSON.stringify(s));
+await back();s=await st();ok('indietro: pausa',s&&s.pl&&s.nav&&s.stop&&s.n===1,JSON.stringify(s));await p.screenshot({path:'out/ind.png'});
+await p.click('#pzBtn');await W(300);s=await st();ok('si riprende da dov\'era',!s.nav&&!s.stop&&s.n===1);await tiro();ok('si tira ancora',(await st()).n===2);
+await back();await W(600);await back();ok('dalla pausa esce',!p.url().startsWith('http'),p.url());
+await p.goto(U);await W(700);s=await st();ok('riaprendo: partita in pausa con le due freccette',s.n===2&&s.nav,JSON.stringify(s));
+/* finestra sopra il primo turno di una partita nuova */
+await p.evaluate(()=>{localStorage.clear();localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Piero',seenVer:999,nv:1,nq:1}));window.onbeforeunload=null});const q=await c.newPage();await p.close();q.on('pageerror',e=>errs.push(e.message));
+await q.goto('about:blank');await q.goto(U);await W(600);const sq=()=>q.evaluate(()=>({nav:$('nav').classList.contains('open'),n:S.turn.length,m:[...document.querySelectorAll('.modal.open')].map(m=>m.id).join()})).catch(()=>null);const bq=async()=>{await q.evaluate(()=>history.back()).catch(()=>{});await W(350)};
+await q.evaluate(()=>{newGame({mode:'501',kind:'quick',ready:true,names:['Piero','CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,first:0});land(0,-150)});await W(100);await q.click('#meBtn');await W(200);await bq();s=await sq();ok('prima chiude la finestra',s&&!s.m&&!s.nav,JSON.stringify(s));await bq();s=await sq();ok('poi mette in pausa',s&&s.nav&&s.n===1,JSON.stringify(s));
+await q.evaluate(()=>{Nav.resume();newGame({mode:'501',kind:'quick',ready:true,names:['Piero','CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,first:0})});await W(900);await bq();ok('senza freccette tirate esce subito',!q.url().startsWith('http'),q.url());
+console.log('errori',errs,'falliti',bad);await b.close()})().catch(e=>{console.log('NO',e.message.slice(0,400));process.exit(1)});
