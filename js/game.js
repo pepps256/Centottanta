@@ -281,14 +281,18 @@ function render(){
     h=w==null?(p.cpu?'<b>'+esc(p.name)+'</b> tira al centro…':'Tira al centro: chi va più vicino al <b>Bull</b> inizia.')
       :w<0?`Pari: tutti e due nel <b>${t[0].l==='25'?'25':'Bull'}</b>. Si ritira.`:`Più vicino al Bull: <b>${esc(S.P[w].name)}</b>.`}
   else if(S.wait) h=`Inizia la CPU: <b>tocca il bersaglio</b> quando vuoi.`;
-  else if(p.cpu) h='<b>'+esc(p.name)+'</b> sta tirando…';
-  else if(p.net) h=Net.hint(p);
+  else if(p.cpu||p.net) h=(p.cpu?'<b>'+esc(p.name)+'</b> sta tirando…':Net.hint(p))+waitHint();
   else h=M.hint(p,S)||(newbie()?'Tieni premuto per mirare, <b>scorri in alto</b> e lascia.':''); // la spiegazione del tiro solo nelle prime partite
   $('hint').innerHTML=h;
   $('quitBtn').hidden=!canQuit()||(c.ready&&!S.log.length&&!t.length); // una partita preparata dall'app e mai toccata non c'è da abbandonarla
   Nav.sync();
   if(typeof Net!=='undefined') Net.chatUI();
   cpuTick();
+}
+/* mentre tira l'altro: cosa hai da chiudere tu, appena tocca di nuovo a te */
+function waitHint(){
+  const q=S.P.find(p=>!p.cpu&&!p.net),c=q&&modeOf(S)===X01&&S.cfg.dout!==false&&!S.P.some(p=>!p.score)&&q.score<=170&&checkout(q.score,3);
+  return c?`<span class="alt">poi tu, da <b>${q.score}</b>: ${c.join(' · ')}</span>`:'';
 }
 let tt=0;
 /* 180: la scritta entra di colpo sotto le freccette, che si illuminano insieme al bordo del bersaglio (fest, in board.js).

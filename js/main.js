@@ -29,7 +29,7 @@ const App=(()=>{
     const a=Susp.all(),g=a.tour&&Tour.isCur(a.tour.cfg)?a.tour:null; // solo se è ancora il torneo in corso
     if(a.tour&&!g) Susp.drop('tour');
     if(g){Susp.bring(g);Nav.focus(false);return}
-    newGame({mode:'501',kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[1]],lvl:1,darts:[Screens.myDart(),'laguna'],ready:true});
+    const q=Screens.quick();newGame({kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],ai:[null,LVL[q.lvl]],...q,darts:[Screens.myDart(),'laguna'],ready:true}); // con le scelte dell'ultima partita veloce
   }
   return {canInstall,install,wake,defaultGame,lockPortrait};
 })();

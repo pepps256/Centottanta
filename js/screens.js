@@ -38,10 +38,11 @@ const Screens=(()=>{
     amici:'<circle cx="9" cy="8" r="3.4" fill="currentColor"/><path d="M2.5 20c0-3.8 2.9-6.4 6.5-6.4s6.5 2.6 6.5 6.4z" fill="currentColor"/><circle cx="17" cy="9" r="2.7" fill="currentColor" opacity=".7"/><path d="M16.5 13.8c3 .2 5 2.5 5 5.6h-4.6" fill="currentColor" opacity=".7"/>'
   };
   const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile t-${t.id}${t.hot?' hot':''}" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">${ICO[t.id]}</svg></i><b>${t.b}</b><span>${t.s}</span>${t.hot?'<em class="tdot" aria-label="novità"></em>':''}</button>`).join('');
+  const lastQuick=()=>{const q=quick();return `Come l'ultima: ${q.mode}, ${LVL[q.lvl].n}, ${q.sets>1?q.sets+' set':q.legs+' leg'}`};
   function playMenu(){
     const tried=TRAIN.filter(t=>me().train[t.id]!=null).length,ns=Net.status();
     $('playTiles').innerHTML=tileHTML([
-      {id:'quick',b:'Partita veloce',s:'501 o 301 contro la CPU, subito'},
+      {id:'quick',b:'Partita veloce',s:SET.qk?lastQuick():'501 o 301 contro la CPU, subito'},
       {id:'train',b:'Allenamento',s:`${TRAIN.length} esercizi · ${tried?tried+' provati':'tripli, doppi, chiusure'}`},
       {id:'amici',b:'Amici e online',s:esc(/^In /.test(ns)?ns:Cloud.status()),hot:Cloud.pending()>0||/^In /.test(ns)}
     ]);
@@ -66,11 +67,16 @@ const Screens=(()=>{
     const lg=+document.querySelector('input[name=legs]:checked').value,st=+document.querySelector('input[name=sets]:checked').value;
     $('fmtNote').textContent=st>1?`Ogni set va a chi vince prima ${lg} leg; la partita a chi vince prima ${st} set.`:lg>1?`Vince chi arriva prima a ${lg} leg (al meglio di ${2*lg-1}).`:'Una sola leg: chi chiude per primo vince.';
   }
+  /* le scelte dell'ultima partita veloce: valgono anche dopo un allenamento o un torneo, e riaprendo l'app */
+  function quick(){
+    const q=SET.qk||(S&&S.cfg.kind==='quick'?S.cfg:{}),ok=(v,L,d)=>L.includes(v)?v:d;
+    return {mode:ok(q.mode,['501','301'],'501'),lvl:ok(q.lvl,LVL_ORD,1),legs:ok(q.legs,[1,2,3,4],1),sets:ok(q.sets,[1,2,3],1),dout:q.dout!==false,diff:ok(q.diff,[0,1,2],1)};
+  }
   function setup(){
-    const c=S&&S.cfg.kind==='quick'?S.cfg:{mode:'501',names:[SET.me,'CPU'],dout:true,diff:1,lvl:1,legs:1,sets:1};
-    $(c.mode==='301'?'m301':'m501').checked=true;
-    $('dout').checked=c.dout!==false;$('d'+(c.diff??1)).checked=true;$('l'+(c.lvl??1)).checked=true;
-    $('lg'+(c.legs||1)).checked=true;$('st'+(c.sets||1)).checked=true;
+    const c=quick();
+    $('m'+c.mode).checked=true;
+    $('dout').checked=c.dout;$('d'+c.diff).checked=true;$('l'+c.lvl).checked=true;
+    $('lg'+c.legs).checked=true;$('st'+c.sets).checked=true;
     sync();
     open('setup');
   }
@@ -80,8 +86,8 @@ const Screens=(()=>{
     // partita veloce: sempre tu contro la CPU (le sue freccette le sceglie newGame a caso)
     const names=[SET.me,'CPU'],cpu=[false,true],darts=[myDart(),null];
     const val=n=>+document.querySelector(`input[name=${n}]:checked`).value,lvl=val('lvl');
-    newGame({mode:document.querySelector('input[name=mode]:checked').value,kind:'quick',names,cpu,darts,ai:cpu.map(c=>c?LVL[lvl]:null),lvl,
-      legs:val('legs'),sets:val('sets'),dout:$('dout').checked,diff:val('diff')});
+    SET.qk={mode:document.querySelector('input[name=mode]:checked').value,lvl,legs:val('legs'),sets:val('sets'),dout:$('dout').checked,diff:val('diff')};saveSet();
+    newGame({kind:'quick',names,cpu,darts,ai:cpu.map(c=>c?LVL[lvl]:null),...SET.qk});
   });
 
   /* ---------- scelta freccette ---------- */
@@ -89,17 +95,17 @@ const Screens=(()=>{
   let pickCb=null,pickCur=null;
   const LOCK='<svg class="lk" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="5" y="11" width="14" height="9.5" rx="2" fill="currentColor"/></svg>';
   function pick(cur,who,cb){
-    pickCb=cb;pickCur=cur;$('pickFor').textContent='Per '+who+'.';
-    $('plist').innerHTML=DARTS.map(D=>{
-      const lock=!Prof.isUnlocked(D.id);
-      return `<button type="button" class="dc${lock?' lock':''}" data-id="${D.id}">${dartSVG(D)}<b>${D.n}</b><span>${lock?LOCK+'bloccate':D.g+' g'+(D.id===cur?' · in uso':'')}</span></button>`;
-    }).join('');
+    pickCb=cb;pickCur=cur;
+    const mine=DARTS.filter(D=>Prof.isUnlocked(D.id)),lock=DARTS.filter(D=>!mine.includes(D));
+    $('plist').innerHTML=`<h3>Le tue <em>${mine.length} di ${DARTS.length}</em></h3><div class="dcs">${mine.map(D=>`<button type="button" class="dc" data-id="${D.id}">${dartSVG(D)}<b>${D.n}</b><span>${D.g} g${D.id===cur?' · in uso':''}</span></button>`).join('')}</div>`+
+      (lock.length?`<h3>Da sbloccare</h3><div class="dls">${lock.map(D=>`<button type="button" class="dc lock" data-id="${D.id}">${dartSVG(D)}<b>${D.n}</b><span>${LOCK}${esc(D.req)}</span></button>`).join('')}</div>`:'')+
+      '<p class="note">Le leggere partono con poco ma tremano di più; le pesanti stanno ferme in mano ma vogliono un lancio deciso.</p>';
     pickShow(cur);open('pick');
     $('pick').querySelector('.sheet').scrollTop=0;
   }
   function pickShow(id){
     const D=dById(id)||DARTS[0],lock=!Prof.isUnlocked(D.id);
-    $('pickNow').innerHTML=`<div class="dnow${lock?' lock':''}"><h3>${D.n}<span>${D.g} g</span></h3>${dartSVG(D)}${dartBars(D)}<p>${lock?'<span class="req">Per sbloccarle: '+esc(D.req)+'.</span>':D.d}</p>`+
+    $('pickNow').innerHTML=`<div class="dnow${lock?' lock':''}"><h3>${D.n}<span>${D.g} g</span></h3>${dartSVG(D)}${dartBars(D)}<p>${D.d}</p>`+
       `<button class="btn main" type="button" data-use="${D.id}"${lock?' disabled':''}>${lock?'Ancora bloccate':D.id===pickCur?'Tieni queste':'Usa queste'}</button></div>`;
     $('plist').querySelectorAll('.dc').forEach(b=>{const on=b.dataset.id===D.id;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
   }
@@ -444,6 +450,6 @@ const Screens=(()=>{
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
   function closeAll(){Ach.stop();document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
+  return {quick,tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

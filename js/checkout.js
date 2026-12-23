@@ -206,6 +206,8 @@ function checkout(r,k){return CO.list(r,k,1)[0]||null}
 /* suggerimento da mostrare in partita: la chiusura consigliata e fino a due alternative */
 /* le freccette da tirare, una per etichetta: piene se si chiude, solo bordate se si prepara */
 const coRow=(t,p,fin)=>'<span class="co'+(fin?' fin':'')+'"><small>'+t+'</small> '+p.map(l=>'<i>'+l+'</i>').join(' ')+'</span>';
+/* turno finito: cosa ti aspetta la prossima volta che tiri. Vuoto se in tre freccette non si chiude */
+function nextHint(r,lab='Lasci',k=3){const c=r&&r<=170&&checkout(r,k);return c?coRow(lab+' '+r,c)+'<span class="alt">al prossimo turno si chiude così</span>':''}
 function coHint(r,k){
   const l=CO.list(r,k,3);if(!l.length) return '';
   return coRow('Chiudi',l[0],1)+(l.length>1?'<span class="alt">oppure '+l.slice(1).map(p=>p.join(' · ')).join(' &nbsp;/&nbsp; ')+'</span>':'');

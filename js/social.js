@@ -73,35 +73,79 @@ const Social=(()=>{
 
   /* ---------- immagine e testo da condividere ---------- */
   let shareTxt='',shareBlob=null;
-  function card(G,rec){
+  const SLAB='"Alfa Slab One", Georgia, serif',SANS='Barlow, sans-serif';
+  const loadImg=svg=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+  async function card(G,rec){
     const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');
-    const env={pub:['#2e1d12','#1a100a','#e2332f'],garage:['#4b5054','#25282b','#f08a24'],torneo:['#0f4a31','#03140c','#e2332f']}[SET.env]||['#2e1d12','#1a100a','#e2332f'];
+    const env={pub:['#2e1d12','#1a100a'],garage:['#4b5054','#25282b'],torneo:['#0f4a31','#03140c']}[SET.env]||['#2e1d12','#1a100a'];
+    const cr='#efe0bb',dim='#c9b99a',gold='#ffca4a',X=72,W=936;
     const bg=g.createLinearGradient(0,0,0,1350);bg.addColorStop(0,env[0]);bg.addColorStop(1,env[1]);g.fillStyle=bg;g.fillRect(0,0,1080,1350);
-    const glow=g.createRadialGradient(540,860,40,540,860,560);glow.addColorStop(0,'rgba(255,200,130,.25)');glow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=glow;g.fillRect(0,0,1080,1350);
-    const cr='#efe0bb';g.fillStyle=cr;g.textBaseline='alphabetic';
-    g.font='400 64px "Alfa Slab One", Georgia, serif';g.fillText('Centottanta',72,120);
-    g.font='600 34px Barlow, sans-serif';g.fillStyle='#c9b99a';g.fillText(new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}),72,172);
-    let head,big,line;
-    if(G.cfg.mode==='train'){const t=tById(G.cfg.sub);head=(G.cfg.kind==='daily'?'Sfida del giorno · ':'')+tName(t.id,G.cfg.par);big=fmtScore(t,rec.res);line=rec.isRecord?'Nuovo record personale':t.rec===false?'12 freccette, uguali per tutti':'Record: '+fmtScore(t,rec.best)}
-    else{const w=G.P[G.winner];head=G.P.length>1?w.name+' vince':w.name+' chiude';big='media '+avg(w);line=G.P.map(p=>p.name+' '+avg(p)).join('  ·  ')}
-    g.fillStyle=cr;g.font='400 58px "Alfa Slab One", Georgia, serif';let y=wrap(g,head,72,270,936,66);
-    g.fillStyle=env[2];g.fillRect(72,y+36,936,150);g.fillStyle='#fff';g.font='400 96px "Alfa Slab One", Georgia, serif';g.fillText(big,104,y+146);
-    g.fillStyle='#c9b99a';g.font='600 36px Barlow, sans-serif';y=wrap(g,line,72,y+246,936,44);
-    const dots=G.P.filter(p=>!p.cpu).flatMap(p=>p.st.heat.map(([x,y])=>({x,y,c:dById(p.dart).fl[0]})));
-    const sz=Math.min(620,1250-(y+40));g.drawImage(mapCanvas(sz,{dots}),540-sz/2,y+40,sz,sz);
-    g.fillStyle='#c9b99a';g.font='600 30px Barlow, sans-serif';g.fillText('Riesci a fare meglio?',72,1310);
+    /* testo su una riga: rimpicciolisce finché entra nella larghezza, poi taglia */
+    const txt=(s,x,y,sz,o={})=>{
+      const f=o.f||SLAB,w=o.w||W;s=String(s);g.textAlign=o.a||'left';g.fillStyle=o.c||cr;let k=sz;const set=()=>g.font=(f===SLAB?'400 ':'600 ')+k+'px '+f;
+      set();while(k>sz*.5&&g.measureText(s).width>w){k-=2;set()}
+      if(g.measureText(s).width>w){while(s&&g.measureText(s+'…').width>w) s=s.slice(0,-1);s+='…'}
+      g.fillText(s,x,y);return g.measureText(s).width;
+    };
+    const box=(x,y,w,h,r,fill,line)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke()}};
+    const pills=(L,y,sz=44)=>{g.font='400 '+sz+'px '+SLAB;const ws=L.map(l=>g.measureText(l).width+44);let x=540-(ws.reduce((a,b)=>a+b,0)+(L.length-1)*14)/2;L.forEach((l,i)=>{box(x,y,ws[i],sz*1.75,14,cr);txt(l,x+ws[i]/2,y+sz*1.23,sz,{a:'center',c:'#24170f'});x+=ws[i]+14})};
+    g.textBaseline='alphabetic';
+    txt('Centottanta',X,120,54);txt(new Date().toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}),1008,118,34,{a:'right',f:SANS,c:dim});
+    const foot=s=>txt(s,540,1296,34,{a:'center',f:SANS,c:dim});
+    const cup=rec?.tour?.champ&&rec.tour.recap;
+    if(cup) await cupCard();else if(G.cfg.mode==='train') trainCard();else matchCard();
     return c;
+
+    async function cupCard(){ // torneo vinto: la coppa con il nome e il percorso
+      const R=rec.tour.recap,[,c2]=Ach.METAL[rec.tour.champ],nm=G.P.find(p=>!p.cpu&&!p.net).name;
+      const gl=g.createRadialGradient(540,460,30,540,460,620);gl.addColorStop(0,c2+'66');gl.addColorStop(1,c2+'00');g.fillStyle=gl;g.fillRect(0,0,1080,1350);
+      const im=await loadImg(Ach.cupSVG(rec.tour.champ));
+      if(im){g.drawImage(im,310,190,460,488);txt(nm,540,190+187.5*2.3+15,44,{a:'center',w:250,c:'#24160a'})} // la targhetta della coppa
+      txt(nm+' ha vinto il',540,772,46,{a:'center',c:c2});txt(rec.tour.n,540,868,92,{a:'center',c:'#fff'});
+      const L=R.path,n=L.length>4?4:L.length,bw=L.length>4?210:Math.min(240,(W-(n-1)*16)/n);
+      for(let i=0;i<L.length;i+=n){const row=L.slice(i,i+n);let x=540-(row.length*bw+(row.length-1)*16)/2;
+        for(const p of row){const y=918+i/n*132;box(x,y,bw,118,18,'rgba(0,0,0,.35)','rgba(243,233,210,.2)');txt(p.s[0]+'–'+p.s[1],x+bw/2,y+58,46,{a:'center',c:'#fff'});txt(Tour.shortR(p.n,L.length>4),x+bw/2,y+98,30,{a:'center',f:SANS,c:dim,w:bw-20});x+=bw+16}}
+      txt([R.avg!=='–'&&'media '+R.avg,R.t180&&R.t180+' × 180',R.co&&'chiusura max '+R.co].filter(Boolean).join('  ·  '),540,L.length>4?1232:1130,40,{a:'center',f:SANS,c:c2});
+      if(L.length<=4) txt('finale contro '+L.at(-1).o,540,1192,36,{a:'center',f:SANS,c:dim});
+      foot('Riesci a fare meglio?');
+    }
+    function trainCard(){ // allenamento, sfida del giorno: il risultato in grande e il record
+      const t=tById(G.cfg.sub),p=G.P[0];
+      txt((G.cfg.kind==='daily'?'Sfida del giorno':G.cfg.kind==='challenge'?'Sfida tra amici':'Allenamento'),540,250,42,{a:'center',f:SANS,c:dim});
+      txt(tName(t.id,G.cfg.par),540,336,80,{a:'center'});
+      box(X,390,W,320,28,'rgba(0,0,0,.35)',rec.isRecord?gold:'rgba(243,233,210,.2)');
+      txt(p.name,540,460,42,{a:'center',f:SANS,c:dim});txt(fmtScore(t,rec.res),540,610,140,{a:'center',c:rec.isRecord?gold:cr,w:W-60});
+      txt(rec.isRecord?'Nuovo record personale':t.rec===false?'Freccette contate, uguali per tutti':'Record: '+fmtScore(t,rec.best),540,674,38,{a:'center',f:SANS,c:rec.isRecord?gold:dim});
+      g.drawImage(mapCanvas(500),290,744,500,500);
+      foot('Riesci a fare meglio?');
+    }
+    function matchCard(){ // partita: risultato, statistiche affiancate e come si è chiusa
+      const c=G.cfg,w=G.P[G.winner],P=G.P.slice().sort((a,b)=>(a.cpu||a.net?1:0)-(b.cpu||b.net?1:0)),sets=c.sets>1,T=rec?.tour;
+      txt(T?.n?T.n+' · '+T.rn:(c.kind==='online'?'Online':'Partita veloce')+' · '+c.mode,540,250,42,{a:'center',f:SANS,c:dim});
+      txt(w.name+(P.length>1?' vince':' chiude'),540,346,92,{a:'center'});
+      box(X,392,W,300,28,'rgba(0,0,0,.35)','rgba(243,233,210,.2)');
+      const nm=p=>p.name+(p.cpu&&p.ai&&c.kind==='quick'?' '+p.ai.n:'');
+      P.forEach((p,i)=>{const x=i?774:306;txt(sets?p.sets:p.legsTotal||0,x,588,190,{a:'center',c:p===w?gold:dim});txt(nm(p),x,654,42,{a:'center',f:SANS,c:p===w?cr:dim,w:400})});
+      box(482,494,116,64,16,cr);txt(sets?'set':'leg',540,539,40,{a:'center',c:'#24170f'});
+      const pc=s=>s.dAtt?Math.round(s.dHit/s.dAtt*100):-1,rows=[['media',p=>avg(p),p=>+avg(p)||0],['180',p=>p.st.t180,p=>p.st.t180],['doppi',p=>pc(p.st)<0?'–':pc(p.st)+'%',p=>pc(p.st)],['chiusura max',p=>p.st.hiCo||'–',p=>p.st.hiCo]];
+      rows.forEach(([l,v,n],i)=>{const y=776+i*92;if(i){g.fillStyle='rgba(243,233,210,.14)';g.fillRect(X,y-62,W,2)}
+        txt(l,540,y,38,{a:'center',f:SANS,c:dim});P.forEach((p,k)=>{const top=P.length>1&&n(p)>n(P[1-k]);txt(v(p),k?774:306,y+4,56,{a:'center',c:top?cr:dim});if(top){g.fillStyle='#5fd08a';g.fillRect((k?774:306)-28,y+16,56,5)}})});
+      const L=G.log.at(-1),ds=L&&!L.bust&&L.rem===0?L.ds.filter(l=>l!=='Fuori'):[];
+      if(ds.length){txt('Chiusa con '+L.tot,540,1136,38,{a:'center',f:SANS,c:dim});pills(ds,1158)}
+      foot('Riesci a fare meglio?');
+    }
   }
-  function wrap(g,txt,x,y,w,lh){let line='',yy=y;for(const word of String(txt).split(' ')){const t=line?line+' '+word:word;if(g.measureText(t).width>w&&line){g.fillText(line,x,yy);line=word;yy+=lh}else line=t}g.fillText(line,x,yy);return yy}
-  function shareResult(G,rec){
+  async function shareResult(G,rec){
     if(G.cfg.mode==='train'){
       const t=tById(G.cfg.sub);
       shareTxt=`Ho fatto ${fmtScore(t,rec.res)} a ${tName(t.id,G.cfg.par)}${G.cfg.kind==='daily'?' (sfida del giorno)':''} su Centottanta. Riesci a battermi? ${APP_URL}`;
     }else{
       const w=G.P[G.winner];
-      shareTxt=`${w.name} ${G.P.length>1?'vince':'chiude'} a ${modeLabel(G)} su Centottanta con media ${avg(w)}. ${APP_URL}`;
+      const l=G.P.find(p=>p!==w),n=p=>G.cfg.sets>1?p.sets:p.legsTotal||0,T=rec?.tour;
+      shareTxt=(T?.champ?`${w.name} ha vinto il ${T.n} su Centottanta! In finale ${n(w)}–${n(l)} contro ${l.name}`:
+        l?`${w.name} batte ${l.name} ${n(w)}–${n(l)} su Centottanta${T?.n?' ('+T.n+', '+T.rn.toLowerCase()+')':''}`:`${w.name} chiude a ${modeLabel(G)} su Centottanta`)+`, con media ${avg(w)}. ${APP_URL}`;
     }
-    const c=card(G,rec);
+    const c=await card(G,rec);
     $('shareImg').src=c.toDataURL('image/png');
     shareBlob=null;c.toBlob(b=>{shareBlob=b;sync()},'image/png');
     const sync=()=>{

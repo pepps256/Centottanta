@@ -71,6 +71,7 @@ const X01={
   hint(p,S){
     if(S.cfg.dout===false) return '';
     const k=3-S.turn.length;
+    if(S.pause||k<1) return nextHint(p.score,S.turn.at(-1)?.bust?'Resti a':'Lasci');
     return !p.score?'':(p.score<=170&&coHint(p.score,k))||setupHint(p.score,k)||(p.score<=170?'Nessuna chiusura con le freccette rimaste':'');
   },
   glow:()=>null,
@@ -123,7 +124,7 @@ const TRAINING={
       return last?{done:true}:{};
     },
     big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+(6-p.att)+' freccette',
-    hint(p,S){const k=3-S.turn.length,n=6-p.att;return coHint(p.score,Math.min(k,n))||(n>k&&setupHint(p.score,k))||'Nessuna chiusura possibile: prepara il doppio'},
+    hint(p,S){const k=3-S.turn.length,n=6-p.att;if(S.pause||k<1) return nextHint(p.score,p.att?'Lasci':'Ora',Math.min(3,n));return coHint(p.score,Math.min(k,n))||(n>k&&setupHint(p.score,k))||'Nessuna chiusura possibile: prepara il doppio'},
     glow:()=>null,result:p=>p.best
   },
   rc:{
@@ -138,7 +139,7 @@ const TRAINING={
       return {};
     },
     big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,10)+' di 10 · chiuse '+p.hits,
-    hint(p,S){return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
+    hint(p,S){return S.pause||S.turn.length>2?nextHint(p.score,'Ora'):coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
     glow:()=>null,result:p=>p.hits
   },
   wd:{
@@ -199,7 +200,7 @@ const TRAINING={
       return {};
     },
     big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,4)+' di 4 · fatti '+p.tot,
-    hint(p,S){return coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
+    hint(p,S){return S.pause||S.turn.length>2?nextHint(p.score,'Ora'):coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
     glow:()=>null,result:p=>p.tot
   },
   lp:{
@@ -230,7 +231,7 @@ function modeLabel(S){
   const c=S.cfg;
   if(c.kind==='tutorial') return 'Tutorial';
   if(c.mode==='train') return (c.kind==='daily'?'Sfida del giorno · ':c.kind==='challenge'?'Sfida · ':'')+tName(c.sub,c.par);
-  const base=c.mode+(c.dout?' · doppio':'');
+  const base=c.mode+(c.dout?' · doppio':'')+(c.diff===0?' · mano ferma':'');
   if(c.kind==='tour') return 'Torneo · '+Tour.rsh(c.tour);
   if(c.kind==='online') return 'Online · '+base;
   return base;

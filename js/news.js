@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    131:['«Partita veloce» riparte dalle tue ultime scelte','A turno finito vedi cosa chiudere la prossima volta, anche mentre tira l\'avversario','Nuova immagine da condividere, con la coppa per i tornei vinti','Freccette: prima le tue, poi quelle da sbloccare con scritto come'],
     130:['Nella scelta delle freccette si vedono di nuovo quelle da sbloccare'],
     129:['Torneo vinto: sale la coppa con il tuo nome e il percorso','Leg e set: il risultato cambia davanti a te. Big Fish e 9 darter come il 180','Nel riepilogo gli obiettivi andati avanti nella partita'],
     128:['Riepilogo più pulito: i 180 si leggono solo nelle statistiche'],
