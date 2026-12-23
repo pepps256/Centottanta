@@ -259,15 +259,15 @@ function render(){
     while((wide(el)||tall(el))&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}
     if(wide(el)||tall(el)){el.classList.add('brk');fs=13;el.style.fontSize=fs+'px';while(tall(el)&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
   }
-  const t=S.turn,cells=[0,1,2].map(i=>{
+  const t=S.turn,hits=['dbl','ld','wd'].includes(c.sub),cells=[0,1,2].map(i=>{ // hits: esercizi sui doppi, contano i centri e non i punti
     const d=t[i];
     if(!d) return `<div class="sl${i===t.length&&!S.pause&&!S.done?' next':''}"><small>${i+1}ª</small></div>`;
     const cls=d.bust?' bust':d.ok?' ok':'';
-    const sub=M.slot?M.slot(d):d.bust?'sballato':d.ok?'centro':(d.v||0)+' pt';
+    const sub=M.slot?M.slot(d):d.bust?'sballato':d.ok?'centro':hits?'mancato':(d.v||0)+' pt';
     return `<div class="sl${cls}"><em>${d.l}</em><small>${sub}</small></div>`;
   });
-  const tot=M.total?M.total(t):t.reduce((a,d)=>a+(d.bust?0:(d.v||0)),0);
-  cells.push(`<div class="sl tot"><em>${tot}</em><small>${c.sub==='dbl'||c.sub==='ld'?'centri':'turno'}</small></div>`);
+  const tot=hits?t.filter(d=>d.ok).length:M.total?M.total(t):t.reduce((a,d)=>a+(d.bust?0:(d.v||0)),0);
+  cells.push(`<div class="sl tot"><em>${tot}</em><small>${hits?tot===1?'centro':'centri':'turno'}</small></div>`);
   $('slots').innerHTML=!S.bull?cells.join(''):S.P.map((p,i)=>{ // tiro al centro: la distanza di ognuno dal Bull
     const d=t.find(d=>d.c===i),nm=`<small>${esc(p.name)}</small>`;
     return `<div class="sl bo${d?S.bull.win===i?' ok':'':i===S.cur?' next':''}">${d?`<em>${bullMm(d)} mm</em>`:''}${nm}</div>`}).join('');
