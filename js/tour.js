@@ -277,6 +277,7 @@ const Tour=(()=>{
       if(t.lvl==='mondo'&&t.sd?.[m.o]===1) Ach.add(P(),'gigante');
       if(m.r===last&&t.lvl!=='bar'&&op.sets===R.sets-1&&op.legs===R.legs-1) Ach.add(P(),'cinema');
     }
+    if(m.r===last&&me.st.nine&&G.cfg.diff!==0) Ach.add(P(),'storia',me.st.nine); // vale anche se poi la finale si perde
     const st=stats(),out={round:m.r,won,lv:t.lvl,n:lvl(t).n,rn:R.n};
     if(!won){t.out=true;t.done=true;st.row=0;if(t.lvl!=='bar') st.rowUp=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
     else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=t.lvl;out.text='Hai vinto il '+lvl(t).n+'!';const k=recap(t);out.recap=expand(k);

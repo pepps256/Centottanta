@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    143:['Nuovo obiettivo «Nella storia»: un 9 darter nella finale di un torneo'],
     142:['Due obiettivi nuovi: «Triplete», chiudere da 150 con tre Bull di fila, e «Capolavoro», farlo per finire un 9 darter'],
     141:['In Opzioni c\'è «Avversari CPU veloci»: tirano con meno attese, ma sono forti come prima'],
     140:['Dopo dieci partite, una volta sola, l\'app ti ricorda di salvare il codice di recupero: serve per riprendere i dati su un altro telefono'],
