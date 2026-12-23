@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    133:['Allenamenti: il record da battere sempre in vista e quanto sei avanti o indietro','Tornei: i precedenti con il prossimo avversario','Partite: toccane una nel profilo per rivedere le statistiche'],
     132:['Negli esercizi sui doppi il riquadro del turno conta i doppi presi, non i punti'],
     131:['«Partita veloce» riparte dalle tue ultime scelte','A turno finito vedi cosa chiudere la prossima volta, anche mentre tira l\'avversario','Nuova immagine da condividere, con la coppa per i tornei vinti','Freccette: prima le tue, poi quelle da sbloccare con scritto come'],
     130:['Nella scelta delle freccette si vedono di nuovo quelle da sbloccare'],

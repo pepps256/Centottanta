@@ -329,6 +329,23 @@ const Tour=(()=>{
   }
   /* ---------- finestra ---------- */
   let quitArm=0;
+  /* precedenti con ogni avversario: vinte, perse, ultimo risultato. La prima volta si ricavano dallo storico delle partite.
+     Se nel mondiale quel giocatore ha cambiato nome, è un altro: si riparte da zero */
+  function book(P){
+    if(P.vs) return P.vs;
+    P.vs={};
+    for(const r of P.hist||[]){const n=/^(.*) \(torneo\)$/.exec(r.vs||'')?.[1],o=n&&(ALL.find(o=>nameOf(o.id)===n)||ALL.find(o=>o.n===n));if(o) put(P,o.id,r,n)}
+    return P.vs;
+  }
+  function put(P,id,r,n){
+    let x=P.vs[id];if(!x||x.n!==n) x=P.vs[id]={n,w:0,l:0};
+    r.w?x.w++:x.l++;x.r=r.w?1:0;x.s=r.s||null;x.t=r.tr||'';
+  }
+  const addVs=(P,id,r)=>{book(P);put(P,id,r,nameOf(id))};
+  function precHTML(id){
+    const x=book(P())[id];if(!x||x.n!==nameOf(id)) return '';
+    return `<p class="prec">Precedenti: <b>${x.w}</b> ${x.w===1?'vinta':'vinte'}, <b>${x.l}</b> ${x.l===1?'persa':'perse'}<span>l'ultima ${x.r?'vinta':'persa'}${x.s?' '+x.s[0]+'–'+x.s[1]:''}${x.t?' · '+esc(x.t):''}</span></p>`;
+  }
   function view(){
     const t=T(),run=t&&!t.done;
     $('tourNext').hidden=!run;
@@ -342,7 +359,7 @@ const Tour=(()=>{
       const o=opp(m.o),g=P().g,cn=id=>(FLAGS.find(x=>x[0]===flagOf(id))||[,''])[1];
       const side=(id,av,sub)=>`<div class="vsp${id===ME?' me':''}">${flagHTML(flagOf(id))}<b${/[^\s-]{12}/.test(nameOf(id))?' class="lng"':''}>${esc(nameOf(id))}</b><span class="av3">${av}</span><small>${sub}</small></div>`;
       $('tourVs').innerHTML=`<p class="vst"><b>${R.n}</b><span>${esc(lvl(t).n)} · ${R.f}</span></p><div class="vsr">`+
-        side(ME,g.darts?(g.pts/g.darts*3).toFixed(0):'–','la tua media')+'<em aria-label="contro">vs</em>'+side(m.o,o.avg,'media'+(t.sd?.[m.o]?' · n. '+t.sd[m.o]:''))+'</div>';
+        side(ME,g.darts?(g.pts/g.darts*3).toFixed(0):'–','la tua media')+'<em aria-label="contro">vs</em>'+side(m.o,o.avg,'media'+(t.sd?.[m.o]?' · n. '+t.sd[m.o]:''))+'</div>'+precHTML(m.o);
       // rinominato: la descrizione del personaggio non c'entra
       const from=o.from&&!cust(m.o)?.fl&&!cust(m.o)?.n?o.from:o.from?cn(m.o):'',bio=cust(m.o)?.n?'':o.bio||'';
       $('tourBio').innerHTML=from||bio?`<p class="note">${from?'<b>'+esc(from)+'.</b> ':''}${esc(bio)}</p>`:'';
@@ -505,5 +522,5 @@ const Tour=(()=>{
   });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR};
+  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR,addVs};
 })();

@@ -15,6 +15,7 @@ function newGame(cfg){
   const M=modeOf(S);
   S.P.forEach(p=>M.initLeg(p,S));
   if(cfg.mode!=='train'||cfg.sub!=='ladder') S.start=S.P[0].score;
+  if(cfg.mode==='train') S.rec=recStart(S);
   clearTimeout(timer);stopCpu();
   // chi inizia: nei tornei si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
   const duel=S.P.length===2&&M.x01;
@@ -88,6 +89,7 @@ function land(x,y){
   p.st.darts++;p.legDarts++;p.st.heat.push([d.x,d.y]);
   const tg=dblTarget(M,p,S);
   const r=M.dart(p,h,d,S);
+  paceMark(p,S);
   if(tg){const b=p.st.dbl||(p.st.dbl={}),e=b[tg]||(b[tg]=[0,0]);e[0]++;if(h.l===tg)e[1]++}
   if(r.v!=null) d.v=r.v;
   if(r.ok) d.ok=true;
@@ -241,12 +243,13 @@ function render(){
   $('players').innerHTML=S.P.map((p,i)=>{
     const D=dartOf(i);
     // punti rimasti in grande con la media accanto; negli allenamenti sotto c'è una riga con quello che manca
-    const av=M.small?'':`<span class="av3"><small>media</small>${avg(p)}</span>`;
+    const pc=M.small&&S.rec?paceNow(p,S):null;
+    const av=M.small?(S.rec?`<span class="av3"><small>record</small>${S.rec.v}</span>`:''):`<span class="av3"><small>media</small>${avg(p)}</span>`;
     const tag=p.cpu&&p.ai&&c.kind==='quick'?`<span class="dn lvn">${p.ai.n}</span>`:many?'':`<span class="dn">${D.n}</span>`; // della CPU in partita veloce si dice il livello
     const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${c.legs}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(c.legs,p.legs)}</span>`:''}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
 
-    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${tag}</b>${nine}<span class="ln"><strong>${M.big(p,S)}</strong>${av}</span>${legs}${M.small?`<small>${M.small(p,S)}</small>`:''}</button>`;
+    return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${tag}</b>${nine}<span class="ln"><strong>${M.big(p,S)}</strong>${av}</span>${legs}${M.small?`<small class="pc"><span>${M.small(p,S)}</span>${pc?`<em>${pc[0]?`<i aria-hidden="true">${pc[0]>0?'▲':'▼'}</i> `:''}${pc[1]}</em>`:''}</small>`:''}</button>`;
   }).join('');
   // nomi lunghi: prima sparisce il nome delle freccette (in tutte le schede), poi il nome si rimpicciolisce,
   // poi va a capo su due righe e solo come ultima cosa si spezza una parola

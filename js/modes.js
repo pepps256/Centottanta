@@ -51,6 +51,7 @@ const tById=id=>ALLT.find(t=>t.id===id);
 const tName=(id,par)=>{const t=tById(id);return t.name&&par?t.name(par):t.n};
 const tDesc=(id,par)=>{const t=tById(id);return t.desc?t.desc(par||{}):t.d};
 const fmtScore=(t,v)=>v==null?'–':t.id==='ladder'?(v?'chiuso '+v:'nessuna'):v+(t.unit?' '+t.unit:'');
+const nf=(n,r)=>n+(n===1?' freccetta'+(r?' rimasta':''):' freccette'+(r?' rimaste':''));
 const better=(t,a,b)=>b==null||(a!=null&&(t.better==='hi'?a>b:a<b));
 
 /* 501 e 301 (e il 501 a cronometro dell'allenamento) */
@@ -84,14 +85,14 @@ const TRAINING={
   t20:{
     initLeg(p){p.score=0},
     dart(p,h){const v=h.n===20?h.v:0;p.score+=v;return p.st.darts>=30?{done:true,v}:{v}},
-    big:p=>p.score,small:p=>(30-p.st.darts)+' freccette rimaste',
+    big:p=>p.score,small:p=>nf(30-p.st.darts,1),
     hint:()=>'Mira al <b>T20</b>: contano solo i colpi sul 20',
     glow:()=>({n:20}),result:p=>p.score
   },
   bull:{
     initLeg(p){p.score=0},
     dart(p,h){const v=h.n===25?h.v:0;p.score+=v;return p.st.darts>=15?{done:true,v}:{v}},
-    big:p=>p.score,small:p=>(15-p.st.darts)+' freccette rimaste',
+    big:p=>p.score,small:p=>nf(15-p.st.darts,1),
     hint:()=>'Mira al <b>centro</b>: 25 o 50 punti',
     glow:()=>({bull:true}),result:p=>p.score
   },
@@ -104,7 +105,7 @@ const TRAINING={
       if(p.st.darts>=99){p.fail=true;return {ok,done:true}}
       return {ok};
     },
-    big:p=>p.target>21?'✓':p.target===21?'Bull':'D'+p.target,small:p=>p.st.darts+' freccette',
+    big:p=>p.target>21?'✓':p.target===21?'Bull':'D'+p.target,small:p=>nf(p.st.darts),
     hint:p=>'Colpisci il <b>'+(p.target===21?'Bull':'doppio '+p.target)+'</b>',
     glow:()=>null,result:p=>p.fail?null:p.st.darts, // niente evidenziato: il doppio da colpire è scritto nella scheda
     dblT:p=>p.target>21?null:p.target===21?'Bull':'D'+p.target
@@ -123,7 +124,7 @@ const TRAINING={
       }
       return last?{done:true}:{};
     },
-    big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+(6-p.att)+' freccette',
+    big:p=>p.score,small:p=>'chiudi da '+LADDER[Math.min(p.lv,LADDER.length-1)]+' · '+nf(6-p.att),
     hint(p,S){const k=3-S.turn.length,n=6-p.att;if(S.pause||k<1) return nextHint(p.score,p.att?'Lasci':'Ora',Math.min(3,n));return coHint(p.score,Math.min(k,n))||(n>k&&setupHint(p.score,k))||'Nessuna chiusura possibile: prepara il doppio'},
     glow:()=>null,result:p=>p.best
   },
@@ -165,14 +166,14 @@ const TRAINING={
   lt:{
     initLeg(p){p.score=0},
     dart(p,h,d,S){const N=S.cfg.par.n,v=h.n===N?h.v:0;p.score+=v;return p.st.darts>=12?{done:true,v}:{v}},
-    big:p=>p.score,small:p=>(12-p.st.darts)+' freccette rimaste',
+    big:p=>p.score,small:p=>nf(12-p.st.darts,1),
     hint:(p,S)=>'Mira al <b>T'+S.cfg.par.n+'</b>: contano solo i colpi sul '+S.cfg.par.n,
     glow:(p,S)=>({n:S.cfg.par.n}),result:p=>p.score
   },
   lb:{
     initLeg(p){p.score=0},
     dart(p,h){const v=h.n===25?h.v:0;p.score+=v;return p.st.darts>=12?{done:true,v}:{v}},
-    big:p=>p.score,small:p=>(12-p.st.darts)+' freccette rimaste',
+    big:p=>p.score,small:p=>nf(12-p.st.darts,1),
     hint:()=>'Mira al <b>centro</b>: 25 o 50 punti',
     glow:()=>({bull:true}),result:p=>p.score
   },
@@ -183,7 +184,7 @@ const TRAINING={
       if(ok){p.hits++;p.k++}
       return p.st.darts>=12?{ok,done:true}:{ok};
     },
-    big:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20],small:p=>p.hits+' doppi · '+(12-p.st.darts)+' freccette',
+    big:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20],small:p=>p.hits+' doppi · '+nf(12-p.st.darts),
     hint:(p,S)=>'Colpisci il <b>doppio '+ringFrom(S.cfg.par.s)[p.k%20]+'</b>, poi il successivo in senso orario',
     glow:(p,S)=>({n:ringFrom(S.cfg.par.s)[p.k%20],ring:'d'}),result:p=>p.hits,
     dblT:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20]
@@ -218,11 +219,40 @@ const TRAINING={
   sprint:{
     initLeg(p){p.score=501},
     dart(p,h,d,S){const r=X01.dart(p,h,d,S);if(r.legWon) return {done:true};if(p.st.darts>=99){p.fail=true;return {...r,done:true}}return r},
-    big:p=>p.score,small:p=>p.st.darts+' freccette',
+    big:p=>p.score,small:p=>nf(p.st.darts),
     hint:(p,S)=>X01.hint(p,S),glow:()=>null,result:p=>p.fail?null:p.st.darts
   }
 };
 
+/* allenamenti: come stai andando rispetto al record. v: il valore da confrontare, k: a che punto sei (di norma le freccette tirate),
+   n: quanti passi ha l'esercizio. Il percorso del record (P.pace) si salva quando lo fai; per i record di prima si va a passo costante */
+const PACE={
+  t20:{n:30,v:p=>p.score,u:1},bull:{n:15,v:p=>p.score,u:1},lb:{n:12,v:p=>p.score,u:1},ld:{n:12,v:p=>p.hits},wd:{n:30,v:p=>p.hits},rc:{n:10,k:p=>p.ci,v:p=>p.hits},
+  dbl:{n:21,k:p=>p.target-1,v:p=>p.st.darts,lo:1},sprint:{v:p=>501-p.score,u:1}
+};
+function paceMark(p,S){
+  const q=S.cfg.mode==='train'&&PACE[S.cfg.sub];if(!q) return;
+  const k=q.k?q.k(p):p.st.darts;p.cv=p.cv||[0];if(p.cv[k]==null) p.cv[k]=q.v(p);
+}
+function recStart(S){ // il record da battere, fermo per tutto l'allenamento
+  const t=tById(S.cfg.sub),P=Prof.get(S.P[0].name),v=t&&t.rec!==false?P.train[t.id]:null,c=P.pace?.[t?.id];
+  return v?{v,c:c&&c.v===v?c.c:null}:null;
+}
+/* [segno, testo] da scrivere nella scheda; null se non c'è ancora niente da confrontare */
+function paceNow(p,S){
+  const R=S.rec,id=S.cfg.sub,q=PACE[id];if(!R||!p.st.darts) return null;
+  if(id==='ladder'){const d=LADDER.indexOf(R.v)+1-p.lv;return d>0?[0,d===1?'1 chiusura al record':d+' chiusure al record']:d?[1,'nuovo record!']:[0,'pari col record']}
+  if(!q) return null;
+  const low=q.lo||id==='sprint',k=q.k?q.k(p):p.st.darts,at=i=>R.c?R.c[i]:q.n?R.v*i/q.n:null;
+  if(low&&!S.done&&p.st.darts>=R.v) return [-1,'oltre il record'];
+  if(!low&&q.v(p)>R.v) return [1,'nuovo record!'];
+  if(!k&&!q.lo) return null;
+  let d=at(k);if(d==null) return null;
+  if(q.lo){d-=p.cv?.[k]??0;if(k<q.n) d=Math.min(d,at(k+1)-p.st.darts-1)} // e se il prossimo doppio tarda, il vantaggio cala
+  else d=q.v(p)-d;
+  d=Math.round(d);const n=Math.abs(d),u=q.lo?(n===1?' freccetta':' freccette'):q.u?(n===1?' punto':' punti'):'';
+  return d?[Math.sign(d),n+u+(d>0?' avanti':' indietro')]:[0,'pari col record'];
+}
 function modeOf(S){
   if(S.cfg.mode==='train') return TRAINING[S.cfg.sub];
   return X01;

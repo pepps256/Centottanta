@@ -85,6 +85,8 @@ const Prof=(()=>{
     const lv='CPU '+(LV[c.lvl??1]||'media');
     return q.name==='CPU'?lv:q.name+' ('+lv+')';
   }
+  const HV=['td','pts','best','t180','t140','dAtt','dHit','hiCo','bestLeg'];
+  const histP=(v,name)=>({name,dart:v[0],st:Object.fromEntries(HV.map((k,i)=>[k,+v[i+1]||0]))});
   function recordMatch(S){
     const out={unlocked:[]},c=S.cfg;
     S.P.forEach((p,i)=>{
@@ -108,7 +110,9 @@ const Prof=(()=>{
         if(c.kind==='online'&&opp[0]){const q=opp[0].st;h.ou=c.ou||'';h.oa=q.td?+(q.pts/q.td*3).toFixed(1):0;h.l=[mine,opp[0].legsTotal||0]} // per il testa a testa con l'amico
         // risultato per l'elenco delle partite: set se si giocava a set, altrimenti leg; per i tornei anche livello e turno
         if(opp[0]){const n=q=>c.sets>1?q.sets||0:q.legsTotal||0;h.s=[n(p),n(opp[0])]}
-        if(c.kind==='tour'&&P.tour){h.tl=P.tour.lvl;h.tr=Tour.rsh(c.tour)}
+        if(c.kind==='tour'&&P.tour){h.tl=P.tour.lvl;h.tr=Tour.rsh(c.tour);if(opp[0]?.ai?.id) Tour.addVs(P,opp[0].ai.id,h)}
+        // le cifre dei due giocatori, per riaprire la partita dall'elenco (dalla v133)
+        if(opp[0]) h.v=[p,opp[0]].map(q=>[q.dart,...HV.map(k=>q.st[k]||0)]);
         P.hist.push(h);
         if(P.hist.length>200) P.hist.shift();
       }
@@ -131,7 +135,8 @@ const Prof=(()=>{
     addHeat(P,S.log.flatMap(l=>l.ds));
     if(S.cfg.diff!==0) addDbl(P,p.st.dbl); // con la mano ferma i doppi non contano
     out.prev=P.train[t.id]??null;
-    if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null;out.first=out.prev==null&&res!=null} // la prima volta non è un record battuto: è quello da battere // niente record dove il bersaglio cambia ogni giorno
+    if(t.rec!==false&&better(t,res,out.prev)){P.train[t.id]=res;out.isRecord=out.prev!=null;out.first=out.prev==null&&res!=null;
+      P.pace=P.pace||{};if(PACE[t.id]&&p.cv) P.pace[t.id]={v:res,c:p.cv.slice()};else delete P.pace[t.id]} // con il record si salva com'è arrivato, per il confronto dal vivo // la prima volta non è un record battuto: è quello da battere // niente record dove il bersaglio cambia ogni giorno
     out.best=t.rec===false?null:P.train[t.id]??null;
     if(t.rec!==false&&res!=null){ // ultimi tentativi di ogni esercizio (dalla v124), per la linea dei progressi
       const x=P.tries=P.tries||{},l=x[t.id]=Array.isArray(x[t.id])?x[t.id]:[];
@@ -150,5 +155,5 @@ const Prof=(()=>{
     persist();
     return out;
   }
-  return {TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,recordTraining,save:persist};
+  return {histP,TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,recordTraining,save:persist};
 })();

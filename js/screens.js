@@ -180,12 +180,12 @@ const Screens=(()=>{
     return `<span class="cl">${G.leg>1?'Ultima leg chiusa':'Chiusa'} con <b>${L.tot}</b> in ${n} freccett${n===1?'a':'e'}<span class="chips">${ds.map(l=>`<i>${l}</i>`).join(' ')}</span></span>`;
   }
   /* le statistiche dei due giocatori una accanto all'altra: il valore migliore è in evidenza (a parità nessuno) */
-  function versus(P){
+  function versus(P,bare){
     const [a,b]=P.map(p=>p.st),row=(l,va,vb,na,nb)=>`<tr><td class="${na>nb?'top':''}">${va}</td><th scope="row">${l}</th><td class="${nb>na?'top':''}">${vb}</td></tr>`;
     const same=(l,f)=>row(l,f(a)||0,f(b)||0,f(a)||0,f(b)||0),dp=s=>s.dAtt?s.dHit/s.dAtt:-1,dv=s=>pct(s.dHit,s.dAtt)+`<small>${s.dHit}/${s.dAtt}</small>`;
     const lv=s=>s.bestLeg?s.bestLeg+'<small>freccette</small>':'–'; // la leg chiusa con meno freccette: qui vince il numero più basso
     const hd=p=>`<th scope="col"><i style="background:${swatch(dById(p.dart))}"></i>${esc(p.name)}</th>`;
-    return `<h3>Statistiche</h3><table class="vs2"><thead><tr>${hd(P[0])}<td></td>${hd(P[1])}</tr></thead><tbody>`+
+    return `${bare?'':'<h3>Statistiche</h3>'}<table class="vs2"><thead><tr>${hd(P[0])}<td></td>${hd(P[1])}</tr></thead><tbody>`+
       row('media',avg(P[0]),avg(P[1]),parseFloat(avg(P[0]))||0,parseFloat(avg(P[1]))||0)+same('miglior turno',s=>s.best)+same('180',s=>s.t180)+same('140+',s=>s.t140+s.t180)+
       row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('leg più corta',lv(a),lv(b),-(a.bestLeg||1e9),-(b.bestLeg||1e9))+row('freccette tirate',a.td,b.td,0,0)+'</tbody></table>';
   }
@@ -342,21 +342,27 @@ const Screens=(()=>{
     return h+'</details>';
   }
   /* elenco delle partite, divise per giorno: avversario, risultato, media; una coppa per quelle di torneo */
-  function histHTML(P,n){
+  function histHTML(P,n,pre){
     if(!P.hist.length) return '<p class="note">Ancora nessuna partita a 501 o 301.</p>';
     const day=d=>new Date(d).toDateString(),today=day(Date.now()),y=new Date();y.setDate(y.getDate()-1);
     const name=k=>k===today?'Oggi':k===y.toDateString()?'Ieri':new Date(k).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',...(new Date(k).getFullYear()!==y.getFullYear()?{year:'numeric'}:{})}).replace(/^./,m=>m.toUpperCase());
     const L=P.hist.slice(-n).reverse(),G=[];for(const r of L){const k=day(r.d);G.at(-1)?.k===k?G.at(-1).l.push(r):G.push({k,l:[r]})}
+    // i dettagli di una partita: le cifre dei due se ci sono (dalla v133), altrimenti quello che si era salvato
+    const more=(r,vs)=>{
+      const at=new Date(r.d).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+      if(Array.isArray(r.v)) return versus([Prof.histP(r.v[0],P.name),Prof.histP(r.v[1],vs)],true)+`<p class="note">Finita alle ${at}.</p>`;
+      return `<div class="figs">${fig((+r.avg).toFixed(1),'media')+(r.dh!=null?fig(pct(r.dh,r.da),`doppi (${r.dh}/${r.da})`):'')+fig(r.darts||'–','freccette tirate')}</div><p class="note">Finita alle ${at}. ${pre==='fr'?'':'Per le partite più vecchie ci sono solo questi dati.'}</p>`;
+    };
     const row=r=>{
       const m=/^(.*) \((torneo|online)\)$/.exec(r.vs||''),tour=!!r.tl||m?.[2]==='torneo',s=r.s||r.l;
       const lv=r.tl?Tour.LEVELS.find(l=>l.id===r.tl)?.n:tour?'Torneo':m?'Online':'';
-      return `<div class="hm ${r.w?'w':'l'}">${tour?`<i class="cup ${r.tl||'old'}" aria-hidden="true">${Tour.CUP}</i>`:''}<span class="gr"><b>${esc(m?m[1]:r.vs||'—')}</b><small>${[lv&&esc(lv+(r.tr?', '+r.tr:'')),r.m!=='501'?esc(r.m):'','media '+(+r.avg).toFixed(1)].filter(Boolean).join(' · ')}</small></span>`+
-        `<em class="${r.w?'win':'loss'}"${s?` aria-label="${r.w?'Vinta':'Persa'} ${s[0]} a ${s[1]}"`:''}>${s?s[0]+'–'+s[1]:r.w?'Vinta':'Persa'}</em></div>`;
+      return `<details class="hmx"><summary class="hm ${r.w?'w':'l'}">${tour?`<i class="cup ${r.tl||'old'}" aria-hidden="true">${Tour.CUP}</i>`:''}<span class="gr"><b>${esc(m?m[1]:r.vs||'—')}</b><small>${[lv&&esc(lv+(r.tr?', '+r.tr:'')),r.m!=='501'?esc(r.m):'','media '+(+r.avg).toFixed(1)].filter(Boolean).join(' · ')}</small></span>`+
+        `<em class="${r.w?'win':'loss'}"${s?` aria-label="${r.w?'Vinta':'Persa'} ${s[0]} a ${s[1]}"`:''}>${s?s[0]+'–'+s[1]:r.w?'Vinta':'Persa'}</em></summary><div class="hmd">${more(r,m?m[1]:r.vs||'Avversario')}</div></details>`;
     };
     return G.map(g=>{const w=g.l.filter(r=>r.w).length;return `<div class="hd"><span>${name(g.k)}</span><small>${g.l.length>1?w+' su '+g.l.length+' vinte':''}</small></div><div class="hl">${g.l.map(row).join('')}</div>`}).join('');
   }
   function statsHTML(P,pre){
-    return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10):'');
+    return statsMain(P,pre)+Ach.html(P,pre==='fr')+trainHTML(P,pre)+(P.hist.length?'<h3>Ultime partite</h3>'+histHTML(P,10,pre):'');
   }
   $('meStats').addEventListener('click',e=>{if(e.target.closest('[data-first]')){close('me');return setup()}const r=e.target.closest('[data-tr]')?.dataset.tr||(e.target.closest('[data-wd]')?'wd':'');if(r){close('me');startTraining(r,{kind:'train'})}});
   /* ---------- il tuo profilo ---------- */
@@ -368,6 +374,10 @@ const Screens=(()=>{
   }
   /* un tocco su un obiettivo raggiunto rifà vedere la sua festa */
   $('meAch').addEventListener('click',e=>{const b=e.target.closest('[data-again]'),a=b&&Ach.LIST.find(x=>x.id===b.dataset.again);if(a) Ach.again(a,me())});
+  // quando le schede restano agganciate in alto fanno posto alla ×
+  $('me').querySelector('.sheet').addEventListener('scroll',e=>{const s=e.currentTarget;$('me').classList.toggle('stk',$('meTabs').getBoundingClientRect().top-s.getBoundingClientRect().top<4)},{passive:true});
+  // la partita aperta in fondo all'elenco si porta in vista (toggle non risale: si ascolta in cattura)
+  $('meHist').addEventListener('toggle',e=>{if(e.target.open) e.target.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},true);
   $('meTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){showTab(b.dataset.tab);$('me').querySelector('.sheet').scrollTop=0}});
   function myProfile(tab){
     const P=me(),D=dById(myDart())||DARTS[0];
