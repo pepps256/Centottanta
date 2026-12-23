@@ -279,7 +279,7 @@ const Tour=(()=>{
     }
     const st=stats(),out={round:m.r,won};
     if(!won){t.out=true;t.done=true;st.row=0;if(t.lvl!=='bar') st.rowUp=0;out.text='Eliminato '+R.a+'.';for(let r=m.r+1;r<=last;r++) simRound(t,r)}
-    else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=true;out.text='Hai vinto il '+lvl(t).n+'!';const k=recap(t);out.recap=expand(k);
+    else if(m.r===last){t.done=true;t.champ=true;st.won++;out.champ=t.lvl;out.text='Hai vinto il '+lvl(t).n+'!';const k=recap(t);out.recap=expand(k);
       (st.list=st.list||[]).push({l:t.lvl,d:Date.now(),o:m.o,n:nameOf(m.o),s:sc,k,...(t.ez?{e:1}:{})}); // palmares, con il percorso (k). e: giocato anche con la mano ferma, non vale per gli obiettivi
       st.row=(st.row||0)+1;st.bestRow=Math.max(st.bestRow||0,st.row);
       if(t.lvl!=='bar'){st.rowUp=(st.rowUp||0)+1;st.bestRowUp=Math.max(st.bestRowUp||0,st.rowUp)} // il bar non conta per Bis
@@ -368,10 +368,11 @@ const Tour=(()=>{
   }
   /* tabellone: con 8 o 16 giocatori tutto; al Mondiale la tua partita in evidenza e gli altri incontri a scomparsa */
   /* i turni del torneo in fila: vinti con il punteggio, quello di adesso, quelli da giocare */
+  const SH={'Primo turno':'1º turno','Secondo turno':'2º turno','Terzo turno':'3º turno'},shortR=(n,big)=>SH[n]||(big&&n==='Semifinale'?'Semi':n.replace(' di finale',''));
   function path(t,now){
-    const RS=rounds(t),big=RS.length>4,SH={'Primo turno':'1º turno','Secondo turno':'2º turno','Terzo turno':'3º turno',Semifinale:big?'Semi':'Semifinale'};
+    const RS=rounds(t),big=RS.length>4;
     return `<div class="path${big?' big':''}" role="list" aria-label="Il tuo percorso">`+RS.map((R,r)=>{
-      const n=SH[R.n]||R.n.replace(' di finale',''),i=field(t,Math.min(r,now)).indexOf(ME),x=r<now&&t.res[r][i>>1],q=x&&[x.s[i&1],x.s[i&1^1]];
+      const n=shortR(R.n,big),i=field(t,Math.min(r,now)).indexOf(ME),x=r<now&&t.res[r][i>>1],q=x&&[x.s[i&1],x.s[i&1^1]];
       const [c,b,a]=x?['ok',q.join('–'),`vinta ${q[0]} a ${q[1]}`]:r===now?['now','<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z" fill="currentColor"/></svg>','da giocare adesso']:['',r===RS.length-1?CUP:'','da giocare'];
       return `<div role="listitem" class="${c}" aria-label="${R.n}: ${a}"><i>${b}</i>${n}</div>`}).join('')+'</div>';
   }
@@ -504,5 +505,5 @@ const Tour=(()=>{
   });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP};
+  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR};
 })();

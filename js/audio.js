@@ -70,6 +70,10 @@ const Sound=(()=>{
       if(w) [.45,.75].forEach(k=>{burst(.03,2400,.35,'bandpass',undefined,w*k);tone(720,.04,.08,'square',w*k)});
       burst(.09,3200,.7,'bandpass',undefined,w);tone(180,.14,.35,'sine',w,80);
       [659,988,1319,1976].forEach((f,i)=>{tone(f,i>2?1:.42,.12,'triangle',w+.08+i*.08);tone(f*1.5,.35,.03,'sine',w+.08+i*.08)})},
+    /* coppa: tre squilli e l'accordo, quando arriva in alto */
+    cup(w){vib(w?[0,Math.round(w*1000),50,60,50,60,50,60,220]:[50,60,220]);if(!ok()) return;
+      [[523,0,.13],[523,.15,.13],[523,.3,.13],[698,.45,.5],[659,.95,.2],[698,1.15,.2],[880,1.35,1.3]].forEach(([f,t,d])=>{tone(f,d+.1,.13,'triangle',w+t);tone(f/2,d+.1,.08,'triangle',w+t);tone(f*2,d*.8,.025,'sine',w+t)});
+      tone(1047,1.4,.09,'triangle',w+1.35);tone(1397,1.5,.06,'sine',w+1.35)},
     unlock(){vib([20,30,20]);if(!ok()) return;[1047,1319,1568,2093].forEach((f,i)=>tone(f,.3,.1,'sine',i*.07))}
   };
   document.addEventListener('visibilitychange',()=>{if(!ac) return;document.hidden?ac.suspend().catch(()=>{}):ac.resume().catch(()=>{})});

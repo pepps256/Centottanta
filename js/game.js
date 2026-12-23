@@ -21,7 +21,7 @@ function newGame(cfg){
   if(duel&&cfg.kind==='tour') S.bull={by:0};
   else if(S.P.length>1) setFirst(duel&&cfg.kind==='quick'?cfg.first??(Math.random()<.5?0:1):0);
   if(cfg.ready&&S.P[S.cur].cpu) S.wait=true; // partita preparata dall'app: la CPU non parte finché non tocchi il bersaglio
-  closeAll();render();save();
+  closeAll();legClear();render();save();
   if(S.bull) toast('Tiro al centro',true,'chi va più vicino al Bull inizia');
   else if(S.P.length>1) toast(startsTxt(),true);
   else if(parked) toast('Partita in pausa',true,'contro '+parked.P[1].name+': la riprendi da Tornei');
@@ -67,7 +67,7 @@ const Susp=(()=>{
   const live=cfg=>keep(S)&&same(S.cfg,cfg); // è proprio la partita sul bersaglio
   function bring(g){
     drop(g.cfg.kind);park();
-    S=g;clearTimeout(timer);stopCpu();closeAll();
+    S=g;clearTimeout(timer);stopCpu();closeAll();legClear();
     if(S.pause) resumePause();
     render();save();emit('newgame',S);
     toast('Si riprende',true,'contro '+S.P[1].name+', da dove eri rimasto');
@@ -148,12 +148,12 @@ function turnFlash(){
 function legWon(){
   const p=S.P[S.cur],M=modeOf(S);
   closeTurn(false);
-  let wow='';
+  let wow=''; // tiro da festeggiare in grande
   if(M.x01){
     p.st.hiCo=Math.max(p.st.hiCo,S.start);p.st.bestLeg=p.st.bestLeg?Math.min(p.st.bestLeg,p.legDarts):p.legDarts;
     // Big Fish: chiusura da 170 (T20 T20 Bull). 9 darter: leg da 501 chiusa in doppio con 9 freccette
-    if(S.start===170&&S.cfg.dout!==false){p.st.fish=(p.st.fish||0)+1;wow='Big Fish! '}
-    if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter! '}
+    if(S.start===170&&S.cfg.dout!==false){p.st.fish=(p.st.fish||0)+1;wow='Big Fish'}
+    if(S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts===9){p.st.nine=(p.st.nine||0)+1;wow='9 darter'}
   }
   p.legs++;p.legsTotal=(p.legsTotal||0)+1;
   // quante leg sotto si è stati al massimo (per la rimonta)
@@ -161,15 +161,29 @@ function legWon(){
   let msg='Leg a '+p.name;
   if(p.legs>=S.cfg.legs){
     p.sets++;
-    if(p.sets>=S.cfg.sets){if(wow) toast(wow+'Partita a '+p.name,true);return matchWon()}
+    if(p.sets>=S.cfg.sets) return matchWon(wow);
     msg='Set a '+p.name;S.P.forEach(q=>q.legs=0);
   }
   Sound.fx.leg();
   S.pause=true;render();save();
-  toast(wow+msg+'!',true);
-  clearTimeout(timer);timer=setTimeout(newLeg,wow?2600:1900);
+  if(wow) bigFx(S.cur,wow);
+  legCard(msg,wow,S.cur);
+  clearTimeout(timer);timer=setTimeout(newLeg,wow&&!reduce?2900:1900);
+}
+/* leg o set vinto: il risultato che cambia, con il pallino nuovo che si accende. Sta nella pausa tra una leg e l'altra */
+function legClear(){$('legc').className='';$('legc').innerHTML=''}
+function legCard(msg,wow,w){
+  const c=S.cfg,set=msg.startsWith('Set'),val=q=>set?q.sets:q.legs,need=set?c.sets:c.legs,e=$('legc');
+  $('toast').className='big';
+  const num=(q,i)=>i===w?`<b class="w"><span><i>${val(q)-1}</i><i>${val(q)}</i></span></b>`:`<b>${val(q)}</b>`;
+  const dots=(q,i)=>`<u>${Array.from({length:need},(_,k)=>`<s class="${k<val(q)?'on':''}${i===w&&k===val(q)-1?' new':''}"></s>`).join('')}</u>`;
+  e.innerHTML=`<p>${wow&&reduce?wow+' · ':''}${esc(msg)}</p><div class="r">${S.P.map((q,i)=>`<div class="${i===w?'w':''}"><span>${esc(q.name)}</span>${dots(q,i)}</div>`).join(`<div class="n">${S.P.map(num).join('<em>–</em>')}</div>`)}</div>`+
+    (c.sets>1&&!set?`<small>set ${S.P.map(q=>q.sets).join('–')}</small>`:'');
+  e.style.setProperty('--d',wow&&!reduce?'1.05s':'0s');e.className='on'+(S.P[w].cpu||S.P[w].net?' opp':'');
+  $('say').textContent=(wow?wow+'! ':'')+msg+'. '+S.P.map(q=>q.name+' '+val(q)).join(', ');
 }
 function newLeg(){
+  legClear();
   const M=modeOf(S);
   const n=S.P.length;
   S.leg++; // dentro al set ci si alterna; un set nuovo lo inizia chi non aveva iniziato quello prima
@@ -183,23 +197,25 @@ function newLeg(){
 const newbie=()=>{const P=Prof.get(SET.me);return (P.g.games||0)+Object.keys(P.train||{}).length<3};
 /* mano ferma: partita per divertirsi, non conta per statistiche e freccette da sbloccare */
 const easy=()=>S&&S.cfg.diff===0;
-function matchWon(){
+function matchWon(wow){
   S.done=true;S.winner=S.cur;S.pause=false;
   stopCpu();render();save();
   Sound.fx.win();
+  if(wow) reduce?toast(wow+'!',true):bigFx(S.cur,wow);
+  const wait=wow?600:0,me=S.P.find(p=>!p.cpu&&!p.net),was=me&&Ach.prog(Prof.get(me.name)); // con Big Fish e 9 darter il riepilogo aspetta la scritta
   const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
   if(S.cfg.kind==='tour') rec.tour=Tour.onMatch(S); // il torneo va avanti anche con la mano ferma
-  const me=S.P.find(p=>!p.cpu&&!p.net);if(S.cfg.kind!=='tutorial'&&me) Ach.finish(rec,Prof.get(me.name));
+  if(S.cfg.kind!=='tutorial'&&me) Ach.finish(rec,Prof.get(me.name),was,1100+wait);
   emit('matchend',S);
-  if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700);
+  if(S.cfg.kind!=='tutorial') setTimeout(()=>Screens.summary(S,rec),700+wait);
 }
 function trainDone(bust){
   closeTurn(!!bust);
   S.done=true;S.winner=0;S.pause=false;
   render();save();
   const res=TRAINING[S.cfg.sub].result(S.P[0]);
-  const rec=Prof.recordTraining(S,res);
-  Ach.finish(rec,Prof.get(S.P[0].name));
+  const P=Prof.get(S.P[0].name),was=Ach.prog(P),rec=Prof.recordTraining(S,res);
+  Ach.finish(rec,P,was);
   rec.isRecord?Sound.fx.win():Sound.fx.leg();
   setTimeout(()=>Screens.summary(S,rec),600);
 }
@@ -277,12 +293,14 @@ function render(){
 let tt=0;
 /* 180: la scritta entra di colpo sotto le freccette, che si illuminano insieme al bordo del bersaglio (fest, in board.js).
    Dura quanto la pausa di fine turno, quindi non rallenta il gioco. Oro per te, avorio per l'avversario */
-function party180(i){
+const party180=i=>bigFx(i,'180');
+/* la scritta grande sul bersaglio: 180, Big Fish, 9 darter */
+function bigFx(i,txt){
   const p=S.P[i],e=$('big180'),opp=!!(p.cpu||p.net);
   setTimeout(()=>{
     if($('toast').classList.contains('big')) $('toast').className='big';
     fest={t0:performance.now(),c:opp?'239,224,187':'255,202,74'};
-    e.className=opp?'opp':'';e.lastChild.textContent=p.name;$('say').textContent='180! '+p.name;
+    e.className=(opp?'opp':'')+(txt==='180'?'':' txt');e.firstChild.textContent=txt;e.lastChild.textContent=p.name;$('say').textContent=txt+'! '+p.name;
     e.animate(reduce?[{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{opacity:0}]
       :[{opacity:0,transform:'translate(-50%,-50%) scale(2.6)'},{opacity:1,transform:'translate(-50%,-50%) scale(.92)',offset:.17},{transform:'translate(-50%,-50%) scale(1.04)',offset:.26},{opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.34},
         {opacity:1,transform:'translate(-50%,-50%) scale(1.02)',offset:.8},{opacity:0,transform:'translate(-50%,-50%) scale(1.12)'}],{duration:FEST,easing:'ease-out'});

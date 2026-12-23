@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    129:['Torneo vinto: sale la coppa con il tuo nome e il percorso','Leg e set: il risultato cambia davanti a te. Big Fish e 9 darter come il 180','Nel riepilogo gli obiettivi andati avanti nella partita'],
     128:['Riepilogo più pulito: i 180 si leggono solo nelle statistiche'],
     127:['Festa anche per le freccette sbloccate, con «Usale subito»','Le freccette conquistate mentre tiri si festeggiano a fine partita'],
     126:['Festa per gli obiettivi: un bersaglio d\'oro e la tua freccetta che si pianta al centro','Nel profilo tocca un obiettivo raggiunto per rivederla'],

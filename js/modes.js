@@ -71,7 +71,7 @@ const X01={
   hint(p,S){
     if(S.cfg.dout===false) return '';
     const k=3-S.turn.length;
-    return (p.score<=170&&coHint(p.score,k))||setupHint(p.score,k)||(p.score<=170?'Nessuna chiusura con le freccette rimaste':'');
+    return !p.score?'':(p.score<=170&&coHint(p.score,k))||setupHint(p.score,k)||(p.score<=170?'Nessuna chiusura con le freccette rimaste':'');
   },
   glow:()=>null,
   slot:d=>d.bust?'sballato':d.v+' pt',

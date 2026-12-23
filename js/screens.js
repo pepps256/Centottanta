@@ -155,6 +155,7 @@ const Screens=(()=>{
     }
     if(rec.ach?.length) body+=`<p class="note">${rec.ach.length===1?'Obiettivo raggiunto':'Obiettivi raggiunti'}: <b>${rec.ach.map(a=>a.n).join(', ')}</b>.</p>`;
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
+    if(rec.prog?.length) body+='<h3>Obiettivi in corso</h3>'+rec.prog.map(x=>`<details class="pg"><summary><b>${x.a.n}</b><em>${x.c} su ${x.t}</em><span class="bar"><i style="width:${(x.b/x.t*100).toFixed(1)}%"></i><i class="up" style="width:${((x.c-x.b)/x.t*100).toFixed(1)}%"></i></span></summary><p>${x.a.d}</p></details>`).join('');
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;

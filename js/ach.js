@@ -86,7 +86,7 @@ const Ach=(()=>{
   }
   const done=(a,P)=>{const [c,t]=a.p(P);return c>=t};
   /* festa: un bersaglio d'oro cala girando e la tua freccetta si pianta al centro. Uno alla volta; un tocco passa oltre, altrimenti va avanti da sola */
-  let Q=[],tm=0,t0=0,box=null;
+  let Q=[],tm=0,t0=0,box=null,wt=1100;
   const GOLD=(()=>{ // bersaglio d'oro: 20 spicchi, doppi, tripli e centro
     const pt=(r,a)=>(60+r*Math.sin(a)).toFixed(2)+' '+(60-r*Math.cos(a)).toFixed(2),A=Math.PI/10;let w='';
     for(let i=0;i<20;i++){const a=(i-.5)*A,b=a+A,sec=(r0,r1,f)=>`<path d="M${pt(r0,a)}L${pt(r1,a)}A${r1} ${r1} 0 0 1 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 0 0 ${pt(r0,a)}z" fill="${f}"/>`;
@@ -94,6 +94,7 @@ const Ach=(()=>{
     return `<svg viewBox="0 0 120 120"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset=".45" stop-color="#d9aa3f"/><stop offset="1" stop-color="#7d5410"/></linearGradient></defs>`+
       `<circle cx="60" cy="60" r="58" fill="url(#mg)"/><circle cx="60" cy="60" r="49" fill="#5b3c0b"/>${w}<circle cx="60" cy="60" r="9" fill="#fff0b8"/><circle cx="60" cy="60" r="4.5" fill="#c8201f"/><circle cx="60" cy="60" r="53.5" fill="none" stroke="#fff3c0" stroke-opacity=".6"/></svg>`;
   })();
+  const METAL={bar:['#ffd9ad','#c98a4b','#6f4218'],reg:['#ffffff','#c3cad2','#69717b'],naz:['#cdf7de','#5fbf86','#1d6640'],mondo:['#fff6cf','#f5c542','#8a5f14']}; // i colori delle coppe
   const drop=soft=>{clearTimeout(tm);const b=box;box=null;if(!b) return;
     if(!soft||reduce||!b.animate) return b.remove(); // mentre sfuma ferma ancora i tocchi: sotto c'è «Rivincita»
     b.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).onfinish=()=>b.remove()};
@@ -101,10 +102,19 @@ const Ach=(()=>{
   function next(){
     drop(!Q.length);const e=Q.shift();if(!e) return;
     box=document.createElement('div');box.id='medal';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','medalT');
-    const D=e.d,cols=D?[D.fl[0],D.fl[1],D.ring,'#fff3c0']:['#ffd76a','#fff3c0','#e2332f','#efe0bb'];
+    const D=e.d,cols=e.cup?[METAL[e.cup][0],METAL[e.cup][1],'#e2332f','#efe0bb']:D?[D.fl[0],D.fl[1],D.ring,'#fff3c0']:['#ffd76a','#fff3c0','#e2332f','#efe0bb'];
     const sparks='<div class="spk">'+Array.from({length:26},(_,i)=>{const a=i/26*6.283+Math.random()*.2,d=95+Math.random()*95;return `<i style="--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d+30).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;background:${cols[i%4]}"></i>`}).join('')+'</div>';
     const go=`<button type="button" class="go">${Q.length?'Avanti':'Continua'}</button>`;
-    if(D){ // freccette nuove: il lucchetto salta e il set prende colore girando
+    if(e.cup){ // torneo vinto: sale la coppa, con il nome sulla targhetta e il percorso
+      const [c1,c2,c3]=METAL[e.cup],nm=e.P.name,R=e.R,big=R.path.length>4;
+      box.className='cp';box.style.setProperty('--c',c2);
+      box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="cupb"><svg viewBox="0 0 200 212"><defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2=".25"><stop offset="0" stop-color="${c3}"/><stop offset=".28" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient><clipPath id="cc"><path d="M50 20h100v48c0 42-20 64-50 64S50 110 50 68z"/></clipPath></defs>`+
+        `<g fill="none" stroke="${c3}" stroke-width="11" stroke-linecap="round"><path d="M52 40H30c-9 0-12 7-10 17 5 26 22 40 44 42"/><path d="M148 40h22c9 0 12 7 10 17-5 26-22 40-44 42"/></g><g fill="none" stroke="${c2}" stroke-width="6" stroke-linecap="round"><path d="M52 40H30c-9 0-12 7-10 17 5 26 22 40 44 42"/><path d="M148 40h22c9 0 12 7 10 17-5 26-22 40-44 42"/></g>`+
+        `<path d="M88 128h24l6 30H82z" fill="url(#cg)"/><path d="M50 20h100v48c0 42-20 64-50 64S50 110 50 68z" fill="url(#cg)"/><g transform="translate(78 46) scale(.3667)">${GOLD.replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/<defs>.*?<\/defs>/,'').replace('url(#mg)',c3)}</g><g clip-path="url(#cc)"><rect class="shi" x="-60" y="0" width="34" height="150" fill="#fff" opacity=".55" transform="skewX(-18)"/></g>`+
+        `<rect x="44" y="12" width="112" height="14" rx="7" fill="url(#cg)"/><rect x="66" y="155" width="68" height="11" rx="4" fill="url(#cg)"/><rect x="34" y="165" width="132" height="44" rx="7" fill="#2b170d" stroke="#6d4527" stroke-width="2"/><rect x="42" y="173" width="116" height="28" rx="4" fill="url(#cg)"/><text x="100" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(19,160/Math.max(1,nm.length)).toFixed(1)}">${esc(nm)}</text></svg></div>${sparks}</div>`+
+        `<div class="mtx"><p>Hai vinto il</p><h2 id="medalT">${e.n}</h2><div class="cpt${big?' big':''}">${R.path.map(x=>`<span><b>${x.s[0]}–${x.s[1]}</b>${Tour.shortR(x.n,big)}</span>`).join('')}</div><em>${R.avg!=='–'?'media '+R.avg:''}${R.t180?(R.avg!=='–'?' · ':'')+R.t180+' × 180':''}</em></div>${go}`;
+      $('say').textContent='Hai vinto il '+e.n+'!';Sound.fx.cup(reduce?0:.75);
+    }else if(D){ // freccette nuove: il lucchetto salta e il set prende colore girando
       const can=e.P.dart!==D.id;
       box.className='nd';
       box.innerHTML=`<div class="mst" aria-hidden="true"><div class="ray"></div><div class="wave"></div><div class="ndart">${dartSVG(D)}</div><div class="lock"><svg viewBox="0 0 48 56"><path class="sh" d="M13 26V17a11 11 0 0 1 22 0v9" fill="none" stroke="#efe0bb" stroke-width="6" stroke-linecap="round"/><rect x="5" y="25" width="38" height="28" rx="6" fill="#d9aa3f"/><circle cx="24" cy="37" r="4" fill="#3a2608"/><path d="M24 38v7" stroke="#3a2608" stroke-width="4" stroke-linecap="round"/></svg></div>${sparks}</div>`+
@@ -130,20 +140,23 @@ const Ach=(()=>{
     });
   }
   /* mette in coda; se nel frattempo è partita un'altra partita niente festa, solo l'avviso */
-  function queue(L,msg,wait=1100){
+  function queue(L,msg){
     const G=S;
     setTimeout(()=>{
       if(S!==G&&!S.cfg.ready) return toast(msg,true);
       Q.push(...L);if(!box) return next();
       const g=box.querySelector('.go');if(g) g.textContent='Avanti';
-    },wait);
+    },wt);
   }
-  /* fine partita: prima le freccette nuove, poi gli obiettivi */
-  function finish(rec,P){
+  /* fine partita: prima la coppa, poi le freccette nuove, poi gli obiettivi. was: a che punto erano gli obiettivi prima della partita */
+  function finish(rec,P,was,wait){
+    wt=wait||1100;const cup=rec.tour?.champ,CN=cup&&Tour.LEVELS.find(l=>l.id===cup).n;
+    if(cup) queue([{cup,n:CN,P,R:rec.tour.recap}],'Hai vinto il '+CN+'!');
     const L=Prof.takeNew(),n=DARTS.filter(D=>Prof.isUnlocked(D.id)).length-L.length;
     rec.unlocked=L;
     if(L.length) queue(L.map((id,i)=>({d:dById(id),P,n:n+i+1})),(L.length===1?'Nuove freccette: ':'Freccette sbloccate: ')+L.map(id=>dById(id).n).join(', ')+'!');
     rec.ach=check(P);
+    if(was&&!rec.easy) rec.prog=LIST.filter(a=>!(a.id in P.ach)).map(a=>{const [c,t]=a.p(P);return {a,c,t,b:was[a.id]||0}}).filter(x=>x.t>1&&x.c>x.b).sort((x,y)=>y.c/y.t-x.c/x.t).slice(0,3); // i più vicini tra quelli andati avanti
   }
   /* L: obiettivi nuovi */
   function party(L,P){
