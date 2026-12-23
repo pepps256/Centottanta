@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    145:['Se qualcosa si rompe compare un avviso, con i dettagli da copiare e mandare a chi ti ha dato l\'app. Niente parte da solo'],
     144:['«Amici e online» rifatta: vedi chi è in linea, inviti e richieste stanno in un solo elenco e per giocare basta «Invita a giocare»','Gli amici che hai accettato vedono quando hai l\'app aperta e il tuo ultimo accesso'],
     143:['Nuovo obiettivo «Nella storia»: un 9 darter nella finale di un torneo'],
     142:['Due obiettivi nuovi: «Triplete», chiudere da 150 con tre Bull di fila, e «Capolavoro», farlo per finire un 9 darter'],

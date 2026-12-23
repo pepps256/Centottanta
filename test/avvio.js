@@ -9,7 +9,7 @@ const bump=()=>{const o=ver++;for(const [f,a] of [['js/core.js','APP_VER='],['sw
 try{const c=await b.newContext({...devices['Pixel 7']});await c.addInitScript(()=>{if(!localStorage.getItem('fr-set'))localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Luca',seenVer:9999}))});await c.route(/googleapis\.com/,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));let loads=0;p.on('load',()=>loads++);
 const ctl=u=>p.request.get(B+u),ready=()=>p.waitForFunction(()=>typeof S!=='undefined'&&S&&$('players').children.length>0,null,{timeout:30000}),V=()=>p.evaluate(()=>APP_VER),keys=()=>p.evaluate(()=>caches.keys());
 await p.goto(B);await p.waitForFunction(async()=>(await navigator.serviceWorker.ready).active?.state==='activated'&&!!navigator.serviceWorker.controller,null,{timeout:9000});await W(500);ok('prima apertura: niente ricarica',loads===1,loads);
-const n=await p.evaluate(async()=>(await (await caches.open((await caches.keys())[0])).keys()).length);ok('tutti i file sul telefono',n===31,n);
+const n=await p.evaluate(async()=>(await (await caches.open((await caches.keys())[0])).keys()).length);ok('tutti i file sul telefono',n===32,n);
 for(const d of [2,6]){await ctl('__d/'+d);const t=Date.now();await p.goto(B,{waitUntil:'commit'});await ready();const s=(Date.now()-t)/1000;ok('rete che risponde dopo '+d+' s: pronta in '+s.toFixed(1)+' s',s<1.5)}
 await ctl('__d/0');await c.setOffline(true);await p.reload();await ready();ok('senza rete',true);await p.goto(B+'?x=1#amico-ABC234').catch(()=>{});await ready();ok('senza rete, con un link',true);await c.setOffline(false);
 // aggiornamento, senza toccare niente
