@@ -363,7 +363,7 @@ const Tour=(()=>{
       // rinominato: la descrizione del personaggio non c'entra
       const from=o.from&&!cust(m.o)?.fl&&!cust(m.o)?.n?o.from:o.from?cn(m.o):'',bio=cust(m.o)?.n?'':o.bio||'';
       $('tourBio').innerHTML=from||bio?`<p class="note">${from?'<b>'+esc(from)+'.</b> ':''}${esc(bio)}</p>`:'';
-      $('tourBody').innerHTML=path(t,m.r)+bracket(t,m.r);
+      $('tourBody').innerHTML=path(t,m.r)+news(t,m)+bracket(t,m.r);
       const c=cfgOf(t,m);$('tourPlay').textContent=Susp.live(c)?'Torna alla partita':Susp.peek(c)?playIt(R).replace(/^Gioca/,'Riprendi'):playIt(R);
       $('tourQuit').hidden=false;
     }
@@ -392,6 +392,23 @@ const Tour=(()=>{
       const n=shortR(R.n,big),i=field(t,Math.min(r,now)).indexOf(ME),x=r<now&&t.res[r][i>>1],q=x&&[x.s[i&1],x.s[i&1^1]];
       const [c,b,a]=x?['ok',q.join('–'),`vinta ${q[0]} a ${q[1]}`]:r===now?['now','<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5l9 5.5-9 5.5z" fill="currentColor"/></svg>','da giocare adesso']:['',r===RS.length-1?CUP:'','da giocare'];
       return `<div role="listitem" class="${c}" aria-label="${R.n}: ${a}"><i>${b}</i>${n}</div>`}).join('')+'</div>';
+  }
+  /* Mondiale: le notizie del turno appena finito (la sorpresa più grossa, il più forte rimasto) e chi puoi trovare al prossimo */
+  function news(t,m){
+    if(t.draw.length<=16) return '';
+    const RS=rounds(t),L=[],sd=id=>t.sd?.[id]||0,nm=id=>flagHTML(flagOf(id))+`<b>${esc(nameOf(id))}</b>`;
+    if(m.r){
+      const f=field(t,m.r-1),G=t.res[m.r-1].map((x,i)=>{const a=f[i*2],b=f[i*2+1],k=x.w===a?0:1;return {w:x.w,l:k?a:b,s:x.s[k]+'–'+x.s[1-k]}}).filter(g=>g.w!==ME&&g.l!==ME);
+      const up=G.filter(g=>sd(g.l)&&(!sd(g.w)||sd(g.w)>sd(g.l))).sort((a,b)=>sd(a.l)-sd(b.l))[0]; // chi batte una testa di serie più alta
+      const top=G.filter(g=>sd(g.w)).sort((a,b)=>sd(a.w)-sd(b.w))[0];
+      if(up) L.push(`Sorpresa: fuori il n. ${sd(up.l)} ${nm(up.l)}. Passa ${nm(up.w)} ${up.s}.`);
+      if(top&&top!==up) L.push(sd(top.w)===1?`Il n. 1 ${nm(top.w)} passa ${top.s}.`:`Il più forte ancora in gara è il n. ${sd(top.w)} ${nm(top.w)}: passa ${top.s}.`);
+    }
+    const n=L.length,g=field(t,m.r),j=(m.i^1)*2,q=id=>nm(id)+(sd(id)?` (n. ${sd(id)})`:'');
+    if(RS[m.r+1]) L.push(`Se vinci, ${RS[m.r+1].a} trovi ${q(g[j])} o ${q(g[j+1])}.`);
+    if(!L.length) return '';
+    const from=m.r&&(RS[m.r-1].a==='in semifinale'?'dalle semifinali':RS[m.r-1].a.replace(/^a/,'da'));
+    return `<section class="tnw">${n?`<h3>Notizie ${from}</h3>`:''}<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
   }
   /* now: turno in corso. Quello sta in alto, i turni già giocati sono chiusi in fondo, quelli da giocare li mostra il percorso */
   function bracket(t,now){
@@ -427,13 +444,30 @@ const Tour=(()=>{
   const flagOpts=FLAGS.map(flagOpt).join('');
   function custom(){
     $('wcmList').innerHTML=W().map(o=>{const c=cust(o.id)||{};
-      return `<div class="wcr"><small>${flagHTML(o.fl)}${esc(o.n)} · media ${o.avg}</small><div class="wci">`+
-        `<select class="tin" data-wf="${o.id}" aria-label="Bandiera al posto di ${esc(o.n)}">${flagOpts}</select>`+
+      return `<div class="wcr" data-wr="${o.id}"><small>${flagHTML(o.fl)}${esc(o.n)} · media ${o.avg}</small><div class="wci">`+
+        `<span class="tin wcg"><i></i><select data-wf="${o.id}" aria-label="Bandiera al posto di ${esc(o.n)}">${flagOpts}</select></span>`+
         `<input class="tin" data-wn="${o.id}" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${esc(o.n)}" aria-label="Nome al posto di ${esc(o.n)}" value="${esc(c.n||'')}"></div></div>`}).join('');
-    for(const o of W()) $('wcmList').querySelector(`[data-wf="${o.id}"]`).value=okFlag(cust(o.id)?.fl)||o.fl;
-    $('wcmMsg').textContent='';$('wcmCode').value='';
+    for(const o of W()){const s=$('wcmList').querySelector(`[data-wf="${o.id}"]`);s.value=okFlag(cust(o.id)?.fl)||o.fl;showFlag(s)}
+    $('wcmMsg').textContent='';$('wcmCode').value='';$('wcmQ').value='';$('wcmOnly').setAttribute('aria-pressed','false');sift();
     Screens.close('settings');Screens.open('wcm');
   }
+  // nella casella si vede solo la bandiera; il menu, trasparente lì sopra, si apre con i nomi dei paesi
+  const showFlag=s=>{s.previousElementSibling.innerHTML=flagHTML(s.value)};
+  /* ricerca (nome originale, nome scelto, paese) e filtro sui giocatori cambiati: le righe si nascondono soltanto, così «Salva» le legge tutte */
+  function sift(){
+    const q=key($('wcmQ').value),only=$('wcmOnly').getAttribute('aria-pressed')==='true',F=readForm();let n=0,ch=0;
+    for(const o of W()){
+      const x=F[o.id],nm=cleanName(x.n),mod=(nm&&nm!==o.n)||x.fl!==o.fl,land=(FLAGS.find(f=>f[0]===x.fl)||[])[1];
+      const ok=(!only||mod)&&(!q||[o.n,nm,o.from,land].some(t=>t&&key(t).includes(q)));
+      $('wcmList').querySelector(`[data-wr="${o.id}"]`).hidden=!ok;if(ok) n++;if(mod) ch++;
+    }
+    $('wcmOnly').textContent='Solo quelli cambiati'+(ch?` (${ch})`:'');
+    $('wcmNone').hidden=n>0;$('wcmNone').textContent=n?'':only&&!ch?'Non hai ancora cambiato nessun giocatore.':'Nessun giocatore trovato.';
+  }
+  $('wcmQ').addEventListener('input',sift);
+  $('wcmQ').addEventListener('keydown',e=>{if(e.key==='Enter') e.target.blur()});
+  $('wcmOnly').addEventListener('click',()=>{const b=$('wcmOnly');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');sift()});
+  $('wcmList').addEventListener('change',e=>{if(e.target.matches('select')) showFlag(e.target)});
   /* salva solo ciò che è diverso dal personaggio originale */
   function setAll(list){
     const wc={};

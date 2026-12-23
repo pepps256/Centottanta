@@ -87,6 +87,14 @@ const Prof=(()=>{
   }
   const HV=['td','pts','best','t180','t140','dAtt','dHit','hiCo','bestLeg'];
   const histP=(v,name)=>({name,dart:v[0],st:Object.fromEntries(HV.map((k,i)=>[k,+v[i+1]||0]))});
+  /* partite veloci di fila vinte (+) o perse (−) allo stesso livello, anche con la mano ferma: servono solo a proporre un livello diverso */
+  function streak(S){
+    const c=S.cfg;if(c.kind!=='quick'||!S.P[1]?.cpu||!LVL[c.lvl]) return null;
+    const P=get(S.P[0].name),k=c.lvl+'/'+(c.diff??1),w=S.winner===0,x=P.sk?.k===k?P.sk.n:0;
+    P.sk={k,n:w?Math.max(x,0)+1:Math.min(x,0)-1};persist();
+    const i=LVL_ORD.indexOf(c.lvl)+(w?1:-1),n=P.sk.n;
+    return n%3===0&&LVL[LVL_ORD[i]]?{n,lvl:LVL_ORD[i]}:null; // ogni tre: chi va avanti lo stesso non se lo ritrova a ogni partita
+  }
   function recordMatch(S){
     const out={unlocked:[]},c=S.cfg;
     S.P.forEach((p,i)=>{
@@ -155,5 +163,5 @@ const Prof=(()=>{
     persist();
     return out;
   }
-  return {histP,TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,recordTraining,save:persist};
+  return {histP,TOUR_DART,get,list,remove,rename,isUnlocked,unlock,takeNew,onBigTurn,recordMatch,streak,recordTraining,save:persist};
 })();

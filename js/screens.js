@@ -163,6 +163,7 @@ const Screens=(()=>{
     if(rec.unlocked?.length) body+=`<p class="note">Freccette sbloccate: <b>${rec.unlocked.map(id=>dById(id).n).join(', ')}</b>.</p>`;
     if(rec.prog?.length) body+='<h3>Obiettivi in corso</h3>'+rec.prog.map(x=>`<details class="pg"><summary><b>${x.a.n}</b><em>${x.c} su ${x.t}</em><span class="bar"><i style="width:${(x.b/x.t*100).toFixed(1)}%"></i><i class="up" style="width:${((x.c-x.b)/x.t*100).toFixed(1)}%"></i></span></summary><p>${x.a.d}</p></details>`).join('');
     if(rec.easy) body='<p class="note">Partita con la <b>mano ferma</b>: non conta nelle statistiche e non sblocca freccette.</p>'+body;
+    if(rec.sk){const k=rec.sk,L=LVL[k.lvl];body=`<div class="skb"><p><b>${Math.abs(k.n)} ${k.n>0?'vittorie':'sconfitte'} di fila</b> al livello ${LVL[c.lvl].n}</p><button class="btn" type="button" id="sumLvl">Prova ${L.n}</button></div>`+body}
     $('sumT').textContent=title;$('sumSub').innerHTML=sub;$('sumRes').innerHTML=res;$('sumBody').innerHTML=body;
     $('sum').querySelector('.sheet').className='sheet wide '+mood;
     $('sumHead').querySelector('.fx').innerHTML=mood==='won'?confetti():'';
@@ -235,6 +236,13 @@ const Screens=(()=>{
     const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova
     delete n.ready;if(n.kind==='quick') n.first=1-(S.first||0);
     newGame(n);
+  });
+  /* dopo tre vittorie o sconfitte di fila: stessa partita, livello vicino. Resta la scelta anche per la prossima volta */
+  $('sumBody').addEventListener('click',e=>{
+    if(!e.target.closest('#sumLvl')||!lastRec?.sk) return;
+    const c=S.cfg,lvl=lastRec.sk.lvl;
+    SET.qk={mode:c.mode,lvl,legs:c.legs,sets:c.sets,dout:c.dout,diff:c.diff};saveSet();
+    newGame({kind:'quick',names:[SET.me,'CPU'],cpu:[false,true],darts:[myDart(),null],ai:[null,LVL[lvl]],...SET.qk,first:1-(S.first||0)});
   });
   /* esci: chiude il riepilogo e torna al bersaglio con una partita pronta, come all'apertura dell'app */
   $('sumMenu').addEventListener('click',()=>{close('sum');if(S?.cfg.kind==='online') Net.leave();render()}); // si resta sul bersaglio della partita finita

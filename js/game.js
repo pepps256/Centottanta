@@ -206,6 +206,7 @@ function matchWon(wow){
   if(wow) reduce?toast(wow+'!',true):bigFx(S.cur,wow);
   const wait=wow?600:0,me=S.P.find(p=>!p.cpu&&!p.net),was=me&&Ach.prog(Prof.get(me.name)); // con Big Fish e 9 darter il riepilogo aspetta la scritta
   const rec=S.cfg.kind==='tutorial'||easy()?{easy:easy()}:Prof.recordMatch(S);
+  rec.sk=Prof.streak(S);
   if(S.cfg.kind==='tour') rec.tour=Tour.onMatch(S); // il torneo va avanti anche con la mano ferma
   if(S.cfg.kind!=='tutorial'&&me) Ach.finish(rec,Prof.get(me.name),was,1100+wait);
   emit('matchend',S);
