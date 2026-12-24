@@ -172,7 +172,7 @@ const Screens=(()=>{
       else for(const p of G.P){
         const st=p.st,D=dById(p.dart);
         body+=`<div class="pblock"><h3><i style="background:${swatch(D)}"></i>${esc(p.name)}</h3><div class="figs">`;
-        body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.bestLeg||'–','freccette nella leg più corta')+fig(st.td,'freccette tirate');
+        body+=fig(avg(p),'media 3 freccette')+fig(st.best,'miglior turno')+fig(st.t180,'180')+fig(st.t140+st.t180,'140+')+fig(pct(st.dHit,st.dAtt),'doppi ('+st.dHit+'/'+st.dAtt+')')+fig(st.hiCo||'–','chiusura max')+fig(st.bestLeg||'–','freccette nella leg più corta');
         body+='</div></div>';
       }
     }
@@ -208,7 +208,7 @@ const Screens=(()=>{
     const hd=p=>`<th scope="col"><i style="background:${swatch(dById(p.dart))}"></i>${esc(p.name)}</th>`;
     return `${bare?'':'<h3>Statistiche</h3>'}<table class="vs2"><thead><tr>${hd(P[0])}<td></td>${hd(P[1])}</tr></thead><tbody>`+
       row('media',avg(P[0]),avg(P[1]),parseFloat(avg(P[0]))||0,parseFloat(avg(P[1]))||0)+same('miglior turno',s=>s.best)+same('180',s=>s.t180)+same('140+',s=>s.t140+s.t180)+
-      row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('leg più corta',lv(a),lv(b),-(a.bestLeg||1e9),-(b.bestLeg||1e9))+row('freccette tirate',a.td,b.td,0,0)+'</tbody></table>';
+      row('doppi',dv(a),dv(b),dp(a),dp(b))+row('chiusura max',a.hiCo||'–',b.hiCo||'–',a.hiCo||0,b.hiCo||0)+row('leg più corta',lv(a),lv(b),-(a.bestLeg||1e9),-(b.bestLeg||1e9))+(bare?row('freccette tirate',a.td,b.td,0,0):'')+'</tbody></table>';
   }
   /* la media di ogni leg, o di ogni set nelle partite a set. Con una leg sola è già la media della partita */
   function legTable(G,P){

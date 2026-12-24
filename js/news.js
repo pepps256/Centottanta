@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    152:['Riepilogo di fine partita: via le freccette tirate. Restano nei dettagli delle partite, nel profilo'],
     151:['Tornei: niente più set a 2 leg. Quarti del Mondiale e finali di bar e regionale al meglio di 9 leg; semifinale e finale del Mondiale con set al meglio di 5','Mondiale: nel set decisivo servono 2 leg di vantaggio, fino al 5–5, poi una leg decide tutto. Un torneo già iniziato finisce con le regole di prima'],
     150:['Tornei: toccando «Prossima partita» vedi prima le notizie del turno appena finito'],
     149:['«Triplete» e «Capolavoro»: se li avevi già fatti prima che esistessero, l\'app li cerca nelle partite conservate e te li assegna'],
