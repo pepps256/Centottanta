@@ -1,0 +1,23 @@
+/* «Quattro chiusure»: il risultato è quante chiusure su 4, anche per i risultati salvati come somma dei punteggi */
+const {chromium,devices}=require('playwright');const W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x)};
+(async()=>{const b=await chromium.launch();const errs=[];
+await Promise.all([devices['Pixel 7'],{...devices['iPhone SE'],viewport:{width:320,height:568}}].map(async(dv,k)=>{const c=await b.newContext({...dv,deviceScaleFactor:1,serviceWorkers:'block'});c.setDefaultTimeout(6000);await c.addInitScript(()=>{if(!localStorage.getItem('fr-set'))localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Piero',seenVer:999,nv:1,nq:1,bkr:1}))});await c.route(/^https:\/\/[^/]*googleapis\.com\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/');await W(500);
+ok(k+' dalla somma al numero',await p.evaluate(()=>{const C=[45,66,90,121];return [[0,0],[45,1],[111,2],[166,2],[201,3],[322,4],[3,3],[null,null]].every(([a,b])=>lcN(a,C)===b)&&lcN(107,[45,62,90,107])===2&&lcN(9999,C)===1&&lcN(200,null)===200}));
+/* il primo giorno di chiusure da oggi in poi: l'orologio va lì, alle 12 */
+const dk=await p.evaluate(()=>{for(let i=0;i<12;i++){const d=new Date(Date.now()+i*864e5),k=dayKey(d);if(Social.daily(k).t.id==='lc') return k}});
+const at=new Date(+dk.slice(0,4),dk.slice(4,6)-1,+dk.slice(6,8),21,30);await p.clock.install({time:at});await p.reload();await W(300);await p.clock.runFor(800);
+ok(k+' giorno giusto',await p.evaluate(()=>Social.daily().t.id==='lc'),dk);
+await p.click('#dailyBtn');await p.clock.runFor(400);let t=await p.textContent('#daily');ok(k+' spiegazione',/Conta quanti ne chiudi/.test(t)&&!/somma|punti\./.test(await p.textContent('#dailyTop')));
+await p.click('#dailyPlay');await p.clock.runFor(400);
+/* prima, seconda e quarta chiusura; la terza sbagliata */
+const turno=async x=>{await p.evaluate(x=>{const L=x?checkout(S.P[0].score,3):['1','1','1'];for(const l of L){const s=spot(l);land(s.x,s.y)}},x);const s=await p.textContent('#players');await p.clock.runFor(3500);return s};
+await turno(1);t=(await p.textContent('#players')).replace(/\s+/g,' ');ok(k+' durante la prova',/chiusura 2 di 4 · chiuse 1/.test(t)&&!/fatti/.test(t),t);await p.screenshot({path:'out/lc_g'+k+'.png'});
+await turno(1);await turno(0);await turno(1);await p.clock.runFor(1500);t=(await p.textContent('#sum')).replace(/\s+/g,' ');ok(k+' riepilogo',/ 3 ?chiusure su 4 · oggi/.test(t)&&!/punti/.test(t),t.slice(0,300));await p.evaluate(()=>Ach.stop());await p.screenshot({path:'out/lc_s'+k+'.png'});
+ok(k+' salvato',await p.evaluate(dk=>Prof.get('Piero').daily[dk].v,dk)===3);
+await p.evaluate(()=>{closeAll();Social.openDaily()});await p.clock.runFor(300);t=(await p.textContent('#daily')).replace(/\s+/g,' ');ok(k+' sfida del giorno',/3 su 4il tuo risultato/.test(t)&&/Classifica di oggi ?1Piero3 su 4/.test(t),t.slice(0,400));await p.screenshot({path:'out/lc_d'+k+'.png'});
+/* risultato vecchio (somma) e prova lasciata a metà con la versione di prima */
+const v=await p.evaluate(dk=>{const C=lampoPar('lc',dk).c;Prof.get('Piero').daily[dk].v=C[0]+C[1]+C[3];Prof.save();return C},dk);await p.reload();await W(300);await p.clock.runFor(800);ok(k+' risultato vecchio convertito',await p.evaluate(dk=>Prof.get('Piero').daily[dk].v,dk)===3,v.join());
+const am=await p.evaluate(dk=>{const C=lampoPar('lc',dk).c,D=Cloud._dbg();if(!D.acc||!D.data) return 'no dati';D.acc.on=true;D.data.friends=[{uid:'y',name:'Dario',fl:'',s:JSON.stringify({daily:{[dk]:{t:'lc',v:C[0]+C[1]}}})},{uid:'z',name:'Marco',fl:'',s:JSON.stringify({daily:{[dk]:{t:'lc',v:3}}})}];const L=Cloud.daily(dk,'lc').map(x=>x.name+x.v).join();closeAll();Social.openDaily();return L+' | '+[...document.querySelectorAll('#dailyBody .lst')][0].innerText.replace(/\s+/g,' ')},dk);
+ok(k+' amico con la versione vecchia, pari allo stesso posto',/^Dario2,Marco3 \| 1 Piero 3 su 4 1 Marco 3 su 4 3 Dario 2 su 4/.test(am),am);await p.evaluate(()=>{const D=Cloud._dbg();D.acc.on=false;D.data.friends=[]});
+ok(k+' prova a metà di prima',await p.evaluate(()=>{closeAll();const C=[45,66,90,121];newGame({mode:'train',sub:'lc',kind:'train',par:{c:C},names:['Piero']});const p=S.P[0];delete p.hits;p.tot=111;p.ci=2;p.score=S.start=90;render();const a=$('players').textContent;for(const l of checkout(90,3)){const s=spot(l);land(s.x,s.y)}return /chiuse 2/.test(a)&&p.hits===3}));
+await c.close()}));console.log('errori',errs,'falliti',bad);await b.close()})().catch(e=>{console.log('NO',e.message.slice(0,500));process.exit(1)});

@@ -14,7 +14,7 @@ const LAMPO=[
   {id:'lt',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al ${p.n}: contano solo i colpi sul ${p.n}. Il triplo vale ${3*p.n}.`,better:'hi',unit:'punti'},
   {id:'lb',n:'Bull lampo',desc:()=>'12 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
   {id:'ld',n:'Doppi in fila',name:p=>'Doppi in fila dal D'+p.s,desc:p=>`Parti dal D${p.s} e prosegui in senso orario (${ringFrom(p.s).slice(0,4).map(n=>'D'+n).join(', ')}…). Conta quanti doppi chiudi in 12 freccette.`,better:'hi',unit:'doppi'},
-  {id:'lc',rec:false,n:'Quattro chiusure',name:p=>'Chiusure '+p.c.join(' · '),desc:p=>`Un turno per chiudere in doppio ognuno di questi punteggi: ${p.c.join(', ')}. Conta la somma di quelli che chiudi.`,better:'hi',unit:'punti'},
+  {id:'lc',rec:false,n:'Quattro chiusure',name:p=>'Chiusure '+p.c.join(' · '),desc:p=>`Un turno per chiudere in doppio ognuno di questi punteggi: ${p.c.join(', ')}. Conta quanti ne chiudi.`,better:'hi',unit:'su 4'},
   {id:'lp',n:'Quattro turni da 501',desc:()=>'Quattro turni da 501 con chiusura in doppio: conta quanti punti fai. Se chiudi prima, 501 più 30 punti per ogni freccetta avanzata.',better:'hi',unit:'punti'}
 ];
 const ringFrom=s=>{const i=SEG.indexOf(s);return SEG.map((_,k)=>SEG[(i+k)%20])};
@@ -25,6 +25,13 @@ function lampoPar(id,dk){
   if(id==='ld') return {s:int(1,20)};
   if(id==='lc') return {c:[int(41,60),int(61,80),int(81,100),int(101,130)]};
   return {};
+}
+/* «Quattro chiusure»: fino alla v153 il risultato era la somma dei punteggi chiusi (almeno 41), ora è quante sono.
+   Dalla somma si risale al numero: vale per i risultati già salvati e per quelli degli amici con la versione vecchia */
+function lcN(v,c){
+  if(v==null||v<=4||!Array.isArray(c)) return v;
+  let n=1;for(let m=1;m<16;m++){const L=c.filter((_,i)=>m>>i&1);if(L.reduce((a,x)=>a+x,0)===v) n=Math.max(n,L.length)}
+  return n;
 }
 // l'ordine conta per i codici delle sfide: i nuovi allenamenti (late) vanno in fondo
 const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late)];
@@ -190,19 +197,20 @@ const TRAINING={
     dblT:(p,S)=>'D'+ringFrom(S.cfg.par.s)[p.k%20]
   },
   lc:{
-    initLeg(p,S){p.ci=0;p.tot=0;p.score=S.cfg.par.c[0];S.start=p.score},
+    initLeg(p,S){p.ci=0;p.hits=0;p.score=S.cfg.par.c[0];S.start=p.score},
     dart(p,h,d,S){
+      p.hits=p.hits??lcN(p.tot||0,S.cfg.par.c); // sfida lasciata a metà prima della v154
       const c=S.cfg.par.c,ns=p.score-h.v,last=S.turn.length===2;
       const adv=()=>{p.ci++;if(p.ci>=c.length) return true;p.score=c[p.ci];return false};
       if(ns<0||ns===1||(ns===0&&h.m!==2)) return adv()?{done:true}:{bust:true}; // sballato: si passa alla chiusura dopo
       p.score=ns;
-      if(ns===0){p.tot+=c[p.ci];return adv()?{ok:true,done:true}:{ok:true,next:true}}
+      if(ns===0){p.hits++;return adv()?{ok:true,done:true}:{ok:true,next:true}}
       if(last) return adv()?{done:true}:{};
       return {};
     },
-    big:p=>p.score,small:p=>'chiusura '+Math.min(p.ci+1,4)+' di 4 · fatti '+p.tot,
+    big:p=>p.score,small:(p,S)=>'chiusura '+Math.min(p.ci+1,4)+' di 4 · chiuse '+(p.hits??lcN(p.tot||0,S.cfg.par.c)),
     hint(p,S){return S.pause||S.turn.length>2?nextHint(p.score,'Ora'):coHint(p.score,3-S.turn.length)||'Nessuna chiusura con le freccette rimaste'},
-    glow:()=>null,result:p=>p.tot
+    glow:()=>null,result:p=>p.hits
   },
   lp:{
     initLeg(p){p.score=501},

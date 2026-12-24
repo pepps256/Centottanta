@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    154:['Sfida del giorno «Chiusure»: conta quante ne chiudi su 4, non più i punti. Vale anche per i risultati già fatti','Classifica di oggi: a pari risultato, stesso posto'],
     153:['Nuovo obiettivo «Six seven»: chiudi 67 leg da 67 o da 167'],
     152:['Riepilogo di fine partita: via le freccette tirate. Restano nei dettagli delle partite, nel profilo'],
     151:['Tornei: niente più set a 2 leg. Quarti del Mondiale e finali di bar e regionale al meglio di 9 leg; semifinale e finale del Mondiale con set al meglio di 5','Mondiale: nel set decisivo servono 2 leg di vantaggio, fino al 5–5, poi una leg decide tutto. Un torneo già iniziato finisce con le regole di prima'],

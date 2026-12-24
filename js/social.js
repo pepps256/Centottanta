@@ -21,6 +21,7 @@ const Social=(()=>{
     for(const d of Object.keys(P.daily).filter(has).sort()){run=last&&prevDay(d)===last?run+1:1;best=Math.max(best,run);last=d}
     return {cur,best,n:Object.keys(P.daily).filter(has).length};
   }
+  for(const P of Prof.list()) for(const [k,x] of Object.entries(P.daily||{})) if(x?.t==='lc'&&x.v>4){x.v=lcN(x.v,lampoPar('lc',k).c);Prof.save()} // dalla somma al numero di chiusure (v154)
   const fig=(v,l)=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`;
   function myDailyHTML(P){
     const st=streak(P),res=Object.values(P.daily).filter(x=>x.v!=null);
@@ -64,7 +65,7 @@ const Social=(()=>{
       <div class="figs"><div class="fig big dch"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
       ${res!=null?`<div class="fig"><b>${res}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>`:''}
       ${rec!=null?`<div class="fig"><b>${fmtScore(t,rec)}</b><span>il tuo record</span></div>`:''}</div>`;
-    $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map((r,i)=>`<div class="li${r.me?' me':''}"><em>${i+1}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
+    $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map(r=>`<div class="li${r.me?' me':''}"><em>${1+rows.filter(q=>better(t,q.v,r.v)).length}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
       ${weekHTML(P)}${myDailyHTML(P)}`;
     const live=mine&&mine.v==null&&S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day;
     $('dailyPlay').textContent=live?'Continua':mine0?'Già giocata':'Gioca';$('dailyPlay').disabled=!!mine0&&!live;$('dailyOne').hidden=!!mine0;

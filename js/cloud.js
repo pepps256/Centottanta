@@ -107,7 +107,7 @@ const Cloud=(()=>{
     if(s.co){P.co={};for(const b of CO_BANDS){const v=o(s.co)[b.id];P.co[b.id]=Array.isArray(v)?[num(v[0]),num(v[1])]:[0,0]}}
     P.pr={};for(const a of Ach.LIST) P.pr[a.id]=num(o(s.pr)[a.id]); // a che punto è ogni obiettivo
     P.hist=(Array.isArray(s.hist)?s.hist:[]).slice(-10).map(r=>({d:num(r.d),m:r.m==='301'?'301':'501',avg:num(r.avg),w:r.w?1:0,darts:num(r.darts),pts:num(r.pts),da:r.da==null?undefined:num(r.da),dh:r.dh==null?undefined:num(r.dh),vs:str(r.vs),s:Array.isArray(r.s)&&r.s.length===2?r.s.map(num):undefined,tl:Tour.LEVELS.some(l=>l.id===r.tl)?r.tl:undefined,tr:str(r.tr,20)}));
-    for(const [k,v] of Object.entries(o(s.daily))) if(/^\d{8}$/.test(k)&&tById(o(v).t)) P.daily[k]={t:v.t,v:v.v==null?null:num(v.v)};
+    for(const [k,v] of Object.entries(o(s.daily))) if(/^\d{8}$/.test(k)&&tById(o(v).t)) P.daily[k]={t:v.t,v:v.v==null?null:v.t==='lc'?lcN(num(v.v),lampoPar('lc',k).c):num(v.v)};
     return P;
   }
   const friend=uid=>data.friends.find(f=>f.uid===uid);
@@ -137,7 +137,8 @@ const Cloud=(()=>{
       finally{busy=null;badge();if(isOpen('amici')) render();if(isOpen('fprof')&&cur) profile(cur,true)}
     })());
   }
-  const chal=x=>({id:x.id,from:x.from,to:x.to,fn:str(x.fn,14),t:tById(x.t)?x.t:null,par:(()=>{try{return JSON.parse(x.par||'null')}catch(_){return null}})(),v:x.v==null?null:num(x.v),at:num(x.at),rv:x.rv==null?null:num(x.rv),rat:x.rat==null?null:num(x.rat),
+  const chal=x=>{const c=chal0(x);if(c.t==='lc'){c.v=lcN(c.v,c.par?.c);c.rv=lcN(c.rv,c.par?.c)}return c};
+  const chal0=x=>({id:x.id,from:x.from,to:x.to,fn:str(x.fn,14),t:tById(x.t)?x.t:null,par:(()=>{try{return JSON.parse(x.par||'null')}catch(_){return null}})(),v:x.v==null?null:num(x.v),at:num(x.at),rv:x.rv==null?null:num(x.rv),rat:x.rat==null?null:num(x.rat),
     live:x.k==='live'&&/^[A-Z0-9]{4}$/.test(x.code||'')?{code:x.code,mode:x.mode==='301'?'301':'501',legs:[1,2,3].includes(num(x.legs))?num(x.legs):1}:null});
   const todo=()=>data.chIn.filter(c=>c.t&&c.rat==null);
   /* sfide mandate da me a cui l'amico ha risposto: restano in «Per te» finché non si chiudono, si rilanciano o si apre la sua scheda */
