@@ -580,3 +580,4 @@ button.tp{width:100%;margin:0;border:0;border-radius:0;background:none;font:500 
 @media (max-width:360px){#amici .li.hot>.btn.sm{flex:1}.ac.ok{gap:8px;padding:7px 10px}.ac.ok>small{font-size:12px}}
 .hm.e{box-shadow:inset 4px 0 0 var(--dim)}.hks{margin:0 0 4px}#meHist .btn.wide{width:100%;margin-top:10px}#balB h3:first-child{margin-top:10px}.nb{white-space:nowrap}
 .hks button{border-color:var(--line);background:var(--card);color:var(--cream)}.hks button[aria-pressed=true]{background:var(--cream);border-color:var(--cream);color:#24170f}.hks button:focus-visible{outline-color:#ffd27a}
+#tnews .tnw{margin:4px 0 16px}

@@ -251,7 +251,7 @@ const Screens=(()=>{
   }
   $('sumAgain').addEventListener('click',()=>{
     const c=S.cfg;
-    if(c.kind==='tour'){close('sum');return lastRec?.tour?.next?Tour.play():Tour.open()}
+    if(c.kind==='tour'){if(lastRec?.tour?.next) return Tour.next();close('sum');return Tour.open()}
     if(c.kind==='online') return Net.rematch();
     if(c.cloud?.id) return Cloud.back(c);
     const n=JSON.parse(JSON.stringify(c));delete n.cloud;if(['rc','wd'].includes(n.sub)) delete n.par; // numeri e doppi nuovi a ogni prova

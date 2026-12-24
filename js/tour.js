@@ -423,7 +423,7 @@ const Tour=(()=>{
   }
   /* le notizie del turno appena finito (la sorpresa più grossa, il più forte rimasto) e chi puoi trovare al prossimo.
      Al Mondiale contano le teste di serie, negli altri tornei le medie */
-  function news(t,m){
+  function headlines(t,m){
     const big=t.draw.length>16,av=id=>+opp(id).avg||0,md=id=>` (media ${av(id)})`,RS=rounds(t),L=[],sd=id=>t.sd?.[id]||0,nm=id=>(big?flagHTML(flagOf(id)):'')+`<b>${esc(nameOf(id))}</b>`;
     if(m.r){
       const f=field(t,m.r-1),G=t.res[m.r-1].map((x,i)=>{const a=f[i*2],b=f[i*2+1],k=x.w===a?0:1;return {w:x.w,l:k?a:b,s:x.s[k]+'–'+x.s[1-k]}}).filter(g=>g.w!==ME&&g.l!==ME);
@@ -439,9 +439,17 @@ const Tour=(()=>{
     }
     const n=L.length,g=field(t,m.r),j=(m.i^1)*2,q=id=>nm(id)+(!big?md(id):sd(id)?` (n. ${sd(id)})`:'');
     if(RS[m.r+1]) L.push(`Se vinci, ${RS[m.r+1].a} trovi ${q(g[j])} o ${q(g[j+1])}.`);
-    if(!L.length) return '';
     const from=m.r&&(RS[m.r-1].a==='in semifinale'?'dalle semifinali':RS[m.r-1].a.replace(/^a/,'da'));
-    return `<section class="tnw">${n?`<h3>Notizie ${from}</h3>`:''}<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></section>`;
+    return {title:n?'Notizie '+from:'',ul:L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:''};
+  }
+  function news(t,m){const h=headlines(t,m);return h.ul&&`<section class="tnw">${h.title?`<h3>${h.title}</h3>`:''}${h.ul}</section>`}
+  /* «Prossima partita» dal riepilogo: prima le notizie del turno appena finito, se ce ne sono. Chiudendole si torna al riepilogo */
+  function next(){
+    const t=T(),m=t&&myMatch(t),h=m&&headlines(t,m);
+    if(!h?.title){Screens.close('sum');return play()}
+    $('tnT').textContent=h.title;$('tnBody').innerHTML=h.ul;
+    $('tnPlay').innerHTML=`${playIt(rounds(t)[m.r])}<small>contro ${esc(nameOf(m.o))}</small>`;
+    Screens.open('tnews');
   }
   /* now: turno in corso. Quello sta in alto, i turni già giocati sono chiusi in fondo, quelli da giocare li mostra il percorso */
   function bracket(t,now){
@@ -463,6 +471,7 @@ const Tour=(()=>{
   function disarm(){clearTimeout(quitArm);quitArm=0;$('tourQuit').textContent='Ritirati'}
   function open(){view();Screens.open('tour');$('tour').querySelector('.sheet').scrollTop=0}
   $('tourBody').addEventListener('click',e=>{const q=e.target.closest('[data-pl]');if(q) return player(q.dataset.pl);const b=e.target.closest('[data-lv]');if(!b) return;create(b.dataset.lv);view()});
+  $('tnPlay').addEventListener('click',()=>{Screens.close('tnews');Screens.close('sum');play()});
   $('tourPlay').addEventListener('click',()=>{Screens.close('tour');play()});
   $('tourQuit').addEventListener('click',()=>{
     if(!quitArm){$('tourQuit').textContent='Tocca ancora per ritirarti';quitArm=setTimeout(disarm,3000);return}
@@ -589,5 +598,5 @@ const Tour=(()=>{
   });
 
   const rsh=x=>x?.sh||ROUNDS[8][x?.r]?.sh||''; // nome del turno di una partita di torneo
-  return {open,play,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR,addVs,balance};
+  return {open,play,next,isCur,onMatch,status,stats,custom,rsh,LEVELS,ROSTER,CUP,shortR,addVs,balance};
 })();

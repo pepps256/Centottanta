@@ -15,11 +15,11 @@ const winMatch=async()=>p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeo
 await p.click('#tourPlay');await W(300);console.log('partita:',await p.textContent('#mode'),'| legs',await p.evaluate(()=>S.cfg.legs+'/'+S.cfg.sets+' ai sig '+S.P[1].ai.sig));
 console.log('m1',JSON.stringify(await winMatch()));await W(900);
 console.log('sum sub:',await p.textContent('#sumSub'),'| btn:',await p.textContent('#sumAgain'));
-await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);console.log('partita2:',await p.textContent('#mode'));
+await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);if(await p.isVisible('#tnPlay')){await p.click('#tnPlay');await W(300)}console.log('partita2:',await p.textContent('#mode'));
 console.log('m2',JSON.stringify(await winMatch()));await W(900);console.log('sum sub:',await p.textContent('#sumSub'));
-await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);console.log('partita3:',await p.textContent('#mode'),await p.evaluate(()=>S.cfg.legs+'/'+S.cfg.sets));
+await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);if(await p.isVisible('#tnPlay')){await p.click('#tnPlay');await W(300)}console.log('partita3:',await p.textContent('#mode'),await p.evaluate(()=>S.cfg.legs+'/'+S.cfg.sets));
 console.log('m3',JSON.stringify(await winMatch()));await W(900);console.log('sum sub:',await p.textContent('#sumSub'),'| btn:',await p.textContent('#sumAgain'));
-await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);
+await p.evaluate(()=>Ach.stop());await p.click('#sumAgain');await W(300);if(await p.isVisible('#tnPlay')){await p.click('#tnPlay');await W(300)}
 console.log('tabellone:',(await p.textContent('#tourBody')).replace(/\s+/g,' ').slice(0,400));
 console.log('stats:',await p.evaluate(()=>JSON.stringify(Prof.get('Dario').tours)),await p.textContent('#tourPal2'));
 await p.screenshot({path:'out/tour3.png',fullPage:true});

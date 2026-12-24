@@ -41,11 +41,11 @@ ok(k+' si aggiorna',await p.evaluate(()=>{const x=Prof.get('Piero').cv[1];return
 ok(k+' precedenti conservati',await p.evaluate(()=>{const P=Prof.get('Piero'),id=OPP[0].id;P.vs={[id]:{n:OPP[0].n,w:9,l:4}};delete P.vsa;const x=Tour.balance(P);return x.length===1&&x[0].w===9&&x[0].l===4&&x[0].d>0&&Tour.balance(P)[0].d===x[0].d}));
 /* notizie nei tornei piccoli */
 const nw=await p.evaluate(()=>{Ach.stop();const out={err:[],up:0,top:0,ex:''},P=Prof.get('Piero');for(const lv of ['bar','reg','naz']) for(let g=0;g<12;g++){P.tour=null;closeAll();Tour.open();document.querySelector(`[data-lv=${lv}]`).click();
- for(let r=0;r<4;r++){const t=P.tour;if(!t||t.done) break;const x=[...document.querySelectorAll('.tnw li')].map(e=>e.innerText),last=t.draw.length>>(r+1)===1;
+ for(let r=0;r<4;r++){const t=P.tour;if(!t||t.done) break;const x=[...document.querySelectorAll('#tourBody .tnw li')].map(e=>e.innerText),last=t.draw.length>>(r+1)===1;
   if(!r&&(x.length!==1||!/^Se vinci/.test(x[0]))) out.err.push(lv+' primo turno '+x);if(last&&x.some(s=>/Se vinci|più forte/.test(s))) out.err.push('finale '+x);if(r&&!last&&!x.length) out.err.push(lv+' vuote');
   for(const s of x){if(/undefined|NaN|null/.test(s)) out.err.push(s);const m=/^Sorpresa: .*media (\d+)\) elimina .*media (\d+)\) \d–\d\.$/.exec(s);if(m){out.up++;if(+m[2]-+m[1]<4) out.err.push(s);if(lv==='naz') out.ex=x.join(' | ')}if(/più forte rimasto/.test(s)) out.top++}
   if(lv==='naz'&&r===1&&x.length===3) out.shot=1;
   Tour.play();S.winner=0;S.P[0].sets=9;S.P[0].legsTotal=9;Tour.onMatch(S);S.done=true;closeAll();Tour.open()}}return out});
 ok(k+' notizie nei tornei piccoli',!nw.err.length&&nw.up>0&&nw.top>0,JSON.stringify(nw).slice(0,420));
-await p.evaluate(()=>{const P=Prof.get('Piero');for(let i=0;i<30;i++){P.tour=null;closeAll();Tour.open();document.querySelector('[data-lv=naz]').click();Tour.play();S.winner=0;S.P[0].legsTotal=9;Tour.onMatch(S);S.done=true;closeAll();Tour.open();if(document.querySelectorAll('.tnw li').length===3) break}});await p.locator('.tnw').scrollIntoViewIfNeeded();await p.screenshot({path:'out/not_'+k+'.png'});
+await p.evaluate(()=>{const P=Prof.get('Piero');for(let i=0;i<30;i++){P.tour=null;closeAll();Tour.open();document.querySelector('[data-lv=naz]').click();Tour.play();S.winner=0;S.P[0].legsTotal=9;Tour.onMatch(S);S.done=true;closeAll();Tour.open();if(document.querySelectorAll('#tourBody .tnw li').length===3) break}});await p.locator('#tourBody .tnw').scrollIntoViewIfNeeded();await p.screenshot({path:'out/not_'+k+'.png'});
 await c.close()}));console.log('errori',errs,'falliti',bad);await b.close()})().catch(e=>{console.log('NO',e.message.slice(0,500));process.exit(1)});
