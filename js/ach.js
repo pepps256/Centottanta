@@ -25,7 +25,8 @@ const Ach=(()=>{
       {id:'shang120',n:'Shanghai con i fiocchi',d:'Chiudi da 120 con il 20, il T20 e il D20.',p:ev('shang120')},
       {id:'az',n:'Dalla A alla Z',d:'Nella stessa leg apri con un 180 e chiudi da 100 o più.',p:ev('az')},
       {id:'chirurgo',n:'Chirurgo',d:'Vinci almeno 4 leg in una partita senza sbagliare un solo doppio.',p:ev('chirurgo')},
-      {id:'ton100',n:'Cento volte cento',d:'Chiudi 100 leg da 100 o più.',p:ev('ton',100)}]],
+      {id:'ton100',n:'Cento volte cento',d:'Chiudi 100 leg da 100 o più.',p:ev('ton',100)},
+      {id:'six7',n:'Six seven',d:'Chiudi 67 leg da 67 o da 167: valgono tutte e due.',p:ev('six7',67)}]],
     ['Partite',[
       {id:'fantasma',n:'Non pervenuto',d:'Vinci una leg a 501 contro un avversario da almeno 90 di media, lasciandolo sopra i 300 punti.',p:ev('fantasma')},
       {id:'break3',n:'Ladro di leg',d:'Contro un avversario da almeno 90 di media, vinci nella stessa partita tre leg che ha iniziato lui.',p:ev('break3',3)},
@@ -79,6 +80,7 @@ const Ach=(()=>{
       const theirs=L.filter(t=>t.p===j).at(-1),left=theirs?theirs.rem:+c.mode,x=P.o=P.o||{};
       (x.dd=x.dd||{})[end.ds.at(-1)]=1;
       if(FISH.includes(end.tot)) (x.acq=x.acq||{})[end.tot]=1;
+      if(end.tot===67||end.tot===167) add(P,'six7');
       if(end.tot>=100){add(P,'ton');if(left<=40) add(P,'scippo');if(mine[0].tot===180&&mine.length>1) add(P,'az')}
       if(end.ds.length===3&&end.ds.every(d=>d==='Bull')){add(P,'triplete');if(is501&&mine.reduce((a,t)=>a+t.ds.length,0)===9) add(P,'capolav')}
       if(end.tot===120&&end.ds.slice().sort().join()==='20,D20,T20') add(P,'shang120');
@@ -205,6 +207,14 @@ const Ach=(()=>{
     Prof.save();return L;
   }
   addEventListener('DOMContentLoaded',()=>{const P=Prof.get(SET.me),L=recover(P,store.get('game',null));if(L.length) setTimeout(()=>party(L,P),900)});
+  /* «Six seven» è arrivato nella v153: chi comincia ora riparte dalle partite conservate in cui 67 o 167 è stata la chiusura più alta (una per partita:
+     le altre non sono scritte da nessuna parte). Da quando il conto esiste non si tocca più */
+  function seed67(P){
+    if(P.o?.six7!=null) return;
+    const n=Math.max((P.hist||[]).filter(h=>Array.isArray(h.v)&&[67,167].includes(h.v[0]?.[8])).length,P.o?.acq?.[167]?1:0);
+    if(n){add(P,'six7',n);Prof.save()}
+  }
+  addEventListener('DOMContentLoaded',()=>{for(const P of Prof.list()) seed67(P)});
   function html(P,ro){
     if(!ro) check(P);P.ach=P.ach||{};
     const n=LIST.filter(a=>a.id in P.ach).length;
