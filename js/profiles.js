@@ -19,14 +19,14 @@ const Prof=(()=>{
   /* via dal palmares i tornei vinti prima che gli avversari del Mondiale diventassero più forti (v89, 21/12/2026 alle 17:52 italiane).
      Comprende quelli prima del cambio di formato (v85), quando il Mondiale era a 8 giocatori con la finale a 2 set.
      Vale a ogni avvio, così anche un backup vecchio si ripulisce. Restano da parte in t.old; obiettivi e freccette non si toccano */
-  const FMT=Date.UTC(2026,11,21,16,52),oldFmt=x=>x.d<FMT||x.l==='mondo'&&x.s&&x.s[0]!==4; // il nazionale è nato con il formato nuovo: per lui basta la data
+  const FMT=Date.UTC(2026,11,21,16,52),oldFmt=x=>x.d<FMT||x.l==='mondo'&&x.s&&x.s[0]!==4&&!x.k?.fm; // il nazionale è nato con il formato nuovo: per lui basta la data. fm: formati dalla v151, finale del Mondiale a 3 set
   /* dalla v117 alla v135 la pulizia toglieva per errore anche i nazionali vinti con il formato giusto: da t.old tornano nel palmares, con i conti e le strisce */
-  for(const P of Object.values(all)){const t=P.tours,isNaz=x=>x.l==='naz'&&!oldFmt(x),id=x=>x.l+x.d;if(!t?.old?.some(isNaz)) continue;
+  for(const P of Object.values(all)){const t=P.tours,isNaz=x=>(x.l==='naz'||x.k?.fm)&&!oldFmt(x),id=x=>x.l+x.d;if(!t?.old?.some(isNaz)) continue;
     const L=t.list=t.list||[],had=new Set(L.map(id)),n0=L.length;
     for(const x of t.old) if(isNaz(x)&&!had.has(id(x))){had.add(id(x));L.push(x)}
     t.old=t.old.filter(x=>!isNaz(x));const n=L.length-n0;if(!n) continue;
     L.sort((a,b)=>a.d-b.d);for(const k of ['played','won','finals','semis']) t[k]=(t[k]||0)+n;
-    t.best=Math.max(t.best||0,2);
+    t.best=Math.max(t.best||0,...L.map(x=>({bar:1,reg:2,naz:2,mondo:3})[x.l]||0));
     // vittorie di fila: quelle dopo l'ultimo torneo perso o lasciato
     const T=P.tour,since=up=>{const no=(P.hist||[]).filter(h=>h.tl&&!h.w&&(!up||h.tl!=='bar')).map(h=>h.d);if(T?.done&&!T.champ&&(!up||T.lvl!=='bar')) no.push(T.start);
       const d=Math.max(0,...no);return L.filter(x=>x.d>d&&(!up||x.l!=='bar')).length};

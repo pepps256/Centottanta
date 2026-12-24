@@ -1,0 +1,30 @@
+/* formati nuovi dei tornei e set decisivo ai vantaggi al Mondiale */
+const {chromium,devices}=require('playwright');const W=ms=>new Promise(r=>setTimeout(r,ms));let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x)};
+(async()=>{const b=await chromium.launch();const errs=[];
+await Promise.all([devices['Pixel 7'],{...devices['iPhone SE'],viewport:{width:320,height:568}}].map(async(dv,k)=>{const c=await b.newContext({...dv,deviceScaleFactor:1,serviceWorkers:'block'});c.setDefaultTimeout(6000);await c.addInitScript(()=>{if(!localStorage.getItem('fr-set'))localStorage.setItem('fr-set',JSON.stringify({tut:true,me:'Piero',seenVer:999,nv:1,nq:1,bkr:1}))});await c.route(/^https:\/\/[^/]*googleapis\.com\//,r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/');await W(500);
+/* formati, turno per turno */
+const f=await p.evaluate(()=>{const o={};for(const lv of ['bar','reg','naz','mondo']){Prof.get('Piero').tour=null;closeAll();Tour.open();document.querySelector('[data-lv='+lv+']').click();const t=Prof.get('Piero').tour;o[lv]=t.draw.map(()=>0)&&[];for(let r=0;r<Math.log2(t.draw.length);r++){t.round=r;Tour.play();o[lv].push(S.cfg.sets+'x'+S.cfg.legs+(S.cfg.tb?'v':''));if(r<Math.log2(t.draw.length)-1){const n=t.draw.length>>r;t.res[r]=[];const F=r?t.res[r-1].map(x=>x.w):t.draw;for(let i=0;i<F.length;i+=2)t.res[r].push({w:F[i]==='me'||F[i+1]==='me'?'me':F[i],s:[2,0]})}}}return o});
+ok(k+' formati',JSON.stringify(f)==='{"bar":["1x2","1x3","1x5"],"reg":["1x2","1x3","1x5"],"naz":["1x2","1x3","1x4","2x3"],"mondo":["1x2","1x2","1x3","1x4","1x5","2x3v","3x3v"]}',JSON.stringify(f));
+/* un torneo iniziato prima tiene i formati vecchi */
+ok(k+' torneo in corso: regole vecchie',await p.evaluate(()=>{const t=Prof.get('Piero').tour;delete t.fm;const o=[];for(const r of [4,5,6]){t.round=r;Tour.play();o.push(S.cfg.sets+'x'+S.cfg.legs+(S.cfg.tb?'v':''))}t.fm=2;return o.join()})==='2x2,3x2,4x2');
+/* leg giocate davvero: W è chi vince ogni leg */
+const gioca=(w,o={})=>p.evaluate(([w,o])=>{closeAll();stopCpu();Clock.clear(timer);newGame({mode:'501',kind:'tour',tour:{r:5,sh:'semifinale',ts:1},dout:true,legs:3,sets:2,tb:1,names:['Piero','The Locksmith'],cpu:[false,true],darts:['tricolore','laguna'],ai:[null,LVL[1]],diff:1,...o});stopCpu();Clock.clear(timer);delete S.bull;setFirst(0);stopCpu();const st=[],G=[];
+ for(const i of w){stopCpu();Clock.clear(timer);st.push(S.legStarter);S.cur=i;S.turn=[];S.pause=false;S.P[i].score=40;S.start=40;const q=spot('D20');land(q.x,q.y);stopCpu();G.push(S.P[0].sets+S.P[0].legs/10+'-'+(S.P[1].sets+S.P[1].legs/10));if(S.done)break;if(!S.pause){G.push('NOPAUSA');break}Clock.clear(timer);newLeg();stopCpu()}
+ return {n:G.length,done:S.done,w:S.winner,last:G.at(-1),st:st.join(''),goal:$('mode').lastChild.textContent,t:$('toast').textContent}},[w,o]);
+const A=[0,0,0],B=[1,1,1];let r;
+r=await gioca([...A,...B,0,1,0,1]);ok(k+' 2–2 nel set decisivo: avviso e regola',!r.done&&/2 leg di vantaggio/.test(r.goal)&&/servono 2 leg di vantaggio/.test(r.t),JSON.stringify(r));
+r=await gioca([...A,...B,0,1,0,1,0]);ok(k+' 3–2 non basta',!r.done&&r.last==='1.3-1.2');await p.screenshot({path:'out/fm_a'+k+'.png'});
+r=await gioca([...A,...B,0,1,0,1,0,0]);ok(k+' 4–2 vince',r.done&&r.w===0&&r.n===12,JSON.stringify(r));
+r=await gioca([...A,...B,0,0,1,0]);ok(k+' 3–1 vince',r.done&&r.w===0&&r.n===10);
+r=await gioca([...A,...B,0,1,0,1,0,1,0,1,0,1]);ok(k+' 5–5: leg decisiva',!r.done&&r.goal==='leg decisiva'&&/leg decisiva: chi la vince/.test(r.t),JSON.stringify(r));
+await W(300);await p.screenshot({path:'out/fm_b'+k+'.png'});ok(k+' schede dentro lo schermo a 5–5',await p.evaluate(()=>[...document.querySelectorAll('#players .pl,#players .cnt,#mode span')].every(e=>{const q=e.getBoundingClientRect();return q.right<=innerWidth+.5&&e.scrollWidth<=e.clientWidth+1})&&document.querySelectorAll('#players .pl:first-child .cnt u').length===8));
+r=await gioca([...A,...B,0,1,0,1,0,1,0,1,0,1,1]);ok(k+' 6–5 vince',r.done&&r.w===1&&r.n===17,JSON.stringify(r));ok(k+' chi inizia si alterna',r.st==='01010101010101010',r.st);
+await p.waitForSelector('#sum.open');await W(1300);const su=await p.evaluate(()=>{Ach.stop();return $('sum').innerText.replace(/\s+/g,' ')});ok(k+' riepilogo: tre set giusti',/Set 1.*Set 2.*Set 3/.test(su)&&!/Set 4/.test(su)&&/vinto 6–5/.test(su),su.slice(-260));
+r=await gioca([...A,0,1,1,0,0]);ok(k+' set non decisivo: 3 leg bastano',r.done&&r.w===0&&r.n===8,JSON.stringify(r));
+r=await gioca([...A,...B,0,1,0,1,0],{tb:undefined});ok(k+' finale nazionale: 3–2 basta',r.done&&r.n===11,JSON.stringify(r));
+/* gli altri incontri: punteggi possibili e torneo fino in fondo */
+ok(k+' mondiali simulati',await p.evaluate(()=>{for(let i=0;i<12;i++){closeAll();Prof.get('Piero').tour=null;Tour.open();document.querySelector('[data-lv=mondo]').click();Tour.play();stopCpu();delete S.bull;setFirst(1);stopCpu();Clock.clear(timer);S.P[1].legs=S.P[1].legsTotal=1;S.cur=1;S.P[1].score=40;S.start=40;const q=spot('D20');land(q.x,q.y);const t=Prof.get('Piero').tour,m=[2,2,3,4,5,2,3];if(!t.done||t.res.some((R,r)=>r&&R.some(x=>Math.max(...x.s)!==m[r]||Math.min(...x.s)>=m[r]||x.s.some(v=>v<0)))) return false}return true}));
+/* tabellone con il formato scritto */
+await p.evaluate(()=>{closeAll();Prof.get('Piero').tour=null;Tour.open();document.querySelector('[data-lv=mondo]').click();const t=Prof.get('Piero').tour;let F=t.draw;for(let r=0;r<6;r++){t.res[r]=[];for(let i=0;i<F.length;i+=2)t.res[r].push({w:F[i]==='me'||F[i+1]==='me'?'me':F[i],s:F[i]==='me'?[2,0]:F[i+1]==='me'?[0,2]:[2,0]});F=t.res[r].map(x=>x.w)}t.round=6;closeAll();Tour.open()});await W(300);
+ok(k+' formato sul tabellone',/al meglio di 5 set \(set al meglio di 5 leg, l'ultimo con 2 di vantaggio\)/.test(await p.textContent('#tourVs'))&&await p.evaluate(()=>{const q=$('tour').querySelector('.sheet');return q.scrollWidth<=q.clientWidth}));await p.screenshot({path:'out/fm_c'+k+'.png'});
+await c.close()}));console.log('errori',errs,'falliti',bad);await b.close()})().catch(e=>{console.log('NO',e.message.slice(0,500));process.exit(1)});

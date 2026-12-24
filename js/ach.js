@@ -38,7 +38,7 @@ const Ach=(()=>{
       {id:'netto',n:'Percorso netto',d:'Vinci un torneo dal regionale in su con tutte le partite a zero.',p:P=>yes(cups(P).some(c=>c.l!=='bar'&&c.k?.p?.length&&c.k.p.every(x=>!x.s[1])))},
       {id:'re105',n:'Re tra i re',d:'Vinci il Mondiale con almeno 105 di media su tutto il torneo.',p:P=>yes(cups(P).some(c=>c.l==='mondo'&&c.k?.td&&c.k.g===c.k.p.length&&c.k.pts/c.k.td*3>=105))},
       {id:'gigante',n:'Ammazzagiganti',d:'Elimina la testa di serie numero 1 del Mondiale.',p:ev('gigante')},
-      {id:'cinema',n:'Finale da cinema',d:'Vinci una finale all\'ultima leg possibile, dal regionale in su.',p:ev('cinema')},
+      {id:'cinema',n:'Finale da cinema',d:'Dal regionale in su, vinci una finale all\'ultima leg. Al Mondiale valgono anche i vantaggi.',p:ev('cinema')},
       {id:'storia',n:'Nella storia',d:'Fai un 9 darter nella finale di un torneo.',p:ev('storia')}]],
     ['Allenamento e costanza',[
       {id:'giro42',n:'Due a doppio',d:'Finisci il Giro dei doppi in 42 freccette o meno.',p:P=>yes(tr(P,'dbl')!=null&&tr(P,'dbl')<=42)},

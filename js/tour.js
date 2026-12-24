@@ -182,16 +182,20 @@ const Tour=(()=>{
   const FIELD={naz:ROSTER.naz,mondo:ROSTER.mondo}; // partecipanti fissi: cambia solo il tabellone
   const ALL=[...OPP,...ROSTER.reg,...ROSTER.naz,...ROSTER.mondo];
   const own=new Set(ALL.slice(OPP.length).map(o=>o.id));
-  /* turni per numero di giocatori: leg brevi all'inizio, set nelle partite che contano */
-  const fmt=(legs,sets)=>sets>1?`al meglio di ${2*sets-1} set (set al meglio di ${2*legs-1} leg)`:`al meglio di ${2*legs-1} leg`;
-  const RD=(n,sh,a,legs,sets=1)=>({n,sh,a,legs,sets,f:fmt(legs,sets)});
+  /* turni per numero di giocatori: poche leg all'inizio, set (sempre a 3 leg) solo dove la partita è abbastanza lunga: in quelli a 2 leg
+     chi non comincia vince appena 4 volte su 10. tb: set decisivo ai vantaggi, come al Mondiale vero */
+  const fmt=(legs,sets,tb)=>sets>1?`al meglio di ${2*sets-1} set (set al meglio di ${2*legs-1} leg${tb?', l\'ultimo con 2 di vantaggio':''})`:`al meglio di ${2*legs-1} leg`;
+  const RD=(n,sh,a,legs,sets=1,tb)=>({n,sh,a,legs,sets,tb,f:fmt(legs,sets,tb)});
   const ROUNDS={
-    8:[RD('Quarti di finale','quarti','ai quarti',2),RD('Semifinale','semifinale','in semifinale',3),RD('Finale','finale','in finale',2,2)],
+    8:[RD('Quarti di finale','quarti','ai quarti',2),RD('Semifinale','semifinale','in semifinale',3),RD('Finale','finale','in finale',5)],
     16:[RD('Ottavi di finale','ottavi','agli ottavi',2),RD('Quarti di finale','quarti','ai quarti',3),RD('Semifinale','semifinale','in semifinale',4),RD('Finale','finale','in finale',3,2)],
     128:[RD('Primo turno','primo turno','al primo turno',2),RD('Secondo turno','secondo turno','al secondo turno',2),RD('Terzo turno','terzo turno','al terzo turno',3),
-      RD('Ottavi di finale','ottavi','agli ottavi',4),RD('Quarti di finale','quarti','ai quarti',2,2),RD('Semifinale','semifinale','in semifinale',2,3),RD('Finale','finale','in finale',2,4)]
+      RD('Ottavi di finale','ottavi','agli ottavi',4),RD('Quarti di finale','quarti','ai quarti',5),RD('Semifinale','semifinale','in semifinale',3,2,1),RD('Finale','finale','in finale',3,3,1)]
   };
-  const rounds=t=>ROUNDS[t.draw.length]||ROUNDS[8];
+  /* formati prima della v151 (set a 2 leg): li finisce chi aveva già un torneo in corso, e li ricorda il palmares */
+  const ROUNDS1={8:[...ROUNDS[8].slice(0,2),RD('Finale','finale','in finale',2,2)],16:ROUNDS[16],
+    128:[...ROUNDS[128].slice(0,4),RD('Quarti di finale','quarti','ai quarti',2,2),RD('Semifinale','semifinale','in semifinale',2,3),RD('Finale','finale','in finale',2,4)]};
+  const rds=(n,fm)=>(fm?ROUNDS:ROUNDS1)[n]||(fm?ROUNDS:ROUNDS1)[8],rounds=t=>rds(t.draw.length,t.fm);
   const playIt=R=>'Gioca '+R.a.replace(/^al /,'il ').replace(/^agli /,'gli ').replace(/^ai /,'i ').replace(/^in /,'la ');
   const ME='me';
   const P=()=>Prof.get(SET.me);
@@ -231,8 +235,8 @@ const Tour=(()=>{
   /* partite degli altri, leg per leg: vince più spesso chi ha la mira più ferma, e nelle partite lunghe la sorpresa è più rara */
   function sim(a,b,t,r){
     const R=rounds(t)[r],p=1/(1+Math.pow(aim(a,t)/aim(b,t),3.5)),leg=()=>Math.random()<p;
-    const set=()=>{let x=0,y=0;while(x<R.legs&&y<R.legs) leg()?x++:y++;return x>y};
     const need=R.sets>1?R.sets:R.legs;let x=0,y=0;
+    const set=()=>{const q=[{legs:0,sets:x},{legs:0,sets:y}];for(;;){const w=q[leg()?0:1];if(++w.legs>=legsNeed(R,q)) return w===q[0]}};
     while(x<need&&y<need) (R.sets>1?set():leg())?x++:y++;
     return {w:x>y?a:b,s:[x,y]};
   }
@@ -256,7 +260,7 @@ const Tour=(()=>{
       draw=[ME,...pool].sort(()=>Math.random()-.5);
     }
     Susp.drop('tour');
-    P().tour={lvl:level,draw,sd,round:0,res:rounds({draw}).map(()=>[]),out:false,done:false,start:Date.now()};
+    P().tour={lvl:level,fm:2,draw,sd,round:0,res:rds(draw.length,2).map(()=>[]),out:false,done:false,start:Date.now()};
     stats().played++;Prof.save();
   }
   /* fine di una tua partita: risultato, poi si completano gli altri incontri del turno
@@ -275,7 +279,7 @@ const Tour=(()=>{
     if(G.cfg.diff===0) t.ez=1;
     else if(won){ // imprese di torneo, per gli obiettivi
       if(t.lvl==='mondo'&&t.sd?.[m.o]===1) Ach.add(P(),'gigante');
-      if(m.r===last&&t.lvl!=='bar'&&op.sets===R.sets-1&&op.legs===R.legs-1) Ach.add(P(),'cinema');
+      if(m.r===last&&t.lvl!=='bar'&&op.sets===R.sets-1&&op.legs>=R.legs-1) Ach.add(P(),'cinema');
     }
     if(m.r===last&&me.st.nine&&G.cfg.diff!==0) Ach.add(P(),'storia',me.st.nine); // vale anche se poi la finale si perde
     const st=stats(),out={round:m.r,won,lv:t.lvl,n:lvl(t).n,rn:R.n};
@@ -301,17 +305,17 @@ const Tour=(()=>{
       p.push({o,n:nameOf(o),s:i%2?[x.s[1],x.s[0]]:x.s.slice()});
     }
     const my=(t.my||[]).filter(Boolean),sum=k=>my.reduce((a,x)=>a+(x[k]||0),0);
-    return {q:t.draw.length,p,g:my.length,pts:sum('pts'),td:sum('td'),t180:sum('t180'),co:Math.max(0,...my.map(x=>x.co||0))};
+    return {q:t.draw.length,...(t.fm?{fm:t.fm}:{}),p,g:my.length,pts:sum('pts'),td:sum('td'),t180:sum('t180'),co:Math.max(0,...my.map(x=>x.co||0))};
   }
   /* dal formato salvato a quello da mostrare: nomi e bandiere sono quelli di adesso, come nel resto del palmares */
   function expand(k){
-    const RS=ROUNDS[k.q]||ROUNDS[8];
+    const RS=rds(k.q,k.fm);
     return {path:k.p.map((x,r)=>({n:RS[r]?.n||'',o:opp(x.o)?nameOf(x.o):x.n,fl:opp(x.o)?flagOf(x.o):'',s:x.s,set:RS[r]?.sets>1})),
       n:k.g,all:k.g===k.p.length,avg:k.td?(k.pts/k.td*3).toFixed(1):'–',t180:k.t180,co:k.co,darts:k.td};
   }
   function cfgOf(t,m){
     const R=rounds(t)[m.r],o=opp(m.o);
-    return {mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh,ts:t.start},dout:true,legs:R.legs,sets:R.sets,names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1};
+    return {mode:'501',kind:'tour',tour:{r:m.r,sh:R.sh,ts:t.start},dout:true,legs:R.legs,sets:R.sets,...(R.tb?{tb:1}:{}),names:[SET.me,nameOf(m.o)],cpu:[false,true],darts:[Screens.myDart(),o.dart],flags:[null,flagOf(m.o)],ai:[null,ai(m.o,t)],diff:SET.diff??1};
   }
   function play(){
     const t=T(),m=t&&myMatch(t);if(!m) return;
@@ -382,7 +386,7 @@ const Tour=(()=>{
     $(run?'tourPal2':'tourPal').innerHTML=palmares();$(run?'tourPal':'tourPal2').innerHTML=''; // col torneo in corso prima la partita, poi il palmares
     if(!t||t.done){
       const last=t&&t.done?`<details class="achd"><summary>Ultimo torneo <em>${esc(lvl(t).n.replace('Torneo ',''))} · ${fate(t)}</em></summary>${bracket(t)}</details>`:'';
-      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: leg brevi nei primi turni, la finale si gioca a set.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em class="go">Inizia</em></button>`).join('')}</div>`+last;
+      $('tourBody').innerHTML=`<h3>Nuovo torneo</h3><p class="sub">Eliminazione diretta a 501: partite sempre più lunghe verso la finale. A set la finale nazionale e, al Mondiale, semifinale e finale.</p><div class="lst">${LEVELS.map(l=>`<button type="button" class="li" data-lv="${l.id}"><span class="gr"><b>${l.n}</b><span>${l.d}</span></span><em class="go">Inizia</em></button>`).join('')}</div>`+last;
       $('tourQuit').hidden=true;
     }else{
       const m=myMatch(t),R=rounds(t)[m.r];

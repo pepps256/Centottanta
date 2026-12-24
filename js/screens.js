@@ -217,11 +217,11 @@ const Screens=(()=>{
     for(const l of G.log){const x=L[l.leg-1]=L[l.leg-1]||{s:G.P.map(()=>[0,0]),w:-1};x.s[l.p][0]+=l.tot;x.s[l.p][1]+=l.ds.length;if(l.rem===0&&!l.bust) x.w=l.p}
     let R=L.filter(Boolean).map(x=>({s:x.s,w:x.w,t:x.w<0?'':'vinta in '+x.s[x.w][1]}));
     if(sets){ // le leg si sommano finché uno arriva a quelle che servono per il set
-      const out=[];let cur=null;
+      const out=[],won=G.P.map(()=>0);let cur=null;
       for(const x of R){
         cur=cur||{s:G.P.map(()=>[0,0]),g:G.P.map(()=>0),w:-1,t:''};
         x.s.forEach((v,i)=>{cur.s[i][0]+=v[0];cur.s[i][1]+=v[1]});
-        if(x.w>=0&&++cur.g[x.w]>=c.legs){cur.w=x.w;cur.t='vinto '+cur.g[x.w]+'–'+cur.g[1-x.w];out.push(cur);cur=null}
+        if(x.w>=0&&++cur.g[x.w]>=legsNeed(c,cur.g.map((g,i)=>({legs:g,sets:won[i]})))){won[x.w]++;cur.w=x.w;cur.t='vinto '+cur.g[x.w]+'–'+cur.g[1-x.w];out.push(cur);cur=null}
       }
       if(cur) out.push(cur);R=out;
     }

@@ -159,6 +159,11 @@ function turnFlash(){
   c.animate(reduce?[{boxShadow:'0 0 0 3px #ffd27a'},{boxShadow:'0 0 0 3px rgba(255,210,122,0)'}]
     :[{transform:'scale(1)',filter:'brightness(1)',boxShadow:'0 0 0 0 rgba(255,210,122,0)'},{transform:'scale(1.035)',filter:'brightness(1.45)',boxShadow:'0 0 0 4px rgba(255,210,122,.95)',offset:.25},{transform:'scale(1)',filter:'brightness(1)',boxShadow:'0 0 0 4px rgba(255,210,122,0)'}],{duration:750,easing:'ease-out'});
 }
+/* set decisivo ai vantaggi (cfg.tb, dalla semifinale del Mondiale): con tutti a un set dalla vittoria servono anche due leg
+   di vantaggio, fino al 5–5, quando si gioca una sola leg decisiva. Come al Mondiale vero */
+const setTie=(c,P)=>!!c.tb&&c.sets>1&&P.every(q=>q.sets===c.sets-1);
+/* leg che servono per vincere il set in corso */
+const legsNeed=(c,P)=>setTie(c,P)?Math.min(2*c.legs,Math.max(c.legs,Math.min(...P.map(q=>q.legs))+2)):c.legs;
 function legWon(){
   const p=S.P[S.cur],M=modeOf(S);
   closeTurn(false);
@@ -173,7 +178,7 @@ function legWon(){
   // quante leg sotto si è stati al massimo (per la rimonta)
   S.P.forEach(q=>{const d=Math.max(...S.P.filter(o=>o!==q).map(o=>o.legsTotal||0))-(q.legsTotal||0);q.st.def=Math.max(q.st.def||0,d)});
   let msg=isTu(p.name)?'Leg tua':'Leg a '+p.name;
-  if(p.legs>=S.cfg.legs){
+  if(p.legs>=legsNeed(S.cfg,S.P)){
     p.sets++;
     if(p.sets>=S.cfg.sets) return matchWon(wow);
     msg=isTu(p.name)?'Set tuo':'Set a '+p.name;S.P.forEach(q=>q.legs=0);
@@ -187,7 +192,7 @@ function legWon(){
 /* leg o set vinto: il risultato che cambia, con il pallino nuovo che si accende. Sta nella pausa tra una leg e l'altra */
 function legClear(){$('legc').className='';$('legc').innerHTML=''}
 function legCard(msg,wow,w){
-  const c=S.cfg,set=msg.startsWith('Set'),val=q=>set?q.sets:q.legs,need=set?c.sets:c.legs,e=$('legc');
+  const c=S.cfg,set=msg.startsWith('Set'),val=q=>set?q.sets:q.legs,need=set?c.sets:legsNeed(c,S.P),e=$('legc');
   $('toast').className='big';
   const num=(q,i)=>i===w?`<b class="w"><span><i>${val(q)-1}</i><i>${val(q)}</i></span></b>`:`<b>${val(q)}</b>`;
   const dots=(q,i)=>`<u>${Array.from({length:need},(_,k)=>`<s class="${k<val(q)?'on':''}${i===w&&k===val(q)-1?' new':''}"></s>`).join('')}</u>`;
@@ -205,7 +210,8 @@ function newLeg(){
   S.P.forEach(q=>{M.initLeg(q,S);q.legDarts=0});
   S.cur=S.legStarter;S.turn=[];S.round=1;S.start=S.P[S.cur].score;S.pause=false;
   render();save();
-  toast('Leg '+S.leg+' · '+startsTxt('i'),true);
+  const k=S.cfg.legs,lv=setTie(S.cfg,S.P)&&S.P.every(q=>q.legs===S.P[0].legs)?S.P[0].legs:0; // set decisivo in parità
+  toast('Leg '+S.leg+' · '+startsTxt('i'),true,lv===2*k-1?'leg decisiva: chi la vince, vince la partita':lv===k-1?'da qui servono 2 leg di vantaggio':undefined);
 }
 /* chi ha giocato meno di 3 partite vede ancora come si tira */
 const newbie=()=>{const P=Prof.get(SET.me);return (P.g.games||0)+Object.keys(P.train||{}).length<3};
@@ -250,7 +256,8 @@ const nineOn=p=>S.cfg.mode==='501'&&S.cfg.dout!==false&&p.legDarts>=3&&p.score>1
 function render(){
   const M=modeOf(S),c=S.cfg,many=c.legs>1||c.sets>1;
   // in alto cosa serve per vincere; nelle schede i set e le leg vinti (pieni) su quelli che servono
-  const goal=S.bull?'tiro al centro':c.sets>1?c.sets+' set per vincere · set a '+c.legs+' leg':c.legs>1?c.legs+' leg per vincere':'turno '+S.round;
+  const LN=legsNeed(c,S.P),low=Math.min(...S.P.map(q=>q.legs));
+  const goal=S.bull?'tiro al centro':setTie(c,S.P)?(low===2*c.legs-1?'leg decisiva':low>=c.legs-1?'set decisivo · 2 leg di vantaggio':'set decisivo · '+c.legs+' leg, 2 di vantaggio'):c.sets>1?c.sets+' set per vincere · set a '+c.legs+' leg':c.legs>1?c.legs+' leg per vincere':'turno '+S.round;
   const lab=c.kind==='tour'?Tour.rsh(c.tour).replace(/^./,m=>m.toUpperCase()):modeLabel(S); // corto: il resto della riga serve per i set
   $('mode').innerHTML='<span>'+esc(lab)+'</span><span>'+goal+'</span>';
   const dots=(n,w)=>Array.from({length:n},(_,k)=>`<u class="${k<w?'w':''}"></u>`).join('');
@@ -260,7 +267,7 @@ function render(){
     const pc=M.small&&S.rec?paceNow(p,S):null;
     const av=M.small?(S.rec?`<span class="av3"><small>record</small>${S.rec.v}</span>`:''):`<span class="av3"><small>media</small>${avg(p)}</span>`;
     const tag=p.cpu&&p.ai&&c.kind==='quick'?`<span class="dn lvn">${p.ai.n}</span>`:many?'':`<span class="dn">${D.n}</span>`; // della CPU in partita veloce si dice il livello
-    const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${c.legs}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(c.legs,p.legs)}</span>`:''}</span>`:'';
+    const legs=many?`<span class="cnt" aria-label="${c.sets>1?'set '+p.sets+' su '+c.sets+', ':''}leg ${p.legs} su ${LN}">${c.sets>1?`<span><em>set</em>${dots(c.sets,p.sets)}</span>`:''}${c.legs>1?`<span><em>leg</em>${dots(LN,p.legs)}</span>`:''}</span>`:'';
     const nine=nineOn(p)?`<span class="nine" title="In corsa per il 9 darter" aria-label="in corsa per il 9 darter">9</span>`:'';
 
     return `<button type="button" class="pl${i===S.cur&&!S.done?' on':''}" data-i="${i}" aria-label="${esc(p.name)}${p.cpu||p.net||!dartsFree()?'':': cambia freccette'}"><b><span class="nx"><i style="background:${swatch(D)}"></i>${flagHTML(p.flag)}${esc(p.name)}</span>${tag}</b>${nine}<span class="ln"><strong>${M.big(p,S)}</strong>${av}</span>${legs}${M.small?`<small class="pc"><span>${M.small(p,S)}</span>${pc?`<em>${pc[0]?`<i aria-hidden="true">${pc[0]>0?'▲':'▼'}</i> `:''}${pc[1]}</em>`:''}</small>`:''}</button>`;
