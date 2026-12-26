@@ -309,5 +309,5 @@ const Net=(()=>{
   /* link ricevuto: #online-K7Q2 */
   function openJoin(code){view='join';sel.code=code;msg='';ui();Screens.open('net');join(code)}
   const create=()=>{if(live()) return toast('Sei già in una partita online');open()};
-  return {chatUI,create,open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
+  return {code:()=>ses?.code||'',chatUI,create,open,openJoin,invite,declined,legsName,resume,leave,rematch,hint,status,online:()=>online(),live:()=>live()};
 })();

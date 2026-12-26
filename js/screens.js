@@ -56,15 +56,17 @@ const Screens=(()=>{
   };
   const tileHTML=ts=>ts.map(t=>`<button type="button" class="tile t-${t.id}${t.hot?' hot':''}" data-t="${t.id}"><i class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22">${ICO[t.id]}</svg></i><b>${t.b}</b><span>${t.s}</span>${t.hot?'<em class="tdot" aria-label="novità"></em>':''}</button>`).join('');
   const lastQuick=()=>{const q=quick();return `Come l'ultima: ${q.mode}, ${LVL[q.lvl].n}, ${q.sets>1?q.sets+' set':q.legs+' leg'}`};
-  function playMenu(){
+  let tiles='';
+  function playTiles(){
     const tried=TRAIN.filter(t=>me().train[t.id]!=null).length,ns=Net.status();
-    $('playTiles').innerHTML=tileHTML([
+    const h=tileHTML([
       {id:'quick',b:'Partita veloce',s:SET.qk?lastQuick():'501 o 301 contro la CPU, subito'},
       {id:'train',b:'Allenamento',s:`${TRAIN.length} esercizi · ${tried?tried+' provati':'tripli, doppi, chiusure'}`},
       {id:'amici',b:'Amici e online',s:esc(/^In /.test(ns)?ns:Cloud.status()),hot:Cloud.pending()>0||/^In /.test(ns)}
     ]);
-    open('gioca');
+    if(h!==tiles) $('playTiles').innerHTML=tiles=h; // uguale: non si tocca, per non perdere un tocco a metà
   }
+  function playMenu(){playTiles();open('gioca')}
   $('menuBtn').addEventListener('click',()=>{Sound.init();closeAll();settings()});
   $('playBtn').addEventListener('click',()=>{Sound.init();closeAll();playMenu()});
   $('meBtn').addEventListener('click',()=>{Sound.init();closeAll();myProfile()});
@@ -547,6 +549,6 @@ const Screens=(()=>{
   $('insBtn').addEventListener('click',()=>{close('settings');App.install()});
 
   function closeAll(){Ach.stop();document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-  return {quick,tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
+  return {playTiles,quick,tourRecap,open,close,closeAll,playMenu,myProfile,setup,summary,pick,train,TRAIN_ICO,startTraining,settings,myDart,statsHTML};
 })();
 const closeAll=()=>Screens.closeAll();

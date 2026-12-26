@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    155:['Amici e online: niente più sezione colorata e poi vuota. Se un amico ti ha invitato e l\'invito è scaduto, ora lo vedi per un giorno e puoi invitarlo tu'],
     154:['Sfida del giorno «Chiusure»: conta quante ne chiudi su 4, non più i punti. Vale anche per i risultati già fatti','Classifica di oggi: a pari risultato, stesso posto'],
     153:['Nuovo obiettivo «Six seven»: chiudi 67 leg da 67 o da 167'],
     152:['Riepilogo di fine partita: via le freccette tirate. Restano nei dettagli delle partite, nel profilo'],

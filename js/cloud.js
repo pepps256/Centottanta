@@ -127,9 +127,9 @@ const Cloud=(()=>{
         const ids=[...A.filter(x=>x.ok).map(x=>x.b),...B.filter(x=>x.ok).map(x=>x.a)];
         const friends=(await Promise.all(ids.map(uid=>getDoc('users/'+uid).then(d=>({uid,name:str(d.name,14),fl:okFlag(d.fl),code:str(d.code,6),upd:num(d.upd),s:str(d.s,400000)})).catch(()=>({uid,name:(A.find(x=>x.b===uid)?.bn)||(B.find(x=>x.a===uid)?.an)||'Amico',fl:'',s:''})))))
           .sort((x,y)=>x.name.localeCompare(y.name,'it'));
-        data={friends,inReq:B.filter(x=>!x.ok).map(x=>({id:x.id,uid:x.a,name:str(x.an,14),fl:okFlag(x.af)})),outReq:A.filter(x=>!x.ok).map(x=>({id:x.id,uid:x.b,code:str(x.bc,6)})),
+        const was=data.chIn;data={friends,inReq:B.filter(x=>!x.ok).map(x=>({id:x.id,uid:x.a,name:str(x.an,14),fl:okFlag(x.af)})),outReq:A.filter(x=>!x.ok).map(x=>({id:x.id,uid:x.b,code:str(x.bc,6)})),
           chIn:CI.map(chal),chOut:CO.map(chal),t:Date.now()};
-        keepData();lastErr='';
+        track(was);keepData();lastErr='';
         // vecchie sfide: chi le ha mandate le cancella dopo 30 giorni
         for(const c of data.chOut) if(c.at<Date.now()-(c.live?15*6e4:30*864e5)&&c.id!==liveOut?.id) del('chals/'+c.id).catch(()=>{});
         notify();
@@ -148,18 +148,31 @@ const Cloud=(()=>{
   const verdict=c=>({vinta:'hai vinto',persa:'hai perso',pari:'pari'})[outcome(c).res];
   const duel=c=>{const t=tById(c.t);return c.rv==null?'non l\'ha finita':c.v===c.rv?fmtScore(t,c.v):t.unit?`${c.v} a ${c.rv} ${t.unit}`:fmtScore(t,c.v)+' a '+fmtScore(t,c.rv)};
   /* inviti a una partita live: valgono 10 minuti */
-  const invites=()=>data.chIn.filter(c=>c.live&&c.rat==null&&c.at>Date.now()-10*6e4);
+  const LIVE=10*6e4,gone=id=>(acc?.seen||[]).includes('x'+id); // x: invito a cui ho già risposto, anche se il server non lo sa ancora
+  const invites=()=>data.chIn.filter(c=>c.live&&c.rat==null&&c.at>Date.now()-LIVE&&!gone(c.id));
+  /* inviti persi: l'amico ha rinunciato o sono passati i 10 minuti. Restano un giorno in «Per te», uno per amico: senza, la sezione
+     resterebbe colorata e poi vuota */
+  const missed=()=>(acc?.miss||[]).filter(m=>friend(m.uid)&&m.at>Date.now()-864e5&&!invites().some(c=>c.from===m.uid));
+  const forget=id=>{acc.miss=(acc.miss||[]).filter(m=>m.id!==id);keep();badge()};
+  function track(was){ // was: gli inviti che c'erano prima di aggiornare
+    const now=Date.now(),L=[...was,...data.chIn].filter(c=>c.live&&c.rat==null&&c.at>now-864e5&&!gone(c.id)&&c.live.code!==Net.code());
+    for(const c of L){
+      const n=data.chIn.find(x=>x.id===c.id);if(n&&(n.rat!=null||n.at>now-LIVE)) continue; // risposto, o ancora valido
+      acc.seen=[...(acc.seen||[]),'x'+c.id].slice(-200);acc.miss=[...(acc.miss||[]).filter(m=>m.uid!==c.from),{id:c.id,uid:c.from,at:c.at,m:c.live.mode,l:c.live.legs}].slice(-5);keep();
+      if(asking===c.id&&isOpen('linv')){Screens.close('linv');toast(c.fn+' non aspetta più: l\'invito è scaduto',true)}
+    }
+  }
   const liveTxt=c=>c.live.mode+' · '+Net.legsName(c.live.legs).toLowerCase();
   function notify(){
     acc.seen=acc.seen||[];
-    if(!acc.rd&&data.t) acc.rd=data.chOut.filter(c=>c.t&&c.rat>0&&c.rat<Date.now()-2*864e5).map(c=>c.id); // la prima volta quelle vecchie non tornano fuori
+    if(!acc.rd&&data.t) acc.rd=data.chOut.filter(c=>c.t&&c.rat>0&&c.rat<Date.now()-2*864e5).map(c=>c.id),keep(); // la prima volta quelle vecchie non tornano fuori
     const inv=invites().filter(c=>!acc.seen.includes('l'+c.id));
     if(inv.length){acc.seen.push(...inv.map(c=>'l'+c.id));keep();askLive(inv.at(-1))}
     const fresh=[...data.inReq.map(r=>['r'+r.id,r.name+' vuole essere tuo amico']),...todo().map(c=>['c'+c.id,c.fn+' ti sfida a '+tById(c.t).n]),...answered().map(c=>['o'+c.id,fName(friend(c.to))+' ha risposto alla sfida: '+verdict(c)])].filter(([k])=>!acc.seen.includes(k));
     if(fresh.length){toast(fresh.length===1?fresh[0][1]:fresh.length+' novità dagli amici',true);acc.seen=[...acc.seen,...fresh.map(x=>x[0])].slice(-200);keep()}
   }
-  const pending=()=>on()?data.inReq.length+todo().length+invites().length+unread().length:0;
-  function badge(){const d=$('playBtn')?.querySelector('.dot');if(d) d.hidden=!pending()}
+  const pending=()=>on()?data.inReq.length+todo().length+invites().length+unread().length+missed().filter(m=>!(acc.seen||[]).includes('m'+m.id)).length:0;
+  function badge(){const d=$('playBtn')?.querySelector('.dot');if(d) d.hidden=!pending();if(isOpen('gioca')) Screens.playTiles()} // anche la voce «Amici e online», se il menu è aperto
   const isOpen=id=>$(id)?.classList.contains('open');
 
   /* sfide e risposte mandate senza rete partono alla prima occasione */
@@ -265,7 +278,7 @@ const Cloud=(()=>{
     return !f.upd?'':live4(f)?'in linea':(m<60?m+' minuti fa':h<24?(h===1?'un\'ora fa':h+' ore fa'):d===1?'ieri':d<30?d+' giorni fa':'più di un mese fa');
   }
   /* aperta la finestra, le risposte si considerano lette: via il pallino, la riga resta */
-  function viewed(){const L=unread();if(L.length){acc.seen=[...(acc.seen||[]),...L.map(c=>'v'+c.id)].slice(-200);keep();badge()}}
+  function viewed(){const L=[...unread().map(c=>'v'+c.id),...missed().map(m=>'m'+m.id).filter(k=>!(acc.seen||[]).includes(k))];if(L.length){acc.seen=[...(acc.seen||[]),...L].slice(-200);keep();badge()}}
   let pan=''; // il pannello aperto in fondo: 'add' (aggiungi un amico) o 'code' (partita con un codice)
   function open(){Screens.closeAll();msgTxt='';pan='';render();Screens.open('amici');if(on()) viewed(),sync().catch(()=>{})}
   const field=(ph,go,lb)=>`<div class="nr"><input class="tin ncin" id="fcIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${ph}" aria-label="${lb}"><button class="btn" type="button" data-c="add">${go}</button></div><p class="note" id="fcMsg" role="status">${esc(msgTxt)}</p>`;
@@ -279,6 +292,8 @@ const Cloud=(()=>{
     if(/^In /.test(ns)) L.push(`<div class="li hot">${ico('code')}<span class="gr"><b>La tua partita</b><small>${esc(ns)}</small></span><button class="btn main sm" type="button" data-c="net">Apri</button></div>`);
     if(on()){
       for(const c of invites()) L.push(`<div class="li hot">${ico('live')}<span class="gr"><b>${flagHTML(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>ti invita: ${liveTxt(c)}</small></span><button class="btn main sm" type="button" data-lj="${c.id}">Entra</button>${no(`data-ln="${c.id}"`,'Non ora')}</div>`);
+      for(const m of missed()){const f=friend(m.uid),d=new Date(m.at),o=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+        L.push(`<div class="li hot">${ico('live')}<span class="gr"><b>${flagHTML(f.fl)}${esc(f.name)}</b><small>ti ha invitato ${dayKey(d)===dayKey(new Date())?'':'ieri '}alle ${o}: l'invito è scaduto</small></span><button class="btn main sm" type="button" data-mi="${m.id}">Invita</button>${no(`data-mx="${m.id}"`,'Chiudi')}</div>`)}
       for(const c of todo()) L.push(`<div class="li hot">${ico('sfida',c.t)}<span class="gr"><b>${flagHTML(fFlag(friend(c.from)))}${esc(c.fn)}</b><small>ti sfida: ${esc(tName(c.t,c.par))}, da battere ${fmtScore(tById(c.t),c.v)}</small></span><button class="btn main sm" type="button" data-play="${c.id}">Gioca</button></div>`);
       for(const c of answered()){const f=friend(c.to),v=verdict(c);L.push(`<div class="li hot">${ico('sfida',c.t)}<span class="gr"><b>${flagHTML(f.fl)}${esc(f.name)}</b><small>ha risposto a ${esc(tName(c.t,c.par))}: <b class="${v==='hai vinto'?'win':v==='hai perso'?'loss':''}">${v}</b>${c.rv==null?', ':' '}${duel(c)}</small></span><button class="btn sm" type="button" data-rl="${c.id}">Rilancia</button>${no(`data-rd="${c.id}"`,'Chiudi')}</div>`)}
       for(const r of data.inReq) L.push(`<div class="li hot"><i class="av" aria-hidden="true">${esc((r.name||'?')[0].toUpperCase())}</i><span class="gr"><b>${flagHTML(r.fl)}${esc(r.name)}</b><small>ti chiede l'amicizia</small></span><button class="btn main sm" type="button" data-acc="${r.id}">Accetta</button>${no(`data-rej="${r.id}"`,'Rifiuta')}</div>`);
@@ -355,6 +370,7 @@ const Cloud=(()=>{
   let liveOut=null; // il mio invito in attesa: {id,uid,name}
   async function liveInvite(uid,mode,legs){
     const f=friend(uid);if(!f) return;
+    acc.miss=(acc.miss||[]).filter(m=>m.uid!==uid);keep();
     const code=await Net.invite(mode,legs,f.name);if(!code) return;
     const id=acc.uid+'_L'+Date.now().toString(36);
     try{await create('chals',id,{k:'live',from:acc.uid,to:uid,fn:SET.me,ff:myFlag(),code,mode,legs,at:Date.now()});liveOut={id,uid,name:f.name}}
@@ -362,15 +378,15 @@ const Cloud=(()=>{
   }
   function liveCancel(){if(liveOut){const id=liveOut.id;liveOut=null;del('chals/'+id).catch(()=>{})}}
   function liveJoin(id){
-    const c=data.chIn.find(x=>x.id===id);if(!c?.live) return;
-    c.rat=Date.now();keepData();queue({k:'ans',id,rv:null,rat:c.rat});
+    const c=data.chIn.find(x=>x.id===id);if(!c?.live){Screens.close('linv');return toast('Invito scaduto: lo trovi in «Amici e online»')}
+    acc.miss=(acc.miss||[]).filter(m=>m.uid!==c.from);c.rat=Date.now();acc.seen=[...(acc.seen||[]),'x'+id].slice(-200);keepData();queue({k:'ans',id,rv:null,rat:c.rat});
     Screens.closeAll();badge();
     if(c.at<Date.now()-10*6e4) return toast('Invito scaduto: chiedi a '+c.fn+' di rifarlo');
     Net.openJoin(c.live.code);
   }
   function liveNo(id){
     const c=data.chIn.find(x=>x.id===id);if(!c) return;
-    c.rat=-2;keepData();queue({k:'ans',id,rv:null,rat:-2});
+    c.rat=-2;acc.seen=[...(acc.seen||[]),'x'+id].slice(-200);keepData();queue({k:'ans',id,rv:null,rat:-2});
     Screens.close('linv');badge();if(isOpen('amici')) render();
   }
   /* l'invito appare subito sopra tutto, tranne durante una partita online già in corso */
@@ -390,7 +406,7 @@ const Cloud=(()=>{
     if(!on()||document.hidden||busy||qBusy||!acc.uid) return;
     qBusy=true;
     try{
-      data.chIn=(await query('chals','to',acc.uid)).map(chal);keepData();notify();badge();
+      const now=(await query('chals','to',acc.uid)).map(chal),was=data.chIn;data.chIn=now;track(was);keepData();notify();badge();
       if(isOpen('amici')) render();
       if(liveOut){const d=await getDoc('chals/'+liveOut.id).catch(()=>null);if(d&&num(d.rat)===-2){Net.declined(liveOut.name);liveCancel()}}
     }catch(_){}
@@ -421,6 +437,8 @@ const Cloud=(()=>{
       return;
     }
     let x;
+    if(x=q('[data-mx]')){forget(x.dataset.mx);return render()}
+    if(x=q('[data-mi]')){const m=missed().find(m=>m.id===x.dataset.mi);if(m){liveInvite(m.uid,m.m,m.l)}return}
     if(x=q('[data-rd]')){dismiss(answered().filter(c=>c.id===x.dataset.rd));return render()}
     if(x=q('[data-rl]')){const c=answered().find(c=>c.id===x.dataset.rl);if(c){dismiss([c]);challenge(c.to,c.t)}return}
     if(x=q('[data-acc]')) return accept(x.dataset.acc);
