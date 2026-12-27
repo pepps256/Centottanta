@@ -219,8 +219,9 @@ const Cloud=(()=>{
 
   /* ---------- sfide dirette ---------- */
   const GAMES=()=>[...TRAIN.filter(t=>!t.solo),...LAMPO];
-  const gDesc=t=>t.d||{lt:'12 freccette su un numero estratto a caso',ld:'12 freccette: doppi in fila da un doppio estratto a caso',lc:'Quattro chiusure estratte a caso, un turno ciascuna'}[t.id]||t.desc({});
+  const gDesc=t=>t.d||{lt3:'12 freccette al triplo di un numero estratto a caso',ld:'12 freccette: doppi in fila da un doppio estratto a caso',lc:'Quattro chiusure estratte a caso, un turno ciascuna'}[t.id]||t.desc({});
   function challenge(uid,tid){
+    if(tid==='lt') tid='lt3'; // si rilancia con il formato nuovo
     const t=tById(tid),f=friend(uid);if(!t||!f) return;
     const par=t.desc?lampoPar(t.id,String(Date.now()%1e8).padStart(8,'1')):undefined; // sfide lampo: bersaglio nuovo, uguale per tutti e due
     Screens.closeAll();

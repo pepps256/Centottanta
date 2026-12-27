@@ -126,6 +126,7 @@ function frame(t){
     ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.fillStyle='rgba(255,214,90,.4)';
     if(gl.bull){ctx.beginPath();ctx.arc(0,0,15.9,0,7);ctx.fill()}
     else if(gl.ring==='d'){wedge(ctx,SEG.indexOf(gl.n),160,172);ctx.fill()}
+    else if(gl.ring==='t'){wedge(ctx,SEG.indexOf(gl.n),97,109);ctx.fill()}
     else{wedge(ctx,SEG.indexOf(gl.n),15.9,170);ctx.fill()}
     ctx.restore();
   }

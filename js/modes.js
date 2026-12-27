@@ -11,17 +11,19 @@ const TRAIN=[
 ];
 /* sfide del giorno "lampo": sempre 12 freccette (4 turni), con un bersaglio del giorno uguale per tutti */
 const LAMPO=[
-  {id:'lt',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al ${p.n}: contano solo i colpi sul ${p.n}. Il triplo vale ${3*p.n}.`,better:'hi',unit:'punti'},
+  {id:'lt3',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al triplo ${p.n}. Conta quanti ne centri.`,better:'hi',unit:'su 12'},
   {id:'lb',n:'Bull lampo',desc:()=>'12 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
   {id:'ld',n:'Doppi in fila',name:p=>'Doppi in fila dal D'+p.s,desc:p=>`Parti dal D${p.s} e prosegui in senso orario (${ringFrom(p.s).slice(0,4).map(n=>'D'+n).join(', ')}…). Conta quanti doppi chiudi in 12 freccette.`,better:'hi',unit:'doppi'},
   {id:'lc',rec:false,n:'Quattro chiusure',name:p=>'Chiusure '+p.c.join(' · '),desc:p=>`Un turno per chiudere in doppio ognuno di questi punteggi: ${p.c.join(', ')}. Conta quanti ne chiudi.`,better:'hi',unit:'su 4'},
   {id:'lp',n:'Quattro turni da 501',desc:()=>'Quattro turni da 501 con chiusura in doppio: conta quanti punti fai. Se chiudi prima, 501 più 30 punti per ogni freccetta avanzata.',better:'hi',unit:'punti'}
 ];
+/* il formato dei tripli fino alla v155, a punti. Non si gioca più: serve per i risultati già fatti e per le sfide già mandate */
+const LT_OLD={id:'lt',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al ${p.n}: contano solo i colpi sul ${p.n}. Il triplo vale ${3*p.n}.`,better:'hi',unit:'punti'};
 const ringFrom=s=>{const i=SEG.indexOf(s);return SEG.map((_,k)=>SEG[(i+k)%20])};
 /* il bersaglio del giorno: deriva solo dalla data, così è uguale su ogni telefono */
 function lampoPar(id,dk){
   const r=rng(+dk*7+id.charCodeAt(1)),int=(a,b)=>a+Math.floor(r()*(b-a+1));
-  if(id==='lt') return {n:int(1,20)};
+  if(id==='lt3'||id==='lt') return {n:int(1,20)}; // stessa seconda lettera, quindi stesso numero
   if(id==='ld') return {s:int(1,20)};
   if(id==='lc') return {c:[int(41,60),int(61,80),int(81,100),int(101,130)]};
   return {};
@@ -34,7 +36,7 @@ function lcN(v,c){
   return n;
 }
 // l'ordine conta per i codici delle sfide: i nuovi allenamenti (late) vanno in fondo
-const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late)];
+const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late),LT_OLD];
 /* fasce delle chiusure a caso */
 const CO_BANDS=[{id:'lo',n:'da 2 a 40',a:2,b:40},{id:'mid',n:'da 41 a 100',a:41,b:100},{id:'hi',n:'da 101 a 170',a:101,b:170}];
 const coBand=r=>CO_BANDS.find(x=>r>=x.a&&r<=x.b).id;
@@ -176,6 +178,13 @@ const TRAINING={
     big:p=>p.score,small:p=>nf(12-p.st.darts,1),
     hint:(p,S)=>'Mira al <b>T'+S.cfg.par.n+'</b>: contano solo i colpi sul '+S.cfg.par.n,
     glow:(p,S)=>({n:S.cfg.par.n}),result:p=>p.score
+  },
+  lt3:{
+    initLeg(p){p.hits=0},
+    dart(p,h,d,S){const ok=h.m===3&&h.n===S.cfg.par.n;if(ok) p.hits++;return p.st.darts>=12?{ok,done:true}:{ok}},
+    big:p=>p.hits,small:p=>(p.hits===1?'triplo centrato':'tripli centrati')+' · '+nf(12-p.st.darts,1),
+    hint:(p,S)=>'Mira al <b>T'+S.cfg.par.n+'</b>: contano solo i tripli',
+    glow:(p,S)=>({n:S.cfg.par.n,ring:'t'}),result:p=>p.hits
   },
   lb:{
     initLeg(p){p.score=0},

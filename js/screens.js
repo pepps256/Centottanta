@@ -309,7 +309,7 @@ const Screens=(()=>{
     return `<div class="trd">${g}${O.length>1?`<div class="trs" role="group" aria-label="Quante partite">${O.map(v=>`<button type="button" data-rg="${v===n?'all':v}" aria-pressed="${v===sel}">${lab(v)}</button>`).join('')}</div>`:''}</div>`;
   }
   /* fine allenamento: il risultato, la distanza dal record e la linea dei tentativi */
-  const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi'],lc:['chiusura','chiusure']};
+  const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi'],lc:['chiusura','chiusure'],lt3:['triplo','tripli']};
   function trainHero(t,rec,daily){
     const low=t.better==='lo',n=NOUN[t.id]||['punto','punti'],st=v=>t.id==='ladder'?LADDER.indexOf(v)+1:v,q=d=>d+' '+n[d===1?0:1];
     const old=rec.isRecord?rec.prev:rec.best,v=rec.res,d=v!=null&&old!=null?Math.abs(st(v)-st(old)):0;
@@ -323,7 +323,7 @@ const Screens=(()=>{
     if(v!=null&&A.length>=3) g=line(A,rec.best,A.length-1,t.id==='ladder'?v||'0':v,`Ultimi ${A.length} tentativi, dal più vecchio: ${A.join(', ')}. Record ${rec.best}`,low)+
       `<p class="tl"><span>ultimi ${A.length} tentativi${low?' · in alto è meglio':''}</span><span>- - record</span></p>`;
     else if(v!=null&&A.length) g='<p class="tl"><span>Dal terzo tentativo qui vedi la linea dei progressi.</span></p>';
-    const lab=v==null?'non finito':t.id==='ladder'?(v?'ultima chiusura':'nessuna chiusura'):t.id==='lc'?n[v===1?0:1]+' '+t.unit:t.unit||'risultato'; // l'unità sta sotto il numero, così c'è posto per il confronto
+    const lab=v==null?'non finito':t.id==='ladder'?(v?'ultima chiusura':'nessuna chiusura'):['lc','lt3'].includes(t.id)?n[v===1?0:1]+' '+t.unit:t.unit||'risultato'; // l'unità sta sotto il numero, così c'è posto per il confronto
     return `<div class="shero tr"><div class="sr"><div><b class="n">${v==null||(t.id==='ladder'&&!v)?'–':v}</b><span>${lab}${daily?' · oggi':''}</span></div>${r?`<div class="t">${r}</div>`:''}</div>${g}</div>`;
   }
   /* sconfitta: quanto mancava e che cosa ha fatto la differenza, dai dati della partita */

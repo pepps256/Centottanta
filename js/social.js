@@ -22,11 +22,21 @@ const Social=(()=>{
     return {cur,best,n:Object.keys(P.daily).filter(has).length};
   }
   for(const P of Prof.list()) for(const [k,x] of Object.entries(P.daily||{})) if(x?.t==='lc'&&x.v>4){x.v=lcN(x.v,lampoPar('lc',k).c);Prof.save()} // dalla somma al numero di chiusure (v154)
+  /* tripli del giorno: dalla v156 contano i tripli e non i punti. Dai punti non si torna indietro, ma l'ultima prova è salvata
+     freccetta per freccetta: se è quella, passa al formato nuovo (anche lasciata a metà). Le sfide tra amici restano com'erano */
+  (function(){
+    const G=store.get('game',null),c=G?.cfg;if(c?.mode!=='train'||c.sub!=='lt'||!c.par?.n||c.cloud||c.chal) return;
+    const T='T'+c.par.n,n=[...G.log.flatMap(l=>l.ds),...(G.done||G.pause?[]:G.turn.map(d=>d.l))].filter(l=>l===T).length;
+    c.sub='lt3';G.P[0].hits=n;store.set('game',G);
+    const x=c.kind==='daily'&&Prof.get(G.P[0].name).daily[c.day];if(x?.t!=='lt') return;
+    x.t='lt3';if(x.v!=null) x.v=n;Prof.save();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000);
+  })();
+  const same=(a,b)=>(a==='lt'?'lt3':a)===b; // stesso gioco, anche nel formato di prima
   const fig=(v,l)=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`;
   function myDailyHTML(P){
     const st=streak(P),res=Object.values(P.daily).filter(x=>x.v!=null);
     let h=`<h3>La tua serie</h3><div class="figs b3">${fig(st.cur,st.cur===1?'giorno di fila':'giorni di fila')}${fig(st.best,'serie più lunga')}${fig(st.n,'sfide giocate')}</div>`;
-    h+=`<details class="achd sm"><summary>I tuoi record <em>${LAMPO.filter(t=>res.some(x=>x.t===t.id)).length} / ${LAMPO.length} giocate</em></summary><div class="lst">${LAMPO.map(t=>{const n=res.filter(x=>x.t===t.id).length;
+    h+=`<details class="achd sm"><summary>I tuoi record <em>${LAMPO.filter(t=>res.some(x=>same(x.t,t.id))).length} / ${LAMPO.length} giocate</em></summary><div class="lst">${LAMPO.map(t=>{const n=res.filter(x=>same(x.t,t.id)).length;
       return `<div class="li"><span class="gr"><b>${esc(t.n)}</b><small>${t.rec===false?'bersaglio diverso ogni giorno · ':''}${n?'giocata '+(n===1?'una volta':n+' volte'):'mai giocata'}</small></span><em>${t.rec===false?'—':fmtScore(t,P.train[t.id]??null)}</em></div>`}).join('')}</div></details>`;
     return h;
   }
@@ -36,8 +46,8 @@ const Social=(()=>{
     for(let i=0;i<(back?7:dow+1);i++) days.push(dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-dow+i)));
     const R=[{name:SET.me,me:true,daily:P.daily},...Cloud.week()].map(x=>({...x,p:0,n:0,w:0}));
     for(const q of days){
-      const t=daily(q).t,L=R.filter(x=>x.daily[q]?.t===t.id&&x.daily[q].v!=null);
-      for(const x of L){const up=L.filter(y=>better(t,y.daily[q].v,x.daily[q].v)).length;x.n++;x.p+=up===0?3:up===1?2:1;if(!up&&L.length>1) x.w++}
+      const t=daily(q).t,L=R.filter(x=>same(x.daily[q]?.t,t.id)&&x.daily[q].v!=null);
+      for(const x of L){const M=L.filter(y=>y.daily[q].t===x.daily[q].t),up=M.filter(y=>better(t,y.daily[q].v,x.daily[q].v)).length;x.n++;x.p+=up===0?3:up===1?2:1;if(!up&&M.length>1) x.w++}
     }
     return R.filter(x=>x.n).sort((a,b)=>b.p-a.p||b.w-a.w||a.n-b.n);
   }
@@ -55,8 +65,8 @@ const Social=(()=>{
   function openDaily(){
     const {day,t,par}=daily(),P=Prof.get(SET.me),mine0=P.daily[day];
     const mt=mine0&&tById(mine0.t)||t,mine=mine0&&mt===t?mine0:null,old=mine0&&mt!==t; // tentativo di oggi fatto col formato di prima
-    const rows=[{name:SET.me,v:mine?mine.v:undefined,me:true},...Cloud.daily(day,t.id)]
-      .filter(r=>r.v!=null).sort((a,b)=>better(t,a.v,b.v)?-1:1);
+    const rows=[{name:SET.me,v:mine0?.v,me:true},...Cloud.daily(day,mt.id)] // se il mio è nel formato di prima, il confronto è con quello
+      .filter(r=>r.v!=null).sort((a,b)=>better(mt,a.v,b.v)?-1:1);
     const nr=nextReset(),left=Math.max(0,nr-Date.now()),hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
     const when=nr.getDate()===new Date().getDate()?'oggi':'domani';
     const res=old?fmtScore(mt,mine0.v):!mine?null:mine.v==null?(S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day?'in corso':'abbandonata'):fmtScore(t,mine.v);
@@ -65,7 +75,7 @@ const Social=(()=>{
       <div class="figs"><div class="fig big dch"><b>${esc(tName(t.id,par))}</b><span>${esc(tDesc(t.id,par))}</span></div>
       ${res!=null?`<div class="fig"><b>${res}</b><span>${old?'il tuo risultato a '+esc(mt.n):'il tuo risultato'}</span></div>`:''}
       ${rec!=null?`<div class="fig"><b>${fmtScore(t,rec)}</b><span>il tuo record</span></div>`:''}</div>`;
-    $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map(r=>`<div class="li${r.me?' me':''}"><em>${1+rows.filter(q=>better(t,q.v,r.v)).length}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(t,r.v)}</em></div>`).join('')}</div>`:''}
+    $('dailyBody').innerHTML=`${rows.length?`<h3>Classifica di oggi</h3><div class="lst">${rows.map(r=>`<div class="li${r.me?' me':''}"><em>${1+rows.filter(q=>better(mt,q.v,r.v)).length}</em><span class="gr"><b>${esc(r.name)}</b></span><em>${fmtScore(mt,r.v)}</em></div>`).join('')}</div>`:''}
       ${weekHTML(P)}${myDailyHTML(P)}`;
     const live=mine&&mine.v==null&&S&&!S.done&&S.cfg.kind==='daily'&&S.cfg.day===day;
     $('dailyPlay').textContent=live?'Continua':mine0?'Già giocata':'Gioca';$('dailyPlay').disabled=!!mine0&&!live;$('dailyOne').hidden=!!mine0;
