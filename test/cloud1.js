@@ -28,7 +28,7 @@ console.log('B profilo A:',(await B.textContent('#fpBody')).replace(/\s+/g,' ').
 console.log('xss tag presente?',await B.evaluate(()=>!!document.querySelector('#fpBody td.vs b')));
 await B.screenshot({path:D+'c_b_prof.png',fullPage:false});
 // B sfida A a Bull lampo
-await B.click('[data-sfida]');await W(200);await B.click('#fpGames [data-g=lb]');await W(600);
+await B.click('[data-sfida]');await W(200);await B.click('#fpGames [data-g=lb2]');await W(600);
 console.log('B gioca:',await B.evaluate(()=>S.cfg.sub+' '+JSON.stringify(S.cfg.cloud)));
 const throwAll=async(p,x,y)=>p.evaluate(async([x,y])=>{const W=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<300&&!S.done;i++){if(S.pause){await W(200);continue}land(x,y);await W(250)}return S.done},[x,y]);
 console.log('fatto',await throwAll(B,0,10));await W(1500);

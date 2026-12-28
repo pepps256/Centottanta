@@ -2,6 +2,7 @@
 const News=(()=>{
   /* versione → cosa cambia (le più recenti in alto) */
   const LOG={
+    157:['Bull lampo: conta quante freccette centri su 12, 25 o Bull che siano','Quattro chiusure: alla fine vedi quali hai chiuso','Partita veloce: con più set si gioca a 3 o 4 leg, come nei tornei'],
     156:['Sfida del giorno «Tripli»: conta quanti tripli centri su 12, non più i punti'],
     155:['Amici e online: niente più sezione colorata e poi vuota. Se un amico ti ha invitato e l\'invito è scaduto, ora lo vedi per un giorno e puoi invitarlo tu'],
     154:['Sfida del giorno «Chiusure»: conta quante ne chiudi su 4, non più i punti. Vale anche per i risultati già fatti','Classifica di oggi: a pari risultato, stesso posto'],

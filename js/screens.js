@@ -81,7 +81,12 @@ const Screens=(()=>{
 
   /* ---------- partita veloce ---------- */
   $('lvlSeg').innerHTML=LVL_ORD.map(i=>`<label><input type="radio" name="lvl" id="l${i}" value="${i}"${i===1?' checked':''}><span>${LVL[i].n}<small>media circa ${LVL[i].avg}</small></span></label>`).join('');
+  let legs1=0; // con più set si gioca a 3 o 4 leg: con meno, chi non parte a tirare non vince quasi mai. Tornando a un set solo, torna la scelta di prima
   function sync(){
+    const on=$('st1').checked,cur=()=>+document.querySelector('input[name=legs]:checked').value;
+    for(const n of [1,2]) $('lg'+n).parentElement.style.display=on?'':'none';
+    if(!on&&cur()<3){legs1=cur();$('lg3').checked=true}
+    else if(on&&legs1){if(cur()===3) $('lg'+legs1).checked=true;legs1=0}
     $('diffNote').hidden=$('d1').checked;
     const lg=+document.querySelector('input[name=legs]:checked').value,st=+document.querySelector('input[name=sets]:checked').value;
     $('fmtNote').textContent=st>1?`Ogni set va a chi vince prima ${lg} leg; la partita a chi vince prima ${st} set.`:lg>1?`Vince chi arriva prima a ${lg} leg (al meglio di ${2*lg-1}).`:'Una sola leg: chi chiude per primo vince.';
@@ -89,13 +94,14 @@ const Screens=(()=>{
   /* le scelte dell'ultima partita veloce: valgono anche dopo un allenamento o un torneo, e riaprendo l'app */
   function quick(){
     const q=SET.qk||(S&&S.cfg.kind==='quick'?S.cfg:{}),ok=(v,L,d)=>L.includes(v)?v:d;
-    return {mode:ok(q.mode,['501','301'],'501'),lvl:ok(q.lvl,LVL_ORD,1),legs:ok(q.legs,[1,2,3,4],1),sets:ok(q.sets,[1,2,3],1),dout:q.dout!==false,diff:ok(q.diff,[0,1,2],1)};
+    const sets=ok(q.sets,[1,2,3],1),legs=ok(q.legs,[1,2,3,4],1);
+    return {mode:ok(q.mode,['501','301'],'501'),lvl:ok(q.lvl,LVL_ORD,1),legs:sets>1?Math.max(3,legs):legs,sets,dout:q.dout!==false,diff:ok(q.diff,[0,1,2],1)};
   }
   function setup(){
     const c=quick();
     $('m'+c.mode).checked=true;
     $('dout').checked=c.dout;$('d'+c.diff).checked=true;$('l'+c.lvl).checked=true;
-    $('lg'+c.legs).checked=true;$('st'+c.sets).checked=true;
+    legs1=0;$('lg'+c.legs).checked=true;$('st'+c.sets).checked=true;
     sync();
     open('setup');
   }
@@ -152,6 +158,7 @@ const Screens=(()=>{
       const t=tById(c.sub),p=G.P[0];
       title=tName(t.id,c.par);sub=rec.isRecord?'Nuovo record personale!':rec.first?'Primo tentativo: ora hai un record da battere':'';
       body+=trainHero(t,rec,c.kind==='daily');
+      if(c.sub==='lc'&&rec.res!=null) body+=`<div class="lcl">${lcList(G).map(x=>`<span class="${x.ok?'win':'loss'}"><b>${x.v}</b> <i aria-label="${x.ok?'chiusa':'non chiusa'}">${x.ok?'✓':'✗'}</i></span>`).join('')}</div>`;
       if(c.sub==='rc'&&p.res) body+=rcTable(p.res);
       if(c.sub==='wd'&&c.par?.t) body+=wdTable(c.par,p.st.dbl||{});
       if(c.kind==='challenge'&&c.chal) body+=Social.compare(t,rec.res,t.id==='lc'?{...c.chal,v:lcN(c.chal.v,c.par?.c)}:c.chal);
@@ -309,7 +316,7 @@ const Screens=(()=>{
     return `<div class="trd">${g}${O.length>1?`<div class="trs" role="group" aria-label="Quante partite">${O.map(v=>`<button type="button" data-rg="${v===n?'all':v}" aria-pressed="${v===sel}">${lab(v)}</button>`).join('')}</div>`:''}</div>`;
   }
   /* fine allenamento: il risultato, la distanza dal record e la linea dei tentativi */
-  const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi'],lc:['chiusura','chiusure'],lt3:['triplo','tripli']};
+  const NOUN={dbl:['freccetta','freccette'],sprint:['freccetta','freccette'],ladder:['gradino','gradini'],rc:['chiusura','chiusure'],wd:['doppio','doppi'],ld:['doppio','doppi'],lc:['chiusura','chiusure'],lt3:['triplo','tripli'],lb2:['centro','centri']};
   function trainHero(t,rec,daily){
     const low=t.better==='lo',n=NOUN[t.id]||['punto','punti'],st=v=>t.id==='ladder'?LADDER.indexOf(v)+1:v,q=d=>d+' '+n[d===1?0:1];
     const old=rec.isRecord?rec.prev:rec.best,v=rec.res,d=v!=null&&old!=null?Math.abs(st(v)-st(old)):0;
@@ -323,7 +330,7 @@ const Screens=(()=>{
     if(v!=null&&A.length>=3) g=line(A,rec.best,A.length-1,t.id==='ladder'?v||'0':v,`Ultimi ${A.length} tentativi, dal più vecchio: ${A.join(', ')}. Record ${rec.best}`,low)+
       `<p class="tl"><span>ultimi ${A.length} tentativi${low?' · in alto è meglio':''}</span><span>- - record</span></p>`;
     else if(v!=null&&A.length) g='<p class="tl"><span>Dal terzo tentativo qui vedi la linea dei progressi.</span></p>';
-    const lab=v==null?'non finito':t.id==='ladder'?(v?'ultima chiusura':'nessuna chiusura'):['lc','lt3'].includes(t.id)?n[v===1?0:1]+' '+t.unit:t.unit||'risultato'; // l'unità sta sotto il numero, così c'è posto per il confronto
+    const lab=v==null?'non finito':t.id==='ladder'?(v?'ultima chiusura':'nessuna chiusura'):['lc','lt3','lb2'].includes(t.id)?n[v===1?0:1]+' '+t.unit:t.unit||'risultato'; // l'unità sta sotto il numero, così c'è posto per il confronto
     return `<div class="shero tr"><div class="sr"><div><b class="n">${v==null||(t.id==='ladder'&&!v)?'–':v}</b><span>${lab}${daily?' · oggi':''}</span></div>${r?`<div class="t">${r}</div>`:''}</div>${g}</div>`;
   }
   /* sconfitta: quanto mancava e che cosa ha fatto la differenza, dai dati della partita */

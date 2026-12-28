@@ -283,7 +283,7 @@ function render(){
     while((wide(el)||tall(el))&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}
     if(wide(el)||tall(el)){el.classList.add('brk');fs=13;el.style.fontSize=fs+'px';while(tall(el)&&fs>10){fs-=.5;el.style.fontSize=fs+'px'}}
   }
-  const t=S.turn,hits=['dbl','ld','wd','lt3'].includes(c.sub),cells=[0,1,2].map(i=>{ // hits: esercizi sui doppi e sui tripli, contano i centri e non i punti
+  const t=S.turn,hits=['dbl','ld','wd','lt3','lb2'].includes(c.sub),cells=[0,1,2].map(i=>{ // hits: esercizi sui doppi, sui tripli e sul centro, contano i centri e non i punti
     const d=t[i];
     if(!d) return `<div class="sl${i===t.length&&!S.pause&&!S.done?' next':''}"><small>${i+1}ª</small></div>`;
     const cls=d.bust?' bust':d.ok?' ok':'';

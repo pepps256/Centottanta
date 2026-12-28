@@ -12,13 +12,15 @@ const TRAIN=[
 /* sfide del giorno "lampo": sempre 12 freccette (4 turni), con un bersaglio del giorno uguale per tutti */
 const LAMPO=[
   {id:'lt3',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al triplo ${p.n}. Conta quanti ne centri.`,better:'hi',unit:'su 12'},
-  {id:'lb',n:'Bull lampo',desc:()=>'12 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'},
+  {id:'lb2',n:'Bull lampo',desc:()=>'12 freccette al centro. Conta quante ne centri: valgono sia il 25 sia il Bull.',better:'hi',unit:'su 12'},
   {id:'ld',n:'Doppi in fila',name:p=>'Doppi in fila dal D'+p.s,desc:p=>`Parti dal D${p.s} e prosegui in senso orario (${ringFrom(p.s).slice(0,4).map(n=>'D'+n).join(', ')}…). Conta quanti doppi chiudi in 12 freccette.`,better:'hi',unit:'doppi'},
   {id:'lc',rec:false,n:'Quattro chiusure',name:p=>'Chiusure '+p.c.join(' · '),desc:p=>`Un turno per chiudere in doppio ognuno di questi punteggi: ${p.c.join(', ')}. Conta quanti ne chiudi.`,better:'hi',unit:'su 4'},
   {id:'lp',n:'Quattro turni da 501',desc:()=>'Quattro turni da 501 con chiusura in doppio: conta quanti punti fai. Se chiudi prima, 501 più 30 punti per ogni freccetta avanzata.',better:'hi',unit:'punti'}
 ];
-/* il formato dei tripli fino alla v155, a punti. Non si gioca più: serve per i risultati già fatti e per le sfide già mandate */
+/* i formati a punti: tripli fino alla v155, bull fino alla v156. Non si giocano più: servono per i risultati già fatti e per le sfide già mandate */
 const LT_OLD={id:'lt',rec:false,n:'Tripli del giorno',name:p=>'Tripli del '+p.n,desc:p=>`12 freccette al ${p.n}: contano solo i colpi sul ${p.n}. Il triplo vale ${3*p.n}.`,better:'hi',unit:'punti'};
+const LB_OLD={id:'lb',rec:false,n:'Bull lampo',desc:()=>'12 freccette al centro: il 25 vale 25, il Bull 50.',better:'hi',unit:'punti'};
+const NEWT={lt:'lt3',lb:'lb2'},newT=id=>NEWT[id]||id; // dal formato a punti a quello che conta i centri
 const ringFrom=s=>{const i=SEG.indexOf(s);return SEG.map((_,k)=>SEG[(i+k)%20])};
 /* il bersaglio del giorno: deriva solo dalla data, così è uguale su ogni telefono */
 function lampoPar(id,dk){
@@ -35,8 +37,10 @@ function lcN(v,c){
   let n=1;for(let m=1;m<16;m++){const L=c.filter((_,i)=>m>>i&1);if(L.reduce((a,x)=>a+x,0)===v) n=Math.max(n,L.length)}
   return n;
 }
+/* le quattro chiusure, una per turno: quali sono riuscite, dalle freccette tirate */
+const lcList=G=>G.cfg.par.c.map((v,i)=>{const D=G.log[i]?.ds||[],l=D.at(-1)||'';return {v,ok:(l[0]==='D'||l==='Bull')&&D.reduce((a,x)=>a+labelValue(x),0)===v}});
 // l'ordine conta per i codici delle sfide: i nuovi allenamenti (late) vanno in fondo
-const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late),LT_OLD];
+const ALLT=[...TRAIN.filter(t=>!t.late),...LAMPO,...TRAIN.filter(t=>t.late),LT_OLD,LB_OLD];
 /* fasce delle chiusure a caso */
 const CO_BANDS=[{id:'lo',n:'da 2 a 40',a:2,b:40},{id:'mid',n:'da 41 a 100',a:41,b:100},{id:'hi',n:'da 101 a 170',a:101,b:170}];
 const coBand=r=>CO_BANDS.find(x=>r>=x.a&&r<=x.b).id;
@@ -186,6 +190,13 @@ const TRAINING={
     hint:(p,S)=>'Mira al <b>T'+S.cfg.par.n+'</b>: contano solo i tripli',
     glow:(p,S)=>({n:S.cfg.par.n,ring:'t'}),result:p=>p.hits
   },
+  lb2:{
+    initLeg(p){p.hits=0},
+    dart(p,h){const ok=h.n===25;if(ok) p.hits++;return p.st.darts>=12?{ok,done:true}:{ok}},
+    big:p=>p.hits,small:p=>(p.hits===1?'centro':'centri')+' · '+nf(12-p.st.darts,1),
+    hint:()=>'Mira al <b>centro</b>: valgono il 25 e il Bull',
+    glow:()=>({bull:true}),result:p=>p.hits
+  },
   lb:{
     initLeg(p){p.score=0},
     dart(p,h){const v=h.n===25?h.v:0;p.score+=v;return p.st.darts>=12?{done:true,v}:{v}},
@@ -244,7 +255,7 @@ const TRAINING={
 /* allenamenti: come stai andando rispetto al record. v: il valore da confrontare, k: a che punto sei (di norma le freccette tirate),
    n: quanti passi ha l'esercizio. Il percorso del record (P.pace) si salva quando lo fai; per i record di prima si va a passo costante */
 const PACE={
-  t20:{n:30,v:p=>p.score,u:1},bull:{n:15,v:p=>p.score,u:1},lb:{n:12,v:p=>p.score,u:1},ld:{n:12,v:p=>p.hits},wd:{n:30,v:p=>p.hits},rc:{n:10,k:p=>p.ci,v:p=>p.hits},
+  t20:{n:30,v:p=>p.score,u:1},bull:{n:15,v:p=>p.score,u:1},lb2:{n:12,v:p=>p.hits},ld:{n:12,v:p=>p.hits},wd:{n:30,v:p=>p.hits},rc:{n:10,k:p=>p.ci,v:p=>p.hits},
   dbl:{n:21,k:p=>p.target-1,v:p=>p.st.darts,lo:1},sprint:{v:p=>501-p.score,u:1}
 };
 function paceMark(p,S){

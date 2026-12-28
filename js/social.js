@@ -22,16 +22,18 @@ const Social=(()=>{
     return {cur,best,n:Object.keys(P.daily).filter(has).length};
   }
   for(const P of Prof.list()) for(const [k,x] of Object.entries(P.daily||{})) if(x?.t==='lc'&&x.v>4){x.v=lcN(x.v,lampoPar('lc',k).c);Prof.save()} // dalla somma al numero di chiusure (v154)
-  /* tripli del giorno: dalla v156 contano i tripli e non i punti. Dai punti non si torna indietro, ma l'ultima prova è salvata
+  /* tripli e bull del giorno: ora contano i centri e non i punti. Dai punti non si torna indietro, ma l'ultima prova è salvata
      freccetta per freccetta: se è quella, passa al formato nuovo (anche lasciata a metà). Le sfide tra amici restano com'erano */
   (function(){
-    const G=store.get('game',null),c=G?.cfg;if(c?.mode!=='train'||c.sub!=='lt'||!c.par?.n||c.cloud||c.chal) return;
-    const T='T'+c.par.n,n=[...G.log.flatMap(l=>l.ds),...(G.done||G.pause?[]:G.turn.map(d=>d.l))].filter(l=>l===T).length;
-    c.sub='lt3';G.P[0].hits=n;store.set('game',G);
-    const x=c.kind==='daily'&&Prof.get(G.P[0].name).daily[c.day];if(x?.t!=='lt') return;
-    x.t='lt3';if(x.v!=null) x.v=n;Prof.save();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000);
+    const G=store.get('game',null),c=G?.cfg,was=c?.sub,id=NEWT[was];if(c?.mode!=='train'||!id||(was==='lt'&&!c.par?.n)||c.cloud||c.chal) return;
+    const T=was==='lt'?['T'+c.par.n]:['25','Bull'],cv=[0];
+    for(const l of [...G.log.flatMap(l=>l.ds),...(G.done||G.pause?[]:G.turn.map(d=>d.l))]) cv.push(cv.at(-1)+(T.includes(l)?1:0));
+    const n=cv.at(-1);c.sub=id;G.P[0].hits=n;G.P[0].cv=cv;delete G.rec;store.set('game',G);
+    const P=Prof.get(G.P[0].name),x=c.kind==='daily'&&P.daily[c.day];if(x?.t!==was) return;
+    x.t=id;if(x.v!=null){x.v=n;if(tById(id).rec!==false) P.train[id]=Math.max(n,P.train[id]||0)}
+    Prof.save();setTimeout(()=>{if(typeof Cloud!=='undefined') Cloud.touch()},3000);
   })();
-  const same=(a,b)=>(a==='lt'?'lt3':a)===b; // stesso gioco, anche nel formato di prima
+  const same=(a,b)=>newT(a)===b; // stesso gioco, anche nel formato di prima
   const fig=(v,l)=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`;
   function myDailyHTML(P){
     const st=streak(P),res=Object.values(P.daily).filter(x=>x.v!=null);
