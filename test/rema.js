@@ -24,6 +24,8 @@ const throwOne=p=>p.evaluate(()=>new Promise(res=>{
     fly={x0:0,y0:0,tx:t.x+gs()*7,ty:t.y+gs()*7,t0:performance.now(),d:0};setTimeout(()=>res(lab),150)};tryIt()}));
 let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'ok ':'NO ',n,x)};
 const lab=(p,l)=>p.evaluate(l=>new Promise(r=>{const f=()=>{if(S.pause||fly||S.P[S.cur].net) return setTimeout(f,80);const t=spot(l);fly={x0:0,y0:0,tx:t.x,ty:t.y,t0:performance.now(),d:0};setTimeout(r,200)};f()}),l);
+const centro=async(A,B)=>{const u=async(p,f)=>{for(let i=0;i<80&&!(await p.evaluate(f));i++) await W(100)};await A.evaluate(()=>land(0,2));await u(B,()=>S.turn.length===1);await B.evaluate(()=>land(0,60));for(const p of [A,B]) await u(p,()=>!S.bull)}; // tiro al centro: inizia A
+await centro(A,B);
 const h0=await A.evaluate(()=>S.P[S.cur].net);const [X,Y]=h0?[B,A]:[A,B];
 if(X===A){for(let i=0;i<3;i++) await lab(A,'1');for(let i=0;i<60&&await B.evaluate(()=>S.pause||!!S.P[S.cur].net);i++) await W(200)}
 for(const p of [A,B]) await p.evaluate(()=>{S.P[S.cur].score=40;S.start=40});

@@ -17,9 +17,9 @@ function newGame(cfg){
   if(cfg.mode!=='train'||cfg.sub!=='ladder') S.start=S.P[0].score;
   if(cfg.mode==='train') S.rec=recStart(S);
   Clock.clear(timer);stopCpu();
-  // chi inizia: nei tornei si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
+  // chi inizia: nei tornei e online (cfg.bull) si tira al centro, in partita veloce si sorteggia (nella rivincita tocca a chi non aveva iniziato)
   const duel=S.P.length===2&&M.x01;
-  if(duel&&cfg.kind==='tour') S.bull={by:0};
+  if(duel&&(cfg.kind==='tour'||cfg.bull)) S.bull={by:0};
   else if(S.P.length>1) setFirst(duel&&cfg.kind==='quick'?cfg.first??(Math.random()<.5?0:1):0);
   if(cfg.ready&&S.P[S.cur].cpu) S.wait=true; // partita preparata dall'app: la CPU non parte finché non tocchi il bersaglio
   closeAll();legClear();render();save();
@@ -39,7 +39,8 @@ const bullMm=d=>Math.round(Math.hypot(d.x,d.y));
 function bullLand(x,y){
   const h=hit(x,y),d={x:+x.toFixed(1),y:+y.toFixed(1),l:h.l,v:0,c:S.cur};
   if(!S.P[S.cur].cpu) S.bull.me=true;
-  S.turn.push(d);Sound.fx.hit(h);
+  S.turn.push(d);S.bn=(S.bn||0)+1;Sound.fx.hit(h);
+  emit('bull',{d,x,y});
   if(S.turn.length<2){S.cur=1-S.cur;render();save();return}
   const [a,b]=S.turn,A=Math.hypot(a.x,a.y),B=Math.hypot(b.x,b.y),tie=A===B||(a.l===b.l&&(a.l==='Bull'||a.l==='25'));
   S.bull.win=tie?-1:A<B?a.c:b.c;
@@ -137,7 +138,7 @@ function endTurn(bust,ms){
   closeTurn(bust);
   S.pause=true;Clock.clear(timer);
   render();save();
-  timer=Clock.set(nextTurn,ms||(S.P[S.cur].cpu?SET.fast?650:1000:1200));
+  timer=Clock.set(nextTurn,ms||(S.P[S.cur].cpu?SET.fast?650:1000:S.P[S.cur].net?900:1200));
 }
 function nextTurn(){
   if(!S||S.done) return;
@@ -302,7 +303,7 @@ function render(){
       (q?` Contro ${esc(q.P[1].name)} sei in pausa: riprendi da Tornei.`:' Per un\'altra partita tocca <b>Gioca</b>.');
   }
   else if(S.bull){const w=S.bull.win;
-    h=w==null?(p.cpu?'<b>'+esc(p.name)+'</b> tira al centro…':'Tira al centro: chi va più vicino al <b>Bull</b> inizia.')
+    h=w==null?(p.net?Net.hint(p,'tira al centro…'):p.cpu?'<b>'+esc(p.name)+'</b> tira al centro…':'Tira al centro: chi va più vicino al <b>Bull</b> inizia.')
       :w<0?`Pari: tutti e due nel <b>${t[0].l==='25'?'25':'Bull'}</b>. Si ritira.`:`Più vicino al Bull: <b>${esc(S.P[w].name)}</b>.`}
   else if(S.wait) h=`Inizia la CPU: <b>tocca il bersaglio</b> quando vuoi.`;
   else if(p.cpu||p.net) h=(p.cpu?'<b>'+esc(p.name)+'</b> sta tirando…':Net.hint(p))+waitHint();

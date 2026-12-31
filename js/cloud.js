@@ -7,7 +7,8 @@ const Cloud=(()=>{
   const local=/[?&]fb=local/.test(location.search); // prove con l'emulatore
   const ID=local?'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1':'https://identitytoolkit.googleapis.com/v1';
   const TK=local?'http://127.0.0.1:9099/securetoken.googleapis.com/v1':'https://securetoken.googleapis.com/v1';
-  const DB=(local?'http://127.0.0.1:8085':'https://firestore.googleapis.com')+`/v1/projects/${PROJ}/databases/(default)/documents`;
+  const FS=local?'http://127.0.0.1:8085':'https://firestore.googleapis.com';
+  const DB=FS+`/v1/projects/${PROJ}/databases/(default)/documents`;
   const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
   let acc=store.get('cloud',null); // {on,uid,rt,idt,exp,code,out:[],seen:[]}
@@ -479,7 +480,61 @@ const Cloud=(()=>{
   setInterval(()=>{if(on()&&!document.hidden) sync().catch(()=>{})},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on()) sync().catch(()=>{})});
   /* tavolo per il gioco online: una stanza per partita, ognuno scrive solo i suoi messaggi (a = chi crea, b = chi entra) */
+  /* canale in tempo reale su un documento: il server avvisa appena cambia, senza chiedere di continuo. È il protocollo di Firestore
+     (una richiesta apre la sessione, una seconda resta aperta e riceve i messaggi). Se non va, il gioco online continua a controllare
+     ogni poco come prima. cb riceve il documento, oppure null se è stato cancellato */
+  function watch(path,cb){
+    const db=`projects/${PROJ}/databases/(default)`,U=FS+'/google.firestore.v1.Firestore/Listen/channel?VER=8&database='+encodeURIComponent(db);
+    const zx=()=>'&t=1&zx='+Math.random().toString(36).slice(2);
+    let dead=false,ctl=null,up=false,fails=0,idle=0,nap=null;
+    const beat=()=>{clearTimeout(idle);idle=setTimeout(()=>ctl?.abort(),50000)}; // il server si fa vivo almeno ogni 30 s
+    /* i messaggi arrivano a pezzi: lunghezza, a capo, testo */
+    async function read(r,on){
+      if(!r.ok||!r.body) throw new Error('canale '+r.status);
+      const rd=r.body.getReader(),td=new TextDecoder();let buf='',n=0;
+      for(;;){
+        const {done,value}=await rd.read();if(done) return n;
+        beat();buf+=td.decode(value,{stream:true});
+        for(;;){
+          const i=buf.indexOf('\n');if(i<0) break;
+          const len=+buf.slice(0,i);if(!(len>=0)) throw new Error('canale: formato');
+          if(buf.length<i+1+len) break;
+          for(const m of JSON.parse(buf.slice(i+1,i+1+len))){n++;on(m[0],m[1])}
+          buf=buf.slice(i+1+len);
+        }
+      }
+    }
+    async function session(){
+      const t=await token();if(dead) return;
+      ctl=new AbortController();beat();
+      const signal=ctl.signal,body=new URLSearchParams({headers:`Authorization:Bearer ${t}\r\n`,count:'1',ofs:'0',
+        req0___data__:JSON.stringify({database:db,addTarget:{documents:{documents:[db+'/documents/'+path]},targetId:2}})});
+      let sid='',aid=0,end=false;
+      const r=await fetch(U+'&CVER=22&X-HTTP-Session-Id=gsessionid&RID='+Math.floor(Math.random()*9e4+1e4)+zx(),{method:'POST',body,signal}),g=r.headers.get('x-http-session-id');
+      await read(r,(_,m)=>{if(m[0]==='c') sid=m[1]});
+      if(!sid) throw new Error('canale: sessione');
+      const got=(id,m)=>{
+        aid=id;if(!Array.isArray(m)) throw new Error('canale: rifiutato');
+        for(const x of m){
+          if(x==='close'||x==='stop'||x?.targetChange?.targetChangeType==='REMOVE'||x?.error){end=true;continue}
+          if(dead||typeof x!=='object') continue;
+          if(x.documentChange){up=true;fails=0;cb(docOf(x.documentChange.document))}
+          else if(x.documentDelete||x.documentRemove) cb(null);
+        }
+      };
+      while(!dead&&!end) if(!await read(await fetch(U+(g?'&gsessionid='+encodeURIComponent(g):'')+'&RID=rpc&CI=0&TYPE=xmlhttp&SID='+encodeURIComponent(sid)+'&AID='+aid+zx(),{signal}),got)) break;
+    }
+    (async()=>{
+      while(!dead){
+        try{await session()}catch(_){}
+        up=false;clearTimeout(idle);ctl?.abort();
+        if(!dead) await new Promise(r=>{nap=r;setTimeout(r,Math.min(30000,500*2**Math.min(fails++,6)))});
+      }
+    })();
+    return {ok:()=>up,again(){ctl?.abort()},stop(){dead=true;up=false;clearTimeout(idle);ctl?.abort();nap?.()}};
+  }
   const room={
+    watch:(code,cb)=>watch('rooms/'+code,cb),
     uid:async()=>{await token();return acc.uid},
     create:async code=>{await token();return create('rooms',code,{h:acc.uid,g:null,a:[],b:[],v:2,at:Date.now()})},
     get:code=>getDoc('rooms/'+code),

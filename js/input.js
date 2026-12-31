@@ -53,4 +53,5 @@ play.addEventListener('pointerup',e=>{
   if(msg){const a=hit(tx,ty-dy),b=hit(tx,ty);if(a.l!==b.l&&b.v<a.v) toast(msg)} // si dice solo se senza l'errore di forza sarebbe andata meglio
   emit('throw',{msg});
   fly={x0:px,y0:H+40,tx,ty,t0:now,d:reduce?0:240};
+  emit('fly',{x:tx,y:ty}); // online il tiro parte subito, mentre la freccetta è ancora in volo
 });

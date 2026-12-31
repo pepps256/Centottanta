@@ -7,7 +7,8 @@ await A.evaluate(()=>Net.open());await W(300);await A.click('[data-n=host]');
 for(let i=0;i<20;i++){await W(300);if(/^[A-Z0-9]{4}$/.test((await A.textContent('.ncode')).trim()))break}
 const code=(await A.textContent('.ncode')).trim();await B.evaluate(c=>Net.openJoin(c),code);
 for(let i=0;i<40;i++){await W(250);if(await A.evaluate(()=>S?.cfg.kind==='online')&&await B.evaluate(()=>S?.cfg.kind==='online'))break}
-await W(2200);
+const centro=async(A,B)=>{const u=async(p,f)=>{for(let i=0;i<80&&!(await p.evaluate(f));i++) await W(100)};await A.evaluate(()=>land(0,2));await u(B,()=>S.turn.length===1);await B.evaluate(()=>land(0,60));for(const p of [A,B]) await u(p,()=>!S.bull)}; // tiro al centro: inizia A
+await centro(A,B);await W(2200);
 const say=async(p,i)=>{await p.click('#chatBtn');await p.click(`#chatPick [data-ch="${i}"]`)},shown=p=>p.evaluate(()=>$('chatMsg').classList.contains('show')&&$('chatMsg').innerText);
 const geo=p=>p.evaluate(()=>{const e=$('chatMsg'),r=e.getBoundingClientRect(),q=cv.getBoundingClientRect(),c=[...$('players').children].map(x=>x.getBoundingClientRect()),h=document.querySelector('header .btn').getBoundingClientRect();return {bersaglio:r.bottom<=q.top,schede:r.bottom<=c[0].top+1,tasti:Math.round(r.top-h.bottom),righe:Math.round(r.height),dentro:r.left>=0&&r.right<=innerWidth,destra:e.classList.contains('rt')}});
 const good=g=>g.bersaglio&&g.schede&&g.tasti>=-1&&g.righe<30&&g.dentro;

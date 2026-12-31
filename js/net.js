@@ -1,8 +1,9 @@
 /* Gioco online: due telefoni collegati tramite un "tavolo" su Firebase, aperto con un codice partita.
-   Ogni telefono calcola i propri tiri e scrive sul tavolo solo dove è finita la freccetta (pochi byte):
+   Ogni telefono calcola i propri tiri e scrive sul tavolo solo dove finisce la freccetta (pochi byte), appena la lanci:
    la partita è identica sui due telefoni perché ogni tiro viene applicato nello stesso ordine.
    Il tavolo tiene tutti i messaggi della partita, numerati: se cade la linea o si chiude l'app,
    alla riapertura si rilegge da dove ci si era fermati e si riprende dal punto esatto.
+   Il tavolo avvisa in tempo reale quando cambia (Cloud.room.watch); in più lo si rilegge ogni tanto, più spesso se il canale non va.
    Niente collegamento diretto tra i telefoni: funziona con qualsiasi rete, anche dati mobili. */
 const Net=(()=>{
   const PROTO=2,ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -12,6 +13,7 @@ const Net=(()=>{
   let ses=store.get('net',null); // {v,role,code,opp:{name,dart,fl},gid,me,log:[[giocatore,x,y]…],start,mode,legs,tx:[messaggi miei],rx:messaggi suoi già letti}
   if(ses&&ses.v!==PROTO) ses=null; // partita della versione precedente
   if(ses) lastOk=Date.now(); // all'avvio non si dà la linea per persa prima di aver provato
+  let chan=null,chanN=0; // canale in tempo reale e quanti messaggi dell'altro ha portato
   const keep=()=>store.set('net',ses);
   const sel={mode:'501',legs:1};
   const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>ABC[b%ABC.length]).join('');
@@ -36,10 +38,29 @@ const Net=(()=>{
     writing=false;
     if(again&&ses===s) flush();
   }
-  function start(){if(ses&&!polling){polling=true;poll()}}
-  function stop(){clearTimeout(pollT);polling=false}
-  /* più spesso quando si aspetta un tiro dell'altro, meno quando tocca a te; ferma ad app nascosta */
-  const delay=()=>!ses.gid?1500:live()?(S.P[S.cur].net?800:2500):3000;
+  function start(){listen();if(ses&&!polling){polling=true;poll()}}
+  function hang(){chan?.stop();chan=null}
+  function stop(){hang();clearTimeout(pollT);polling=false}
+  function listen(){
+    const s=ses;if(chan||!s||!s.code||document.hidden) return;
+    chanN=0;
+    chan=Cloud.room.watch(s.code,d=>{
+      if(ses!==s) return;
+      if(!d){clearTimeout(pollT);polling=true;return poll()} // cancellato: lo conferma la lettura normale
+      chanN=theirs(s,d).length;good();take(s,d);
+    });
+  }
+  /* con il canale aperto si rilegge solo per sicurezza; senza, più spesso quando si aspetta un tiro dell'altro. Ferma ad app nascosta */
+  const delay=()=>chan?.ok()?4000:!ses.gid?1200:live()?(S.P[S.cur].net?400:2500):3000;
+  const theirs=(s,d)=>(s.role==='host'?d.b:d.a)||[];
+  function take(s,d){
+    const ou=s.role==='host'?d.g:d.h;if(ou&&s.ou!==ou){s.ou=ou;keep()} // l'account dell'altro: serve al testa a testa tra amici
+    const other=theirs(s,d);
+    while(ses===s&&s.rx<other.length){
+      let m=null;try{m=JSON.parse(other[s.rx])}catch(_){}
+      s.rx++;keep();onData(m);
+    }
+  }
   async function poll(){
     clearTimeout(pollT);
     const s=ses;
@@ -48,12 +69,9 @@ const Net=(()=>{
       const d=await Cloud.room.get(s.code);
       if(ses!==s) return;
       good();
-      const ou=s.role==='host'?d.g:d.h;if(ou&&s.ou!==ou){s.ou=ou;keep()} // l'account dell'altro: serve al testa a testa tra amici
-      const other=(s.role==='host'?d.b:d.a)||[];
-      while(ses===s&&s.rx<other.length){
-        let m=null;try{m=JSON.parse(other[s.rx])}catch(_){}
-        s.rx++;keep();onData(m);
-      }
+      const n=theirs(s,d).length,c=chan;
+      if(c?.ok()&&n>chanN) setTimeout(()=>{if(chan===c&&chanN<n) c.again()},1500); // il canale è rimasto indietro (rete cambiata): si riapre
+      take(s,d);
     }catch(e){
       if(ses!==s) return;
       if(e.status===404) return gone();
@@ -98,7 +116,7 @@ const Net=(()=>{
     if(!ses||ses.role!=='host'||!ses.opp) return;
     const gid=(ses.gid||0)+1,hi=(gid-1)%2; // a ogni rivincita si alterna chi inizia
     const names=[],darts=[],flags=[];names[hi]=SET.me;darts[hi]=Screens.myDart();flags[hi]=myFlag();names[1-hi]=ses.opp.name;darts[1-hi]=ses.opp.dart;flags[1-hi]=ses.opp.fl||'';
-    const m={t:'start',gid,mode:ses.mode,legs:ses.legs,names,darts,flags,hi};
+    const m={t:'start',gid,mode:ses.mode,legs:ses.legs,names,darts,flags,hi,bull:ses.opp.b?1:0}; // tiro al centro solo se ce l'hanno tutti e due (dalla v158)
     ses.start=m;send(m);begin(m);
   }
 
@@ -119,7 +137,7 @@ const Net=(()=>{
       if(d.h===uid) throw {txt:'Questo è il codice della tua partita: mandalo al tuo amico.'};
       if(d.g&&d.g!==uid) throw {txt:'Questa partita ha già due giocatori.'};
       s.ou=d.h;
-      s.tx=[{t:'hello',proto:PROTO,name:SET.me,dart:Screens.myDart(),fl:myFlag()}];
+      s.tx=[{t:'hello',proto:PROTO,b:1,name:SET.me,dart:Screens.myDart(),fl:myFlag()}];
       if(d.g) await Cloud.room.put(code,'b',s.tx.map(x=>JSON.stringify(x)));
       else await Cloud.room.join(code,s.tx.map(x=>JSON.stringify(x)));
       if(ses!==s) return;
@@ -139,7 +157,7 @@ const Net=(()=>{
       case 'hello': // arriva a chi ha creato la partita
         if(ses.role!=='host') return;
         if(m.proto!==PROTO){send({t:'old'});return}
-        ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna',fl:okFlag(m.fl)};keep();
+        ses.opp={name:String(m.name||'Amico').slice(0,14),dart:dById(m.dart)?m.dart:'laguna',fl:okFlag(m.fl),b:m.b?1:0};keep();
         if(!ses.gid) startGame();
         break;
       case 'start':
@@ -147,7 +165,7 @@ const Net=(()=>{
         ses.opp={name:String(m.names[m.hi]||'Amico').slice(0,14),dart:m.darts[m.hi]};begin(m);break;
       case 'd':
         if(m.g!==ses.gid) return;
-        if(m.n===ses.log.length){ses.log.push([m.p,m.x,m.y]);keep()}
+        if(m.n===ses.log.length){ses.log.push([m.p,m.x,m.y]);keep();pump()}
         break;
       case 'again':
         if(ses.opp&&dById(m.dart)) ses.opp.dart=m.dart; // può averle cambiate dopo la partita
@@ -162,27 +180,29 @@ const Net=(()=>{
     ses.gid=m.gid;ses.start=m;ses.log=[];ses.me=ses.role==='host'?m.hi:1-m.hi;keep();
     if(inv){inv=null;typeof Cloud!=='undefined'&&Cloud.liveCancel()} // l'invito agli amici ha fatto il suo lavoro
     Screens.close('net');
-    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,flags:(m.flags||[]).map(okFlag),cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me),ou:ses.ou||''});
-    setTimeout(()=>toast('Collegato con '+oppName()+' · inizia '+m.names[0],true),300);
+    newGame({mode:m.mode,kind:'online',gid:m.gid,legs:m.legs,sets:1,dout:true,names:m.names,darts:m.darts,flags:(m.flags||[]).map(okFlag),cpu:[false,false],net:m.names.map((_,i)=>i!==ses.me),ou:ses.ou||'',bull:m.bull?1:0});
+    setTimeout(()=>{if(!m.bull) toast('Collegato con '+oppName()+' · inizia '+m.names[0],true);else if(S.bull&&!aiming) toast('Tiro al centro',true,'contro '+oppName()+': chi va più vicino al Bull inizia')},300);
   }
 
   /* ---------- i tiri ---------- */
-  on('land',({d,x,y})=>{ // un tuo tiro: va nel registro e sul tavolo
-    if(!online()||S.P[d.c].net) return;
-    const n=ses.log.length;ses.log.push([d.c,x,y]);keep();
-    send({t:'d',g:ses.gid,n,p:d.c,x,y});
-  });
+  const thrown=()=>(S.bn||0)+S.P.reduce((a,p)=>a+p.st.darts,0); // freccette già arrivate sul bersaglio, tiri al centro compresi
+  function mineOut(c,x,y){ // un tuo tiro: va nel registro e sul tavolo
+    const n=ses.log.length;ses.log.push([c,x,y]);keep();
+    send({t:'d',g:ses.gid,n,p:c,x,y});
+  }
+  on('fly',({x,y})=>{if(live()&&!S.P[S.cur].net&&thrown()===ses.log.length) mineOut(S.cur,x,y)});
+  for(const ev of ['land','bull']) on(ev,({d,x,y})=>{if(online()&&!S.P[d.c].net&&thrown()>ses.log.length) mineOut(d.c,x,y)}); // se non era già partito
   /* i tiri dell'avversario si applicano quando qui tocca davvero a lui (dopo la pausa tra un turno e l'altro) */
   function pump(){
     if(!online()||S.done||S.pause||fly) return;
-    const done=S.P.reduce((a,p)=>a+p.st.darts,0);if(done>=ses.log.length) return;
+    const done=thrown();if(done>=ses.log.length) return;
     const [p,x,y]=ses.log[done];
     if(p!==S.cur) return;
     fly={x0:W/2,y0:H+40,tx:x,ty:y,t0:Clock.now(),d:reduce?0:240}; // dal basso, come i tuoi tiri e quelli della CPU
   }
   setInterval(pump,120);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ses){start();if(again) flush()}});
-  addEventListener('online',()=>{if(ses){start();flush()}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) hang();else if(ses){start();if(again) flush()}});
+  addEventListener('online',()=>{if(ses){chan?.again();start();flush()}});
   /* all'avvio: una partita online lasciata a metà (app chiusa o ricaricata) riprende da sola */
   function resume(){if(ses&&ses.code){lastOk=Date.now();start()}}
   /* lasciare la partita: si chiude il tavolo e l'altro lo vede */
@@ -247,7 +267,7 @@ const Net=(()=>{
   $('chatPick').addEventListener('click',e=>{if(e.target.closest('[data-mute]'))return mute();const b=e.target.closest('[data-ch]');if(b){chat(+b.dataset.ch);pick(false)}});
 
   /* ---------- testi per la partita ---------- */
-  const hint=p=>linkOk()?'<b>'+esc(p.name)+'</b> sta tirando…':'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';
+  const hint=(p,t='sta tirando…')=>linkOk()?'<b>'+esc(p.name)+'</b> '+t:'Connessione con <b>'+esc(p.name)+'</b> persa: riconnessione…';
   const status=()=>ses&&!ses.gid&&ses.role==='host'&&ses.code?'In attesa: codice '+ses.code:live()?'In corso contro '+oppName():'Contro un amico, ognuno sul suo telefono';
 
   /* ---------- finestra ---------- */
